@@ -1,0 +1,37 @@
+[tool.poetry]
+name = "infralint"
+version = "0.1.0"
+description = "Linting, security scanning, and reporting on infrastructure code"
+authors = ["Darren Rabbitt"]
+license = "MIT"
+readme = "README.md"
+packages = [
+    { include = "terraform_linter_tool", from = "src" }
+]
+
+# Add include section to explicitly include config.yaml
+include = [
+    "src/terraform_linter_tool/resources/config.yaml"
+]
+
+[tool.poetry.dependencies]
+python = "3.10.14"
+PyYAML = "^6.0.2"
+Jinja2 = "^3.1.4"
+checkov = "^3.2.246"
+dash = "^2.18.0"
+pandas = "^2.2.2"
+dash-bootstrap-components = "^1.6.0"
+click = "^8.1.7"
+
+[tool.poetry.scripts]
+infralint = "terraform_linter_tool.linter_runner:cli"
+inf_lint = "terraform_linter_tool.linter_runner:cli"
+ilint = "terraform_linter_tool.linter_runner:cli"
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.8.0"
+flake8 = "^7.1.1"
+bandit = "^1.7.9"
+pytest = "^7.2.2"
+pytest-mock = "^3.10.0"
