@@ -1,3 +1,4 @@
+# linter_runner.py
 import json
 import logging
 import os
@@ -6,13 +7,8 @@ from typing import Dict
 import click
 
 from terraform_linter_tool.config import ensure_config_exists, load_config
-from terraform_linter_tool.linters.checkov import \
-    CheckovLinter  # Assuming this is the correct import
-from terraform_linter_tool.linters.tflint import TFLintLinter
-from terraform_linter_tool.linters.tfsec import TFSecLinter
-from terraform_linter_tool.models.checkov_model import CheckovResult
-from terraform_linter_tool.models.tflint_model import TFLintResult
-from terraform_linter_tool.models.tfsec_model import TFSecReport
+from terraform_linter_tool.lint_factory import \
+    LinterFactory  # Import the new LinterFactory
 from terraform_linter_tool.reporting.dash import DashDashboard
 from terraform_linter_tool.utils.linter_checker import check_linter_installed
 from terraform_linter_tool.utils.report_generator import generate_report
@@ -122,16 +118,10 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     """
     results = {'summary': {'directory': directory, 'linted_files': 0}, 'linters': {}}
 
-    # Dynamically enable linters based on config
-    linters = []
-    if config['linters'].get('tflint', {}).get('enabled', False):
-        linters.append(('tflint', TFLintLinter, TFLintResult))
-    if config['linters'].get('tfsec', {}).get('enabled', False):
-        linters.append(('tfsec', TFSecLinter, TFSecReport))
-    if config['linters'].get('checkov', {}).get('enabled', False):
-        linters.append(('checkov', CheckovLinter, CheckovResult))
+    # Get the enabled linters dynamically from the factory
+    linters = LinterFactory.get_enabled_linters(config)
 
-    for linter_name, LinterClass, ResultModel in linters:
+    for linter_name, LinterClass, ResultModel, ProcessorClass in linters:
         logger.debug(f"Running linter {linter_name} for directory {directory}")
         raw_result = run_linter(linter_name, LinterClass, directory)
 
@@ -150,14 +140,21 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
         # Log the parsed result for further inspection
         logger.debug(f"Parsed JSON result for {linter_name}: {parsed_json_result}")
 
-        # Process the linter result and update the results dict
+        # Process the linter result using the model
         if 'error' not in parsed_json_result:
             try:
                 # Validate the result model and convert it to a structured format
                 parsed_result = ResultModel.from_raw_json(json.dumps(parsed_json_result))  # Using the appropriate model
                 logger.debug(f"Parsed result for {linter_name}: {parsed_result}")
-                results['linters'][linter_name] = parsed_result.dict()  # Use model's dict method
+
+                # Process the result through the appropriate processor (Checkov, TFLint, etc.)
+                processor = ProcessorClass()
+                processed_result = processor.process_data(parsed_result.dict())
+
+                # Save the processed result in the results dictionary
+                results['linters'][linter_name] = processed_result
                 results['summary']['linted_files'] += 1
+
             except ValueError as e:
                 logger.error(f"Failed to process {linter_name} output: {e}")
                 results['linters'][linter_name] = {'error': f'Failed to process {linter_name} output: {e}'}
@@ -178,6 +175,3 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     logger.debug(f"Final results: {results}")
     
     return config['output']['save_to']
-
-if __name__ == '__main__':
-    cli()

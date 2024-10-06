@@ -46,13 +46,18 @@ def test_checkov_end_to_end(setup_report_directory):
             json_data = json.load(report_file)
             assert 'linters' in json_data, "The report does not contain linter results!"
 
-            # Parse Checkov results if they are a string
-            checkov_results = json_data['linters'].get('checkov', {})
-            if isinstance(checkov_results, str):
-                checkov_results = json.loads(checkov_results)
-
-            # Check that Checkov returned failed or passed checks
-            assert 'failed_checks' in checkov_results or 'passed_checks' in checkov_results, "Checkov did not return any checks!"
+            # Parse Checkov results
+            checkov_results = json_data['linters'].get('checkov', [])
             
+            # Ensure that the processed results are not empty
+            assert len(checkov_results) > 0, "Checkov did not return any processed issues!"
+
+            # Check the structure of the processed Checkov results
+            for issue in checkov_results:
+                assert 'Linter' in issue, "Processed Checkov issue missing 'Linter' field"
+                assert 'File' in issue, "Processed Checkov issue missing 'File' field"
+                assert 'Description' in issue, "Processed Checkov issue missing 'Description' field"
+                assert 'Severity' in issue, "Processed Checkov issue missing 'Severity' field"
+                
         except json.JSONDecodeError:
             pytest.fail(f"Report at {generated_report_path} is not valid JSON!")
