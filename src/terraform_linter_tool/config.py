@@ -1,6 +1,5 @@
 import importlib.resources as pkg_resources
 import logging
-import os
 import shutil
 from pathlib import Path
 
