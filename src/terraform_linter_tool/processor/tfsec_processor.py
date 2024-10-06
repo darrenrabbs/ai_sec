@@ -3,8 +3,13 @@ from typing import Dict, List
 from terraform_linter_tool.models.tfsec_model import TFSecResult
 from terraform_linter_tool.processor.lint_processor import LinterProcessor
 
+# terraform_linter_tool/processor/tfsec_processor.py
+
 
 class TFSecProcessor(LinterProcessor):
+    def __init__(self, base_directory=None):
+        self.base_directory = base_directory
+
     def process_data(self, linter_results: Dict) -> List[Dict]:
         """Process TFSec results and append to linter_data."""
         data = []

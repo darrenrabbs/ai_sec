@@ -13,7 +13,7 @@ SIDEBAR_STYLE = {
     "top": 0,
     "left": 0,
     "bottom": 0,
-    "width": "10rem",  # Reduced sidebar width
+    "width": "12rem",  # Reduced sidebar width
     "padding": "2rem 1rem",
     "background-color": "#f8f9fa",
 }
@@ -134,11 +134,16 @@ class DashDashboard:
         df['SeveritySort'] = df['Severity'].map(severity_order)
         df = df.sort_values(by='SeveritySort', ascending=False).drop(columns=['SeveritySort'])
 
+        # Fill NaN/None values to avoid rendering issues
+        df = df.fillna('')
+
+        # Safely handle the 'Context' column if it exists
+        if 'Context' in df.columns:
+            df['Context'] = df['Context'].apply(lambda context: context.replace('Summary:', '').strip())
+
         # Convert Links from list to Markdown string
         if 'Links' in df.columns:
             df['Links'] = df['Links'].apply(lambda links: ', '.join([f'[{link}]({link})' for link in links]))
-
-        df['Context'] = df['Context'].apply(lambda context: context.replace('Summary:', '').strip())
 
         # Style updates for hover-over, truncation, and wider columns
         table = dash_table.DataTable(
@@ -148,48 +153,27 @@ class DashDashboard:
                 {"name": "Line", "id": "Line"},
                 {"name": "Description", "id": "Description"},
                 {"name": "Severity", "id": "Severity"},
-                {"name": "Context", "id": "Context"},
-                {"name": "Links", "id": "Links", "presentation": "markdown"}
+                {"name": "Context", "id": "Context"} if 'Context' in df.columns else None,  # Only add 'Context' if present
+                {"name": "Links", "id": "Links", "presentation": "markdown"}  # Render links using markdown
             ],
             data=df.to_dict('records'),
-            filter_action="native",
-            sort_action="native",
+            filter_action="native",  # Enable column filtering
+            sort_action="native",  # Enable column sorting
             style_cell={
-                'whiteSpace': 'normal',
-                'height': 'auto',
-                'textAlign': 'left',
-            },
-            style_header={
-                'backgroundColor': 'white',
-                'fontWeight': 'bold',
-                'textAlign': 'center'
+                'whiteSpace': 'normal',  # Allow text to wrap in all cells
+                'height': 'auto',  # Auto height adjustment
+                'textAlign': 'left'  # Align text to left
             },
             style_data_conditional=[
-                {'if': {'filter_query': '{Severity} = "CRITICAL"'}, 'backgroundColor': '#FF6F61', 'color': 'white'},
-                {'if': {'filter_query': '{Severity} = "HIGH"'}, 'backgroundColor': '#FFA07A', 'color': 'white'},
-                {'if': {'filter_query': '{Severity} = "MEDIUM"'}, 'backgroundColor': '#FFD700', 'color': 'black'},
-                {'if': {'filter_query': '{Severity} = "LOW"'}, 'backgroundColor': '#90EE90', 'color': 'black'},
+                {'if': {'filter_query': '{Severity} = "CRITICAL"'}, 'backgroundColor': '#FF6F61', 'color': 'white'},  # Light Coral for CRITICAL
+                {'if': {'filter_query': '{Severity} = "HIGH"'}, 'backgroundColor': '#FFA07A', 'color': 'white'},  # Light Salmon for HIGH
+                {'if': {'filter_query': '{Severity} = "MEDIUM"'}, 'backgroundColor': '#FFD700', 'color': 'black'},  # Light Yellow for MEDIUM
+                {'if': {'filter_query': '{Severity} = "LOW"'}, 'backgroundColor': '#90EE90', 'color': 'black'},  # Light Green for LOW
             ],
             style_table={
-                'width': '100%',  # Make the table take the full width of the page
-                'minWidth': '100%',  # Ensure the table is fully stretched
-                'overflowX': 'auto',
+                'overflowX': 'auto',  # Allow table scrolling if needed
+                'minWidth': '100%',  # Ensure table takes up full width
             },
-            style_cell_conditional=[
-                {'if': {'column_id': 'File'}, 'width': '15%'},  # Adjust width for the File column
-                {'if': {'column_id': 'Line'}, 'width': '5%', 'textAlign': 'center'},  # Make Line column narrower
-                {'if': {'column_id': 'Description'}, 'width': '20%'},  # Set a moderate width for Description
-                {'if': {'column_id': 'Severity'}, 'width': '10%', 'textAlign': 'center'},  # Narrower width for Severity
-                {'if': {'column_id': 'Context'}, 'width': '40%'},  # Set wider width for Context
-                {'if': {'column_id': 'Links'}, 'width': '10%'},  # Set width for Links
-            ],
-            tooltip_data=[
-                {
-                    column: {'value': value, 'type': 'markdown'} if column == 'Context' and len(value) > 100 else None
-                    for column, value in row.items()
-                } for row in df.to_dict('records')
-            ],
-            tooltip_duration=None,
         )
 
         # Pie chart for issue severity distribution
@@ -216,6 +200,7 @@ class DashDashboard:
             table,
             dcc.Graph(figure=fig),
         ])
+
 
 if __name__ == '__main__':
     dashboard = DashDashboard(report_path="path/to/report.json", base_directory="path/to/base/directory")

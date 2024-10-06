@@ -118,6 +118,9 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     """
     results = {'summary': {'directory': directory, 'linted_files': 0}, 'linters': {}}
 
+    # Calculate base directory once
+    base_directory = os.path.abspath(directory)
+
     # Get the enabled linters dynamically from the factory
     linters = LinterFactory.get_enabled_linters(config)
 
@@ -147,8 +150,10 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
                 parsed_result = ResultModel.from_raw_json(json.dumps(parsed_json_result))  # Using the appropriate model
                 logger.debug(f"Parsed result for {linter_name}: {parsed_result}")
 
-                # Process the result through the appropriate processor (Checkov, TFLint, etc.)
-                processor = ProcessorClass()
+                # Pass base_directory if the processor needs it
+                processor = ProcessorClass(base_directory=base_directory) if 'base_directory' in ProcessorClass.__init__.__code__.co_varnames else ProcessorClass()
+                
+                # Process the result
                 processed_result = processor.process_data(parsed_result.dict())
 
                 # Save the processed result in the results dictionary
