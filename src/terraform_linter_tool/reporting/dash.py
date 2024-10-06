@@ -137,25 +137,32 @@ class DashDashboard:
         # Fill NaN/None values to avoid rendering issues
         df = df.fillna('')
 
-        # Safely handle the 'Context' column if it exists
-        if 'Context' in df.columns:
-            df['Context'] = df['Context'].apply(lambda context: context.replace('Summary:', '').strip())
+        # Safely handle the 'Context' column only for Checkov
+        if linter_name == 'Checkov':
+            if 'Context' in df.columns:
+                df['Context'] = df['Context'].apply(lambda context: context.replace('Summary:', '').strip())
+        else:
+            df['Context'] = ''  # Leave Context blank for TFLint and TFSec
 
         # Convert Links from list to Markdown string
         if 'Links' in df.columns:
             df['Links'] = df['Links'].apply(lambda links: ', '.join([f'[{link}]({link})' for link in links]))
 
+        # Define the columns to be displayed dynamically based on the linter
+        columns = [
+            {"name": "File", "id": "File"},
+            {"name": "Line", "id": "Line"},
+            {"name": "Description", "id": "Description"},
+            {"name": "Severity", "id": "Severity"},
+            {"name": "Context", "id": "Context"} if linter_name == 'Checkov' else None,  # Only show Context for Checkov
+            {"name": "Links", "id": "Links", "presentation": "markdown"}
+        ]
+        columns = [col for col in columns if col is not None]  # Filter out None columns
+
         # Style updates for hover-over, truncation, and wider columns
         table = dash_table.DataTable(
             id='linting-table',
-            columns=[
-                {"name": "File", "id": "File"},
-                {"name": "Line", "id": "Line"},
-                {"name": "Description", "id": "Description"},
-                {"name": "Severity", "id": "Severity"},
-                {"name": "Context", "id": "Context"} if 'Context' in df.columns else None,  # Only add 'Context' if present
-                {"name": "Links", "id": "Links", "presentation": "markdown"}  # Render links using markdown
-            ],
+            columns=columns,  # Dynamic columns
             data=df.to_dict('records'),
             filter_action="native",  # Enable column filtering
             sort_action="native",  # Enable column sorting
