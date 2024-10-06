@@ -28,12 +28,13 @@ integration-test:
 	poetry run pytest -m "integration"
 
 # Run linting on the infrastructure path if provided
+# Run linting on the infrastructure path if provided
 lint:
 ifndef INFRA_PATH
 	$(error INFRA_PATH is not set. Please specify the path for infrastructure linting.)
 endif
 	@echo "Running lint on infrastructure at: $(INFRA_PATH)"
-	poetry run infralint $(INFRA_PATH)
+	poetry run infralint run $(INFRA_PATH)
 
 # Run the Dash app using the generated report through infralint
 dash:

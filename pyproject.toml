@@ -23,6 +23,8 @@ dash = "^2.18.0"
 pandas = "^2.2.2"
 dash-bootstrap-components = "^1.6.0"
 click = "^8.1.7"
+ijson = "^3.3.0"
+aiofiles = "^24.1.0"
 
 [tool.poetry.scripts]
 infralint = "terraform_linter_tool.linter_runner:cli"

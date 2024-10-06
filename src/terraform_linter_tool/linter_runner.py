@@ -6,8 +6,11 @@ from typing import Dict
 import click
 
 from terraform_linter_tool.config import ensure_config_exists, load_config
+from terraform_linter_tool.linters.checkov import \
+    CheckovLinter  # Assuming this is the correct import
 from terraform_linter_tool.linters.tflint import TFLintLinter
 from terraform_linter_tool.linters.tfsec import TFSecLinter
+from terraform_linter_tool.models.checkov_model import CheckovResult
 from terraform_linter_tool.models.tflint_model import TFLintResult
 from terraform_linter_tool.models.tfsec_model import TFSecReport
 from terraform_linter_tool.reporting.dash import DashDashboard
@@ -83,11 +86,13 @@ def run(directory, config, output, no_dash):
         dashboard = DashDashboard(report_path=report_path, base_directory=base_directory)
         dashboard.run()
 
+
 def validate_output_format(output_format):
     if output_format not in ['json', 'html']:
         logger.error(f"Invalid output format: {output_format}. Supported formats: json, html.")
         return False
     return True
+
 
 def run_linter(linter_name, LinterClass, directory: str):
     """
@@ -106,41 +111,72 @@ def run_linter(linter_name, LinterClass, directory: str):
         logger.error(f"{linter_name} is not installed.")
         return {'error': f'{linter_name} is not installed'}
 
+
 def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     """
     Runs all configured linters, generates, and saves reports.
+    
+    :param config: The configuration for the linters and output settings.
+    :param directory: The directory to run the linters on.
+    :return: The path where the report is saved.
     """
     results = {'summary': {'directory': directory, 'linted_files': 0}, 'linters': {}}
-    linters = [('tflint', TFLintLinter, TFLintResult), ('tfsec', TFSecLinter, TFSecReport)]
+
+    # Dynamically enable linters based on config
+    linters = []
+    if config['linters'].get('tflint', {}).get('enabled', False):
+        linters.append(('tflint', TFLintLinter, TFLintResult))
+    if config['linters'].get('tfsec', {}).get('enabled', False):
+        linters.append(('tfsec', TFSecLinter, TFSecReport))
+    if config['linters'].get('checkov', {}).get('enabled', False):
+        linters.append(('checkov', CheckovLinter, CheckovResult))
 
     for linter_name, LinterClass, ResultModel in linters:
-        if config['linters'].get(linter_name, {}).get('enabled', False):
-            logger.debug(f"Running linter {linter_name} for directory {directory}")
-            raw_result = run_linter(linter_name, LinterClass, directory)
+        logger.debug(f"Running linter {linter_name} for directory {directory}")
+        raw_result = run_linter(linter_name, LinterClass, directory)
 
-            # Check if raw_result is a string and try to parse it into a dictionary
-            if isinstance(raw_result, str):
-                try:
-                    raw_result = json.loads(raw_result)  # Parse the JSON string
-                except json.JSONDecodeError as e:
-                    logger.error(f"Failed to parse JSON from {linter_name}: {e}")
-                    results['linters'][linter_name] = {'error': f"Failed to parse JSON: {e}"}
-                    continue
+        # Log the raw result for debugging purposes
+        logger.debug(f"Raw result from {linter_name}: {raw_result}")
 
-            if 'error' not in raw_result:
-                try:
-                    parsed_result = ResultModel.model_validate(raw_result)  # Use model_validate
-                    results['linters'][linter_name] = parsed_result.model_dump()
-                    results['summary']['linted_files'] += 1
-                except ValueError as e:
-                    logger.error(f"Failed to parse {linter_name} output: {e}")
-                    results['linters'][linter_name] = {'error': f'Failed to parse {linter_name} output: {e}'}
-            else:
-                results['linters'][linter_name] = {'error': raw_result['error']}
-                logger.error(f"{linter_name} encountered an error.")
-    
+        # If raw_result is a string, parse it as JSON
+        if isinstance(raw_result, str):
+            try:
+                parsed_json_result = json.loads(raw_result)  # Renaming for clarity
+            except json.JSONDecodeError as e:
+                logger.error(f"Failed to parse JSON from {linter_name}: {e}")
+                results['linters'][linter_name] = {'error': f"Failed to parse JSON: {e}"}
+                continue
+
+        # Log the parsed result for further inspection
+        logger.debug(f"Parsed JSON result for {linter_name}: {parsed_json_result}")
+
+        # Process the linter result and update the results dict
+        if 'error' not in parsed_json_result:
+            try:
+                # Validate the result model and convert it to a structured format
+                parsed_result = ResultModel.from_raw_json(json.dumps(parsed_json_result))  # Using the appropriate model
+                logger.debug(f"Parsed result for {linter_name}: {parsed_result}")
+                results['linters'][linter_name] = parsed_result.dict()  # Use model's dict method
+                results['summary']['linted_files'] += 1
+            except ValueError as e:
+                logger.error(f"Failed to process {linter_name} output: {e}")
+                results['linters'][linter_name] = {'error': f'Failed to process {linter_name} output: {e}'}
+        else:
+            logger.error(f"{linter_name} returned an error: {parsed_json_result['error']}")
+            results['linters'][linter_name] = {'error': parsed_json_result['error']}
+
+    # Check if results contain any linter data before generating the report
+    if not results['linters']:
+        logger.warning("No linter results available, skipping report generation.")
+        return ""
+
     # Generate the report
+    logger.info("Generating the report based on linter results.")
     generate_report(results, config['output'])
+
+    # Log the final structure of the report for debugging
+    logger.debug(f"Final results: {results}")
+    
     return config['output']['save_to']
 
 if __name__ == '__main__':
