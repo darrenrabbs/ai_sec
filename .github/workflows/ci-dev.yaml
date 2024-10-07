@@ -41,17 +41,17 @@ jobs:
 
       - name: Run flake8
         run: |
-          poetry run flake8 cmd_assist tests
+          poetry run flake8 src
         shell: bash
 
       - name: Run bandit
         run: |
-          poetry run bandit -r cmd_assist --exclude tests
+          poetry run bandit -r src --exclude tests
         shell: bash
 
       - name: Run mypy
         run: |
-          poetry run mypy cmd_assist tests
+          poetry run mypy src
         shell: bash
 
   test:
