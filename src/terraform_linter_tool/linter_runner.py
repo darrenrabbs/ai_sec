@@ -1,3 +1,4 @@
+# linter_runner.py
 import json
 import logging
 import os
@@ -6,10 +7,8 @@ from typing import Dict
 import click
 
 from terraform_linter_tool.config import ensure_config_exists, load_config
-from terraform_linter_tool.linters.tflint import TFLintLinter
-from terraform_linter_tool.linters.tfsec import TFSecLinter
-from terraform_linter_tool.models.tflint_model import TFLintResult
-from terraform_linter_tool.models.tfsec_model import TFSecReport
+from terraform_linter_tool.lint_factory import \
+    LinterFactory  # Import the new LinterFactory
 from terraform_linter_tool.reporting.dash import DashDashboard
 from terraform_linter_tool.utils.linter_checker import check_linter_installed
 from terraform_linter_tool.utils.report_generator import generate_report
@@ -20,10 +19,12 @@ from terraform_linter_tool.utils.terraform_utils import \
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 @click.group()
 def cli():
     """CLI group for Infralint."""
     pass
+
 
 @cli.command()
 @click.argument('directory', type=click.Path(exists=True), default='.')
@@ -32,7 +33,8 @@ def cli():
 @click.option('--no-dash', is_flag=True, help="Do not run the dashboard after linting.")
 def run(directory, config, output, no_dash):
     """
-    Run multiple Terraform linters and generate a report. By default, it will launch the Dash dashboard after the report is generated.
+    Run multiple Terraform linters and generate a report. By default, it will
+    launch the Dash dashboard after the report is generated.
     """
 
     # Ensure the config exists
@@ -40,7 +42,6 @@ def run(directory, config, output, no_dash):
     if not config:
         config = ensure_config_exists()
         logger.debug(f"Using default config: {config}")
-    
     # Load the config data
     try:
         config_data = load_config(config)
@@ -83,11 +84,13 @@ def run(directory, config, output, no_dash):
         dashboard = DashDashboard(report_path=report_path, base_directory=base_directory)
         dashboard.run()
 
+
 def validate_output_format(output_format):
     if output_format not in ['json', 'html']:
         logger.error(f"Invalid output format: {output_format}. Supported formats: json, html.")
         return False
     return True
+
 
 def run_linter(linter_name, LinterClass, directory: str):
     """
@@ -106,42 +109,72 @@ def run_linter(linter_name, LinterClass, directory: str):
         logger.error(f"{linter_name} is not installed.")
         return {'error': f'{linter_name} is not installed'}
 
+
 def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     """
     Runs all configured linters, generates, and saves reports.
+    :param config: The configuration for the linters and output settings.
+    :param directory: The directory to run the linters on.
+    :return: The path where the report is saved.
     """
     results = {'summary': {'directory': directory, 'linted_files': 0}, 'linters': {}}
-    linters = [('tflint', TFLintLinter, TFLintResult), ('tfsec', TFSecLinter, TFSecReport)]
 
-    for linter_name, LinterClass, ResultModel in linters:
-        if config['linters'].get(linter_name, {}).get('enabled', False):
-            logger.debug(f"Running linter {linter_name} for directory {directory}")
-            raw_result = run_linter(linter_name, LinterClass, directory)
+    # Calculate base directory once
+    base_directory = os.path.abspath(directory)
 
-            # Check if raw_result is a string and try to parse it into a dictionary
-            if isinstance(raw_result, str):
-                try:
-                    raw_result = json.loads(raw_result)  # Parse the JSON string
-                except json.JSONDecodeError as e:
-                    logger.error(f"Failed to parse JSON from {linter_name}: {e}")
-                    results['linters'][linter_name] = {'error': f"Failed to parse JSON: {e}"}
-                    continue
+    # Get the enabled linters dynamically from the factory
+    linters = LinterFactory.get_enabled_linters(config)
 
-            if 'error' not in raw_result:
-                try:
-                    parsed_result = ResultModel.model_validate(raw_result)  # Use model_validate
-                    results['linters'][linter_name] = parsed_result.model_dump()
-                    results['summary']['linted_files'] += 1
-                except ValueError as e:
-                    logger.error(f"Failed to parse {linter_name} output: {e}")
-                    results['linters'][linter_name] = {'error': f'Failed to parse {linter_name} output: {e}'}
-            else:
-                results['linters'][linter_name] = {'error': raw_result['error']}
-                logger.error(f"{linter_name} encountered an error.")
-    
+    for linter_name, LinterClass, ResultModel, ProcessorClass in linters:
+        logger.debug(f"Running linter {linter_name} for directory {directory}")
+        raw_result = run_linter(linter_name, LinterClass, directory)
+
+        # Log the raw result for debugging purposes
+        logger.debug(f"Raw result from {linter_name}: {raw_result}")
+
+        # If raw_result is a string, parse it as JSON
+        if isinstance(raw_result, str):
+            try:
+                parsed_json_result = json.loads(raw_result)  # Renaming for clarity
+            except json.JSONDecodeError as e:
+                logger.error(f"Failed to parse JSON from {linter_name}: {e}")
+                results['linters'][linter_name] = {'error': f"Failed to parse JSON: {e}"}
+                continue
+
+        # Log the parsed result for further inspection
+        logger.debug(f"Parsed JSON result for {linter_name}: {parsed_json_result}")
+        
+        # Process the linter result using the model
+        if 'error' not in parsed_json_result:
+            try:
+                # Validate the result model and convert it to a structured format
+                parsed_result = ResultModel.from_raw_json(json.dumps(parsed_json_result))  # Using the appropriate model
+                logger.debug(f"Parsed result for {linter_name}: {parsed_result}")
+                # Pass base_directory if the processor needs it
+                if 'base_directory' in ProcessorClass.__init__.__code__.co_varnames:
+                    processor = ProcessorClass(base_directory=base_directory)
+                else:
+                    processor = ProcessorClass()
+                # Process the result
+                processed_result = processor.process_data(parsed_result.dict())
+                # Save the processed result in the results dictionary
+                results['linters'][linter_name] = processed_result
+                results['summary']['linted_files'] += 1  # type: ignore
+
+            except ValueError as e:
+                logger.error(f"Failed to process {linter_name} output: {e}")
+                results['linters'][linter_name] = {'error': f'Failed to process {linter_name} output: {e}'}
+        else:
+            logger.error(f"{linter_name} returned an error: {parsed_json_result['error']}")
+            results['linters'][linter_name] = {'error': parsed_json_result['error']}
+
+    # Check if results contain any linter data before generating the report
+    if not results['linters']:
+        logger.warning("No linter results available, skipping report generation.")
+        return ""
     # Generate the report
+    logger.info("Generating the report based on linter results.")
     generate_report(results, config['output'])
-    return config['output']['save_to']
-
-if __name__ == '__main__':
-    cli()
+    # Log the final structure of the report for debugging
+    logger.debug(f"Final results: {results}")
+    return config['output']['save_to']  # type: ignore

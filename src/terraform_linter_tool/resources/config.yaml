@@ -1,10 +1,13 @@
 linters:
   tflint:
-    enabled: true
+    enabled: false
   tfsec:
+    enabled: false
+  checkov:
     enabled: true
+    framework: terraform  # Default framework to be used by Checkov
 output:
-  format: json                # Options: json, html
+  format: json  # Options: json, html
   save_to: ./reports/report.json
 color_scheme:
   CRITICAL: '#FF6F61'

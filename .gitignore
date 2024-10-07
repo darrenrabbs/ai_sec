@@ -102,3 +102,4 @@ tests/*.log
 config/
 
 .history
+.lh

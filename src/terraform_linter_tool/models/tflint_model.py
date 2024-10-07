@@ -1,3 +1,4 @@
+import json
 import logging
 from typing import Any, List, Optional
 
@@ -26,7 +27,7 @@ class TFLintIssue(BaseModel):
 
     def get_file_path(self):
         """Return the file path directly as provided in the JSON."""
-        return self.range.filename 
+        return self.range.filename
 
 
 class TFLintResult(BaseModel):

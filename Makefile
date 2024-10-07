@@ -28,12 +28,13 @@ integration-test:
 	poetry run pytest -m "integration"
 
 # Run linting on the infrastructure path if provided
+# Run linting on the infrastructure path if provided
 lint:
 ifndef INFRA_PATH
 	$(error INFRA_PATH is not set. Please specify the path for infrastructure linting.)
 endif
 	@echo "Running lint on infrastructure at: $(INFRA_PATH)"
-	poetry run infralint $(INFRA_PATH)
+	poetry run infralint run $(INFRA_PATH)
 
 # Run the Dash app using the generated report through infralint
 dash:
@@ -59,3 +60,8 @@ reinstall: clean build install-from-build
 install-from-build: build
 	pip install --force-reinstall dist/infralint-$(VERSION)-py3-none-any.whl
 	poetry install --with dev  # Ensure dev dependencies are installed after the build
+
+codelint: install
+	poetry run flake8 --config=.flake8 src
+	poetry run bandit -r src
+	poetry run mypy src tests

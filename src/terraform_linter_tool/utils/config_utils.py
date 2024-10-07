@@ -16,7 +16,6 @@ def load_config(config_file):
     if not os.path.exists(config_file):
         logger.error(f"Configuration file {config_file} does not exist.")
         raise FileNotFoundError(f"Configuration file {config_file} not found.")
-    
     with open(config_file, 'r') as file:
         try:
             return yaml.safe_load(file)

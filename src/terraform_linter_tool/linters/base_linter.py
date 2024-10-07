@@ -16,7 +16,6 @@ class BaseLinter(ABC):
         Abstract method that must be implemented by subclasses.
         This method will be responsible for running the linter
         with the given directory and returning the results.
-        
         :param directory: The root directory containing the Terraform files.
         :return: A dictionary representing the linter results (e.g., errors, warnings).
         """
