@@ -1,5 +1,5 @@
 import json
-import os
+import logging
 
 import dash
 import dash_bootstrap_components as dbc
@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.express as px
 from dash import Input, Output, dash_table, dcc, html
 
+logger = logging.getLogger()
 # Sidebar styles - reducing the width to make more space for the table
 SIDEBAR_STYLE = {
     "position": "fixed",
@@ -28,7 +29,9 @@ CONTENT_STYLE = {
 
 class DashDashboard:
     def __init__(self, report_path, base_directory):
-        self.app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP], suppress_callback_exceptions=True)
+        self.app = dash.Dash(
+            __name__, external_stylesheets=[dbc.themes.BOOTSTRAP], suppress_callback_exceptions=True
+        )
         self.base_directory = base_directory
         self.report_path = report_path
         self.linter_data = []
@@ -46,9 +49,8 @@ class DashDashboard:
 
     def create_sidebar(self):
         """Create a sidebar for navigating between linters."""
-        enabled_linters = list(set([entry['Linter'] for entry in self.linter_data]))  # Dynamic linters from processed data
+        enabled_linters = list(set([entry['Linter'] for entry in self.linter_data]))
         links = [dbc.NavLink(linter, href=f"/{linter.lower()}", active="exact") for linter in enabled_linters]
-
         return html.Div(
             [
                 html.H2("Linters", className="display-4"),
@@ -62,6 +64,9 @@ class DashDashboard:
         """Define the layout and run the Dash application."""
         # Create a DataFrame from the linter data for dynamic display
         df = pd.DataFrame(self.linter_data)
+        if df is None:
+            logger.error("No data to display")
+            return
 
         # Define app layout
         self.app.layout = html.Div([
@@ -154,7 +159,7 @@ class DashDashboard:
             {"name": "Line", "id": "Line"},
             {"name": "Description", "id": "Description"},
             {"name": "Severity", "id": "Severity"},
-            {"name": "Context", "id": "Context"} if linter_name == 'Checkov' else None,  # Only show Context for Checkov
+            {"name": "Context", "id": "Context"} if linter_name == 'Checkov' else None,
             {"name": "Links", "id": "Links", "presentation": "markdown"}
         ]
         columns = [col for col in columns if col is not None]  # Filter out None columns
@@ -169,29 +174,29 @@ class DashDashboard:
             style_cell={
                 'whiteSpace': 'normal',  # Allow text to wrap in all cells
                 'height': 'auto',  # Auto height adjustment
-                'textAlign': 'left'  # Align text to left
+                'textAlign': 'left',  # Align text to left
+                'maxWidth': '120px',  # Ensure lines break if going above 120px
+                'overflow': 'hidden',
+                'textOverflow': 'ellipsis',
             },
             style_data_conditional=[
-                {'if': {'filter_query': '{Severity} = "CRITICAL"'}, 'backgroundColor': '#FF6F61', 'color': 'white'},  # Light Coral for CRITICAL
-                {'if': {'filter_query': '{Severity} = "HIGH"'}, 'backgroundColor': '#FFA07A', 'color': 'white'},  # Light Salmon for HIGH
-                {'if': {'filter_query': '{Severity} = "MEDIUM"'}, 'backgroundColor': '#FFD700', 'color': 'black'},  # Light Yellow for MEDIUM
-                {'if': {'filter_query': '{Severity} = "LOW"'}, 'backgroundColor': '#90EE90', 'color': 'black'},  # Light Green for LOW
+                {'if': {'filter_query': '{Severity} = "CRITICAL"'}, 'backgroundColor': '#FF6F61', 'color': 'white'},
+                {'if': {'filter_query': '{Severity} = "HIGH"'}, 'backgroundColor': '#FFA07A', 'color': 'white'},
+                {'if': {'filter_query': '{Severity} = "MEDIUM"'}, 'backgroundColor': '#FFD700', 'color': 'black'},
+                {'if': {'filter_query': '{Severity} = "LOW"'}, 'backgroundColor': '#90EE90', 'color': 'black'},
             ],
             style_table={
                 'overflowX': 'auto',  # Allow table scrolling if needed
                 'minWidth': '100%',  # Ensure table takes up full width
             },
         )
-
         # Pie chart for issue severity distribution
-        fig = px.pie(df, names='Severity', title=f'{linter_name} Severity Distribution', color='Severity',
-                    color_discrete_map={
-                        'CRITICAL': '#FF6F61',  # Light Coral
-                        'HIGH': '#FFA07A',  # Light Salmon
-                        'MEDIUM': '#FFD700',  # Light Yellow
-                        'LOW': '#90EE90',  # Light Green
-                    })
-
+        fig = px.pie(df, names='Severity', title=f'{linter_name} Severity Distribution', color='Severity', color_discrete_map={
+            'CRITICAL': '#FF6F61',  # Light Coral
+            'HIGH': '#FFA07A',  # Light Salmon
+            'MEDIUM': '#FFD700',  # Light Yellow
+            'LOW': '#90EE90',  # Light Green
+        })
         return html.Div([
             html.H1(f"{linter_name} Linting Results", style={
                 'font-size': '1.75em',

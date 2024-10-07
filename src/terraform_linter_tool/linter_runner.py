@@ -19,10 +19,12 @@ from terraform_linter_tool.utils.terraform_utils import \
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 @click.group()
 def cli():
     """CLI group for Infralint."""
     pass
+
 
 @cli.command()
 @click.argument('directory', type=click.Path(exists=True), default='.')
@@ -31,7 +33,8 @@ def cli():
 @click.option('--no-dash', is_flag=True, help="Do not run the dashboard after linting.")
 def run(directory, config, output, no_dash):
     """
-    Run multiple Terraform linters and generate a report. By default, it will launch the Dash dashboard after the report is generated.
+    Run multiple Terraform linters and generate a report. By default, it will
+    launch the Dash dashboard after the report is generated.
     """
 
     # Ensure the config exists
@@ -39,7 +42,6 @@ def run(directory, config, output, no_dash):
     if not config:
         config = ensure_config_exists()
         logger.debug(f"Using default config: {config}")
-    
     # Load the config data
     try:
         config_data = load_config(config)
@@ -111,7 +113,6 @@ def run_linter(linter_name, LinterClass, directory: str):
 def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     """
     Runs all configured linters, generates, and saves reports.
-    
     :param config: The configuration for the linters and output settings.
     :param directory: The directory to run the linters on.
     :return: The path where the report is saved.
@@ -142,23 +143,23 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
 
         # Log the parsed result for further inspection
         logger.debug(f"Parsed JSON result for {linter_name}: {parsed_json_result}")
-
+        
         # Process the linter result using the model
         if 'error' not in parsed_json_result:
             try:
                 # Validate the result model and convert it to a structured format
                 parsed_result = ResultModel.from_raw_json(json.dumps(parsed_json_result))  # Using the appropriate model
                 logger.debug(f"Parsed result for {linter_name}: {parsed_result}")
-
                 # Pass base_directory if the processor needs it
-                processor = ProcessorClass(base_directory=base_directory) if 'base_directory' in ProcessorClass.__init__.__code__.co_varnames else ProcessorClass()
-                
+                if 'base_directory' in ProcessorClass.__init__.__code__.co_varnames:
+                    processor = ProcessorClass(base_directory=base_directory)
+                else:
+                    processor = ProcessorClass()
                 # Process the result
                 processed_result = processor.process_data(parsed_result.dict())
-
                 # Save the processed result in the results dictionary
                 results['linters'][linter_name] = processed_result
-                results['summary']['linted_files'] += 1
+                results['summary']['linted_files'] += 1  # type: ignore
 
             except ValueError as e:
                 logger.error(f"Failed to process {linter_name} output: {e}")
@@ -171,12 +172,9 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     if not results['linters']:
         logger.warning("No linter results available, skipping report generation.")
         return ""
-
     # Generate the report
     logger.info("Generating the report based on linter results.")
     generate_report(results, config['output'])
-
     # Log the final structure of the report for debugging
     logger.debug(f"Final results: {results}")
-    
-    return config['output']['save_to']
+    return config['output']['save_to']  # type: ignore

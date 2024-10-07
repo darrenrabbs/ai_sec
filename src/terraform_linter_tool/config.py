@@ -2,6 +2,7 @@ import importlib.resources as pkg_resources
 import logging
 import shutil
 from pathlib import Path
+from typing import Optional  # Import Optional
 
 import yaml
 
@@ -35,7 +36,7 @@ def ensure_config_exists():
     return CONFIG_FILE
 
 
-def load_config(config_path: str = None):
+def load_config(config_path: Optional[str] = None):  # Fix by using Optional[str]
     """
     Load the configuration from the provided path or the default ~/.infralint/config.yaml.
     """

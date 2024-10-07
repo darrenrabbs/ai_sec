@@ -31,9 +31,24 @@ infralint = "terraform_linter_tool.linter_runner:cli"
 inf_lint = "terraform_linter_tool.linter_runner:cli"
 ilint = "terraform_linter_tool.linter_runner:cli"
 
-[tool.poetry.group.dev.dependencies]
+[tool.poetry.dev-dependencies]
 black = "^24.8.0"
 flake8 = "^7.1.1"
 bandit = "^1.7.9"
 pytest = "^7.2.2"
 pytest-mock = "^3.10.0"
+mypy = "^1.11.0"
+safety = "^3.2.4"
+pylint = "^3.2.6"
+types-pyyaml = "^6.0.12.20240724"
+types-boto3 = "^1.0.2"
+types-requests = "^2.28.11.7"
+
+[tool.mypy]
+files = "src, tests"
+ignore_missing_imports = true
+disallow_untyped_calls = false
+disallow_untyped_defs = false
+disallow_untyped_decorators = false
+warn_return_any = true
+warn_unused_ignores = true

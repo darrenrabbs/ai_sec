@@ -30,7 +30,6 @@ class LinterFactory:
     def get_enabled_linters(config: Dict) -> list:
         """
         Dynamically get the list of enabled linters based on the config.
-        
         :param config: The configuration dictionary.
         :return: A list of tuples containing the linter name, LinterClass, ResultModel, and ProcessorClass.
         """

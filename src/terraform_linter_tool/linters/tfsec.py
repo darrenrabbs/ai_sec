@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-import subprocess
+import subprocess  # nosec B404 - subprocess used safely with trusted input
 
 from terraform_linter_tool.linters.base_linter import BaseLinter
 from terraform_linter_tool.utils.linter_checker import check_linter_installed
@@ -32,9 +32,12 @@ class TFSecLinter(BaseLinter):
         logger.info(f"Running TFSec on directory: {abs_path}")
 
         try:
-            # Run the tfsec command
-            result = subprocess.run(
-                ['tfsec', '--format', 'json'],  # Run the command with JSON output format
+            # Command to run TFSec with the required options
+            cmd = ['tfsec', '--format', 'json']  # Safely built as a list
+
+            # Run the tfsec command safely using subprocess with no shell=True
+            result = subprocess.run(  # nosec B603 - trusted input, no shell execution
+                cmd,
                 capture_output=True, text=True, cwd=abs_path, check=False
             )
 
@@ -43,7 +46,6 @@ class TFSecLinter(BaseLinter):
             if result.returncode != 0:
                 logger.error(f"TFSec failed with return code {result.returncode}")
                 logger.debug(f"TFSec stderr: {result.stderr}")
-                
                 # Log stdout if any output is produced
                 if result.stdout:
                     logger.warning("TFSec produced output despite the error. Returning the partial JSON output...")
@@ -63,7 +65,7 @@ class TFSecLinter(BaseLinter):
             logger.error(f"File not found during TFSec execution: {fnf_error}")
             return {'error': f"File not found: {fnf_error}"}
 
-        except subprocess.CalledProcessError as cpe:
+        except subprocess.CalledProcessError as cpe:  # nosec
             logger.error(f"Subprocess error occurred while running TFSec: {cpe}")
             return {'error': f"Subprocess error: {str(cpe)}"}
 

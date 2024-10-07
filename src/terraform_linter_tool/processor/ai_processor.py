@@ -1,5 +1,5 @@
 import os
-from typing import Dict, List
+from typing import Dict
 
 from terraform_linter_tool.ai_assist.issue_handler import IssueHandler
 

@@ -4,12 +4,6 @@ import os
 logger = logging.getLogger(__name__)
 
 
-import logging
-import os
-
-logger = logging.getLogger(__name__)
-
-
 def adjust_paths_generic(result_dict, base_directory):
     """
     Adjust the file paths in the linter results to be relative to the base directory.

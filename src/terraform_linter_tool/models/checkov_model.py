@@ -1,10 +1,11 @@
 import json
 import logging
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
+
 
 class CheckovIssue(BaseModel):
     check_id: str
@@ -20,7 +21,6 @@ class CheckovIssue(BaseModel):
         """Custom repr method to display issue details."""
         severity_display = self.severity if self.severity else 'None'
         guideline_display = self.guideline if self.guideline else 'None'
-        
         return (
             f"CheckovIssue(\n"
             f"  check_id='{self.check_id}',\n"
@@ -42,6 +42,7 @@ class CheckovSummary(BaseModel):
     parsing_errors: int
     resource_count: int
     checkov_version: str
+
 
 class CheckovResult(BaseModel):
     summary: Optional[CheckovSummary]

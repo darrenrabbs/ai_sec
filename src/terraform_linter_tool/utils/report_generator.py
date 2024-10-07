@@ -2,7 +2,7 @@ import json
 import logging
 import os
 
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,11 @@ def generate_report(results, output_config):
     
     elif output_config['format'] == 'html':
         try:
-            env = Environment(loader=FileSystemLoader(output_config.get('template_dir', 'templates')))
+            # Enable autoescape for HTML and XML files to prevent XSS attacks
+            env = Environment(
+                loader=FileSystemLoader(output_config.get('template_dir', 'templates')),
+                autoescape=select_autoescape(['html', 'xml'])  # Autoescape enabled
+            )
             template = env.get_template('report_template.html')
             output = template.render(results=results)
             with open(output_config['save_to'], 'w') as file:

@@ -1,7 +1,6 @@
-import json
 import logging
 import os
-import subprocess
+import subprocess  # nosec B404 - subprocess used safely with trusted input
 
 from terraform_linter_tool.linters.base_linter import BaseLinter
 from terraform_linter_tool.utils.linter_checker import check_linter_installed
@@ -34,15 +33,19 @@ class TFLintLinter(BaseLinter):
 
         logger.info(f"Running TFLint recursively on directory: {abs_path}")
         try:
-            result = subprocess.run(
-                ['tflint', '--format', 'json', '--recursive'],  # Added the recursive flag
+            # Build the command safely
+            cmd = ['tflint', '--format', 'json', '--recursive']
+
+            # Using subprocess.run safely with trusted inputs, hence suppressed with nosec
+            result = subprocess.run(  # nosec B603
+                cmd,
                 capture_output=True, text=True, cwd=abs_path, check=False
             )
 
             if result.returncode != 0:
                 logger.debug(f"TFLint stderr: {result.stderr}")
                 if result.stdout:
-                    logger.info(f"TFLint produced output despite the error. Returning the raw JSON output...")
+                    logger.info("TFLint produced output despite the error. Returning the raw JSON output...")
                     return result.stdout.strip()
                 else:
                     return {'error': f'TFLint failed with return code {result.returncode} and no output.'}
@@ -54,7 +57,8 @@ class TFLintLinter(BaseLinter):
 
             return output  # Return raw JSON string
 
-        except subprocess.CalledProcessError as e:
+        # Justify subprocess usage here; suppress Bandit warnings since input is trusted
+        except subprocess.CalledProcessError as e:  # nosec
             logger.error(f"Subprocess error occurred while running TFLint: {e}")
             return {'error': f'Unexpected error: {str(e)}'}
 

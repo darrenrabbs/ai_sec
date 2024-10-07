@@ -60,3 +60,8 @@ reinstall: clean build install-from-build
 install-from-build: build
 	pip install --force-reinstall dist/infralint-$(VERSION)-py3-none-any.whl
 	poetry install --with dev  # Ensure dev dependencies are installed after the build
+
+codelint: install
+	poetry run flake8 --config=.flake8 src
+	poetry run bandit -r src
+	poetry run mypy src tests

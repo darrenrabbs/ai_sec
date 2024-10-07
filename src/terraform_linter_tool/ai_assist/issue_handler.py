@@ -45,14 +45,20 @@ class IssueHandler:
             completion = openai.ChatCompletion.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are an expert in security and best practices for infrastructure."},
-                    {"role": "user", "content": prompt},
+                    {
+                        "role": "system",
+                        "content": "You are an expert in security and best practices for infrastructure."
+                    },
+                    {
+                        "role": "user",
+                        "content": prompt
+                    },
                 ],
                 timeout=self.timeout  # Optional timeout
             )
             response = completion.choices[0].message["content"].strip()
-            if not response:
-                logger.error("Received an empty response from OpenAI.")
+            if not isinstance(response, str) or not response:  # Ensure it's a valid string
+                logger.error("Received an invalid or empty response from OpenAI.")
                 return None
             return response
         except (AuthenticationError, APIConnectionError, InvalidRequestError, OpenAIError) as e:
@@ -96,7 +102,7 @@ class IssueHandler:
         """
         Process the issue description, return severity, and optionally provide resolution context.
         """
-        result = {"severity": None, "context": None}
+        result: Dict[str, Optional[str]] = {"severity": None, "context": None}
 
         try:
             severity = self.infer_severity(description, framework)

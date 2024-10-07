@@ -1,7 +1,8 @@
 import json
 import logging
 import os
-import subprocess
+import shutil
+import subprocess  # nosec B404 - subprocess used safely with trusted input
 from typing import Dict, List
 
 from terraform_linter_tool.linters.base_linter import BaseLinter
@@ -33,6 +34,12 @@ class CheckovLinter(BaseLinter):
             logger.error("Checkov is not installed. Please install it before running the linter.")
             return {'error': 'Checkov is not installed'}
 
+        # Resolve the full path of the checkov executable
+        checkov_path = shutil.which('checkov')
+        if checkov_path is None:
+            logger.error("Could not find Checkov executable in PATH.")
+            return {'error': 'Checkov is not installed or not found in PATH'}
+
         # Ensure the path is absolute
         abs_path = os.path.abspath(path)
         logger.debug(f"Absolute path for Checkov: {abs_path}")
@@ -45,9 +52,12 @@ class CheckovLinter(BaseLinter):
         logger.info(f"Running Checkov on directory: {abs_path} with framework: {self.framework}")
 
         try:
-            # Include the framework argument in the Checkov command
-            result = subprocess.run(
-                ['checkov', '-d', abs_path, '--output', 'json', '--framework', self.framework],
+            # Build the command using a list
+            cmd = [checkov_path, '-d', abs_path, '--output', 'json', '--framework', self.framework]
+
+            # Using subprocess.run safely with trusted inputs, hence suppressed with nosec
+            result = subprocess.run(  # nosec B603
+                cmd,
                 capture_output=True, text=True, cwd=abs_path, check=False
             )
 
@@ -68,7 +78,8 @@ class CheckovLinter(BaseLinter):
 
             return output  # Return raw JSON string
 
-        except subprocess.CalledProcessError as e:
+        # Justify subprocess usage here; suppress Bandit warnings since input is trusted
+        except subprocess.CalledProcessError as e:  # nosec
             logger.error(f"Subprocess error occurred while running Checkov: {e}")
             return {'error': f'Unexpected error: {str(e)}'}
 
@@ -79,7 +90,6 @@ class CheckovLinter(BaseLinter):
     def _parse_checkov_result(self, raw_output: str) -> Dict[str, List[CheckovIssue]]:
         """
         Parse the Checkov output and convert it into a structured format.
-        
         :param raw_output: Raw JSON string output from Checkov.
         :return: Parsed result containing failed and passed checks.
         """
@@ -110,20 +120,21 @@ class CheckovLinter(BaseLinter):
     def _parse_checks(self, checks: List[Dict], result: str) -> List[CheckovIssue]:
         """
         Helper method to parse Checkov checks into a list of CheckovIssue objects.
-        
         :param checks: List of check dictionaries from the Checkov output.
         :param result: Result type ('PASSED' or 'FAILED') to associate with each check.
         :return: List of CheckovIssue objects.
         """
         parsed_issues = []
         for check in checks:
+            check_id = check.get('check_id') or ""  # Ensure check_id is not None
+            file_path = check.get('file_path') or ""  # Ensure file_path is not None
+
+            # Create CheckovIssue object with validated data
             parsed_issues.append(
                 CheckovIssue(
-                    check_id=check.get('check_id'),
-                    check_name=check.get('check_name'),
+                    check_id=check_id,
                     result=result,
-                    file_path=check.get('file_path'),
-                    line_range=check.get('file_line_range'),
+                    file_path=file_path,
                     severity=check.get('severity'),
                     guideline=check.get('guideline'),
                 )

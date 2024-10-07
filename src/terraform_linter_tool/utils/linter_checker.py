@@ -1,6 +1,6 @@
 import logging
 import shutil
-import subprocess
+import subprocess  # nosec B404 - subprocess used safely with trusted input
 
 logger = logging.getLogger(__name__)
 
@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 def check_linter_installed(linter_name, version_command=['--version']):
     """
     Check if a linter is installed by running its version command.
-    
+
     :param linter_name: Name of the linter to check.
     :param version_command: Command to check the version of the linter.
     :return: True if installed, False if not.
@@ -19,7 +19,8 @@ def check_linter_installed(linter_name, version_command=['--version']):
         return False
 
     try:
-        subprocess.run([linter_name] + version_command, capture_output=True, check=True)
+        # Run the version command safely without shell=True
+        subprocess.run([linter_name] + version_command, capture_output=True, check=True)  # nosec B603
         logger.info(f"{linter_name} is installed and available at {linter_path}.")
         return True
     except subprocess.CalledProcessError as e:
