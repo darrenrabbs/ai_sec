@@ -1,3 +1,5 @@
+import hashlib
+import json
 import logging
 import os
 from typing import Dict, Optional
@@ -11,25 +13,21 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+CACHE_FILE = os.path.expanduser("~/.infralint/openai_cache.json")
+
 
 class AIHandlerFactory:
-    """
-    A Factory class to handle the creation and reuse of IssueHandler instances.
-    Ensures that the handler is only created once, reusing it for subsequent calls.
-    """
     _instance = None
 
     @staticmethod
-    def get_handler():
+    def get_handler() -> "IssueHandler":
         """Retrieve or create the IssueHandler instance."""
         if AIHandlerFactory._instance is None:
-            AIHandlerFactory._instance = IssueHandler()  # Create IssueHandler via the factory
+            AIHandlerFactory._instance = IssueHandler()
         return AIHandlerFactory._instance
 
 
 class IssueHandler:
-    """Handler for determining severity and resolution using OpenAI."""
-
     def __init__(self, model="gpt-4", timeout=30):
         self.model = model
         self.timeout = timeout
@@ -38,9 +36,38 @@ class IssueHandler:
             openai.api_key = self.api_key
         else:
             raise RuntimeError("OpenAI API key not set. Please set the API key to use this feature.")
+        
+        # Load cache if it exists, otherwise create an empty dictionary
+        self.cache = self.load_cache()
+
+    def load_cache(self) -> Dict[str, str]:
+        """Load cache from a JSON file if it exists, otherwise return an empty dictionary."""
+        if os.path.exists(CACHE_FILE):
+            with open(CACHE_FILE, 'r') as cache_file:
+                data = json.load(cache_file)
+                if isinstance(data, dict):
+                    return {str(k): str(v) for k, v in data.items()}
+        return {}
+
+    def save_cache(self) -> None:
+        """Save the cache to a file."""
+        with open(CACHE_FILE, 'w') as cache_file:
+            json.dump(self.cache, cache_file)
+
+    def get_cache_key(self, prompt: str) -> str:
+        """Generate a cache key by hashing the prompt."""
+        return hashlib.sha256(prompt.encode('utf-8')).hexdigest()
 
     def get_openai_response(self, prompt: str) -> Optional[str]:
-        """Fetch a response from OpenAI."""
+        """Fetch a response from OpenAI, using cache if available."""
+        cache_key = self.get_cache_key(prompt)
+
+        # Check if the response is already cached
+        if cache_key in self.cache:
+            logger.info("Using cached response for prompt.")
+            return self.cache.get(cache_key)  # type: ignore
+
+        # If not cached, fetch the response from OpenAI
         try:
             completion = openai.ChatCompletion.create(
                 model=self.model,
@@ -54,12 +81,18 @@ class IssueHandler:
                         "content": prompt
                     },
                 ],
-                timeout=self.timeout  # Optional timeout
+                timeout=self.timeout
             )
-            response = completion.choices[0].message["content"].strip()
-            if not isinstance(response, str) or not response:  # Ensure it's a valid string
+            response: str = completion.choices[0].message["content"].strip()
+            
+            if not response:
                 logger.error("Received an invalid or empty response from OpenAI.")
                 return None
+
+            # Cache the response and save the cache
+            self.cache[cache_key] = response
+            self.save_cache()
+
             return response
         except (AuthenticationError, APIConnectionError, InvalidRequestError, OpenAIError) as e:
             logger.error(f"OpenAI error: {e}")
@@ -69,15 +102,12 @@ class IssueHandler:
             raise RuntimeError(f"Unexpected error: {e}")
 
     def infer_severity(self, description: str, framework: str) -> str:
-        """
-        Determine the severity based on the issue description.
-        """
+        """Determine the severity based on the issue description."""
         prompt = (
-            "Based on the following issue in the {framework} framework: '{description}', "
+            f"Based on the following issue in the {framework} framework: '{description}', "
             "please determine the severity of the issue. Respond ONLY with one of the following: "
             "CRITICAL, HIGH, MEDIUM, LOW. Do not provide any other text."
-        ).format(framework=framework, description=description)
-
+        )
         response = self.get_openai_response(prompt)
         valid_severities = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
 
@@ -87,21 +117,16 @@ class IssueHandler:
         return "UNKNOWN"
 
     def generate_resolution_context(self, description: str, framework: str) -> str:
-        """
-        Generate additional context for CRITICAL or HIGH severity issues.
-        """
+        """Generate additional context for CRITICAL or HIGH severity issues."""
         prompt = (
-            "Given the following high-severity issue in the {framework} framework: '{description}', "
+            f"Given the following high-severity issue in the {framework} framework: '{description}', "
             "provide a short summary and resolution. Keep it brief."
-        ).format(framework=framework, description=description)
-
+        )
         response = self.get_openai_response(prompt)
         return response or "No additional context available."
 
     def process_issue(self, description: str, framework: str) -> Dict[str, Optional[str]]:
-        """
-        Process the issue description, return severity, and optionally provide resolution context.
-        """
+        """Process the issue description, return severity, and optionally provide resolution context."""
         result: Dict[str, Optional[str]] = {"severity": None, "context": None}
 
         try:

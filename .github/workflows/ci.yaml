@@ -88,38 +88,6 @@ jobs:
           poetry install
         shell: bash
 
-      - name: Bump version and create a tag
-        id: bump_and_tag
-        run: |
-          # Bump version
-          poetry version patch
-
-          # Get new version
-          NEW_VERSION=$(poetry version -s)
-          TEMP_BRANCH="release-$NEW_VERSION"
-
-          # Create and switch to a new temporary branch
-          git checkout -b $TEMP_BRANCH
-
-          # Commit changes
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git add pyproject.toml
-          git commit -m "Bump version to $NEW_VERSION"
-
-          # Create a new tag
-          git tag $NEW_VERSION
-
-          # Push the temporary branch and tag
-          git push origin $TEMP_BRANCH
-          git push origin $NEW_VERSION
-
-          # Output TEMP_BRANCH for use in the next step
-          echo "TEMP_BRANCH=$TEMP_BRANCH" >> $GITHUB_ENV
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
-
       - name: Publish to PyPI
         run: |
           poetry config repositories.pypi https://upload.pypi.org/legacy/
@@ -129,20 +97,3 @@ jobs:
           PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
         shell: bash
-
-      - name: Clean up temporary branch
-        run: |
-          # Ensure TEMP_BRANCH variable is available
-          if [ -z "${TEMP_BRANCH}" ]; then
-            echo "TEMP_BRANCH is not set. Aborting cleanup."
-            exit 1
-          fi
-
-          # Delete the temporary branch locally
-          git branch -D $TEMP_BRANCH || true
-
-          # Delete the temporary branch remotely
-          git push origin --delete $TEMP_BRANCH || true
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}

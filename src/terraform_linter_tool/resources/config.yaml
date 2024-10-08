@@ -10,7 +10,7 @@ output:
   format: json  # Options: json, html
   save_to: ./reports/report.json
 color_scheme:
-  CRITICAL: '#FF6F61'
+  CRITICAL: '#FF6F62'
   HIGH: '#FFA07A'
   MEDIUM: '#FFD700'
   LOW: '#90EE90'
