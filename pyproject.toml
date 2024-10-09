@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "infralint"
-version = "0.2.2"
+version = "0.2.3"
 description = "Linting, security scanning, and reporting on infrastructure code"
 authors = ["Darren Rabbitt"]
 maintainers = ["Darren Rabbitt <dev@darrenrabbitt.com>"]
