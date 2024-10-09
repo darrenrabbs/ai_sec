@@ -95,11 +95,11 @@ Ensure you are using Python 3.10 or above.
 
 To configure Infralint, follow these steps:
 
-1. You can view the default structure by running `infralint show-config`.
+1. You can export the default config by running `infralint export-config`.
 
-2. The default configuration file will be located in `~/.infralint/config.yaml`.
+2. The default configuration file will be exported to `~/.infralint/config.yaml`.
 
-3. By default, Checkov is the main linter used, but you can enable TFLint and TFSec as needed.
+3. By default, Checkov is the main linter used, but you can enable TFLint and TFSec as needed if you have them installed.
 
 4. Edit the `config.yaml` file to enable/disable linters and set the report output format.
 
@@ -120,9 +120,9 @@ linters:
     enabled: false
   checkov:
     enabled: true
-    framework: terraform # Default framework to be used by Checkov
+    framework: terraform # Default framework can also be Cloudformation
 output:
-  format: json # Options: json, html
+  format: json
   save_to: ./reports/report.json
 color_scheme:
   CRITICAL: "#FF6F61"
@@ -140,19 +140,17 @@ Infralint integrates with OpenAI to provide enhanced insights on infrastructure 
 
 To enable OpenAI insights, you will need an API key from OpenAI
 
-    1.	Set the OpenAI API Key: You must set an environment variable OPENAI_API_KEY with your OpenAI API key.
-     	You can export it in your terminal before running the tool:
-        bash```
-        export OPENAI_API_KEY="your-openai-api-key"
-        ```
-    2. Enable OpenAI Insights in the Configuration: Ensure that the OpenAI integration is enabled in the configuration file. By default, if the API key is set, the insights will automatically be enabled when issues are found.
+1. Set the OpenAI API Key: You must set an environment variable OPENAI_API_KEY with your OpenAI API key.
+   You can export it in your terminal before running the tool:
+   bash`   export OPENAI_API_KEY="your-openai-api-key"`
+2. Enable OpenAI Insights in the Configuration: Ensure that the OpenAI integration is enabled in the configuration file. By default, if the API key is set, the insights will automatically be enabled when issues are found.
 
 ### How OpenAI Insights Work
 
 When a linter detects an issue, Infralint sends a request to OpenAI to analyze the issue and provide:
 
-    •	Severity: The issue’s severity level (CRITICAL, HIGH, MEDIUM, or LOW).
-    •	Context and Resolution: For critical and high-severity issues, additional context and resolution suggestions will be provided.
+**Severity**: The issue’s severity level (CRITICAL, HIGH, MEDIUM, or LOW).
+**Context and Resolution**: For critical and high-severity issues, additional context and resolution suggestions will be provided.
 
 These insights are added to the linting report and can be viewed in the Infralint Dashboard.
 
@@ -164,15 +162,16 @@ Note: The cache key is generated based on the issue description and the framewor
 
 ### Important Considerations
 
-    •	API Limits: Depending on your OpenAI subscription, you may have limits on the number of requests. Using the cache can help minimize the number of API calls.
-    •	Performance: Querying OpenAI can add some additional time to the analysis, especially for large codebases or complex issues. The caching system helps mitigate this for repeated runs.
-    •	Error Handling: If an error occurs while querying OpenAI (e.g., invalid API key, connection issues), the tool will log the error and continue running without OpenAI insights.
+**API Limits**: Depending on your OpenAI subscription, you may have limits on the number of requests. Using the cache can help minimize the number of API calls.
+**Performance**: Querying OpenAI can add some additional time to the analysis, especially for large codebases or complex issues. The caching system helps mitigate this for repeated runs.
+**Error Handling**: If an error occurs while querying OpenAI (e.g., invalid API key, connection issues), the tool will log the error and continue running without OpenAI insights.
 
 ## Commands
 
 Here are some useful commands to interact with Infralint:
 
 - `infralint run <path>`: Run the linters on the specified path and generate a report.
+- `infralint export-config` - exports default config
 
 ## Contact
 
