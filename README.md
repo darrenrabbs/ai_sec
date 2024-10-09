@@ -25,9 +25,10 @@ Infralint ensures that your infrastructure is both secure and follows the necess
 
 This project supports Python versions specified in the `pyproject.toml` file:
 
-````toml
+```toml
 [tool.poetry.dependencies]
 python = ">=3.10,<4.0"
+```
 
 ## Features
 
@@ -47,13 +48,16 @@ Ensure you are using Python 3.10 or above.
 ### Option 1: Using a Virtual Environment and Symbolic Links
 
 1. **Ensure Python Version**
+
    - Verify you have Python 3.10 or later:
      ```bash
      python --version
      ```
 
 2. **Create and Activate Virtual Environment**
+
    - **Create**:
+
      ```bash
      python -m venv myenv
      ```
@@ -71,6 +75,8 @@ Ensure you are using Python 3.10 or above.
 3. **Install Infralint**
    ```bash
    pip install infralint
+   ```
+
 ````
 
 ### Option 2: Installing Directly to System Python
@@ -173,3 +179,4 @@ Here are some useful commands to interact with Infralint:
 ## Contact
 
 If you encounter any issues or have any suggestions, please feel free to send them to dev@darrenrabbitt.com. Thank you for your support!
+````
