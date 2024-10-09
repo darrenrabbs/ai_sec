@@ -8,6 +8,7 @@ import plotly.express as px
 from dash import Input, Output, dash_table, dcc, html
 
 logger = logging.getLogger()
+
 # Sidebar styles - reducing the width to make more space for the table
 SIDEBAR_STYLE = {
     "position": "fixed",
@@ -41,11 +42,23 @@ class DashDashboard:
 
     def load_report(self):
         """Load the linting report data from the report path."""
-        with open(self.report_path, 'r') as file:
-            report = json.load(file)
-            for linter_name, linter_results in report.get('linters', {}).items():
-                for issue in linter_results:
-                    self.linter_data.append(issue)
+        try:
+            with open(self.report_path, 'r') as file:
+                report = json.load(file)
+                for linter_name, linter_results in report.get('linters', {}).items():
+                    for issue in linter_results:
+                        self.linter_data.append(issue)
+            # Log if no issues were found
+            if not self.linter_data:
+                logger.info("No linting issues found in the report.")
+        except FileNotFoundError:
+            logger.error(f"Report file not found at: {self.report_path}")
+        except json.JSONDecodeError:
+            logger.error(f"Error decoding JSON from report file: {self.report_path}")
+
+    def should_run(self):
+        """Check if the dashboard should run (i.e., only if there are linting issues)."""
+        return bool(self.linter_data)
 
     def create_sidebar(self):
         """Create a sidebar for navigating between linters."""
@@ -61,10 +74,14 @@ class DashDashboard:
         )
 
     def run(self):
-        """Define the layout and run the Dash application."""
+        """Define the layout and run the Dash application if there are issues to display."""
+        if not self.should_run():
+            logger.info("No issues to display. Exiting dashboard.")
+            return  # Exit the function if there are no issues
+
         # Create a DataFrame from the linter data for dynamic display
         df = pd.DataFrame(self.linter_data)
-        if df is None:
+        if df.empty:
             logger.error("No data to display")
             return
 
