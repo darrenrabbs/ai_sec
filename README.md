@@ -128,6 +128,42 @@ color_scheme:
   INFO: "#B0C4DE"
 ```
 
+## Open AI Insights
+
+Infralint integrates with OpenAI to provide enhanced insights on infrastructure issues. This includes determining the severity of issues and providing additional context and resolution suggestions for critical and high-severity issues. These insights can be particularly useful in understanding the nature of the problems and how to resolve them.
+
+### How to Enable OpenAI Insights
+
+To enable OpenAI insights, you will need an API key from OpenAI
+
+    1.	Set the OpenAI API Key: You must set an environment variable OPENAI_API_KEY with your OpenAI API key.
+     	You can export it in your terminal before running the tool:
+        bash```
+        export OPENAI_API_KEY="your-openai-api-key"
+        ```
+    2. Enable OpenAI Insights in the Configuration: Ensure that the OpenAI integration is enabled in the configuration file. By default, if the API key is set, the insights will automatically be enabled when issues are found.
+
+### How OpenAI Insights Work
+
+When a linter detects an issue, Infralint sends a request to OpenAI to analyze the issue and provide:
+
+    •	Severity: The issue’s severity level (CRITICAL, HIGH, MEDIUM, or LOW).
+    •	Context and Resolution: For critical and high-severity issues, additional context and resolution suggestions will be provided.
+
+These insights are added to the linting report and can be viewed in the Infralint Dashboard.
+
+### Caching of OpenAI Responses
+
+To avoid repeated API calls and improve performance, OpenAI responses are cached locally. The cache is created in the user’s home directory under ~/.infralint/openai_cache.json. This means if the same issue is analyzed multiple times, the tool will retrieve the result from the cache instead of querying OpenAI again.
+
+Note: The cache key is generated based on the issue description and the framework used, so identical issues will have the same result retrieved from the cache.
+
+### Important Considerations
+
+    •	API Limits: Depending on your OpenAI subscription, you may have limits on the number of requests. Using the cache can help minimize the number of API calls.
+    •	Performance: Querying OpenAI can add some additional time to the analysis, especially for large codebases or complex issues. The caching system helps mitigate this for repeated runs.
+    •	Error Handling: If an error occurs while querying OpenAI (e.g., invalid API key, connection issues), the tool will log the error and continue running without OpenAI insights.
+
 ## Commands
 
 Here are some useful commands to interact with Infralint:
