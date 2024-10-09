@@ -77,8 +77,6 @@ Ensure you are using Python 3.10 or above.
    pip install infralint
    ```
 
-````
-
 ### Option 2: Installing Directly to System Python
 
 1. **Ensure Python Version**
@@ -179,4 +177,3 @@ Here are some useful commands to interact with Infralint:
 ## Contact
 
 If you encounter any issues or have any suggestions, please feel free to send them to dev@darrenrabbitt.com. Thank you for your support!
-````
