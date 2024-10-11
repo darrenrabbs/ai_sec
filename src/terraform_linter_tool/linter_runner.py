@@ -10,7 +10,7 @@ import pkg_resources
 from terraform_linter_tool.config import ensure_config_exists, load_config
 from terraform_linter_tool.lint_factory import \
     LinterFactory  # Import the new LinterFactory
-from terraform_linter_tool.reporting.dash import DashDashboard
+from terraform_linter_tool.reporting.dashboard import DashDashboard
 from terraform_linter_tool.utils.linter_checker import check_linter_installed
 from terraform_linter_tool.utils.report_generator import generate_report
 from terraform_linter_tool.utils.terraform_utils import \
@@ -113,6 +113,7 @@ def run(directory, config, output, no_dash):
         logger.info(f"Starting the Dash app with report from: {report_path}")
         dashboard = DashDashboard(report_path=report_path, base_directory=base_directory)
         dashboard.run()
+
 
 
 @cli.command(help="""
