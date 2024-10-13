@@ -75,48 +75,73 @@ def create_content_layout():
     return html.Div(id="page-content", className="content")
 
 
-# Updated example layout with Bootstrap grid system
 def create_app_layout(linter_data):
     return dbc.Container([
         dbc.Row([
-            dbc.Col(create_sidebar(linter_data), width=2),  # Sidebar taking up 2 columns
-            dbc.Col(create_content_layout(), width=10),  # Content taking up 10 columns
-        ])
+            # Sidebar - make it collapsible and responsive
+            dbc.Col(
+                create_sidebar(linter_data), 
+                xs=12, sm=12, md=3, lg=2, className="sidebar-wrapper"
+            ),
+            # Content area
+            dbc.Col(
+                create_content_layout(), 
+                xs=12, sm=12, md=9, lg=10, className="content-wrapper"
+            ),
+        ], className="g-0"),  # Zero spacing between rows and columns
     ], fluid=True)
 
 
-# Home page rendering (Summary page)
 def render_home_page(linter_data):
     """Render a summary page with a pie chart of total issues from all linters."""
     df = pd.DataFrame(linter_data)
     issue_counts = df.groupby('Linter').size().reset_index(name='Count')
 
-    # Create pie chart for issue distribution with centered title
+    # Create pie chart for issue distribution
     fig = px.pie(
         issue_counts,
         names='Linter',
         values='Count',
-        title="Total Issues by Linter",  # You can change this title if needed
+        title="Overview of Linter Issues",
         hole=0.3,  # Donut style
-        color_discrete_sequence=["#007BFF", "#28A745", "#FF5733", "#C0C0C0"]  # Custom color palette
+        color_discrete_sequence=["#1f77b4", "#2ca02c", "#ff7f0e"]
     )
 
-    # Center the title using layout options
+    # Center the title and improve responsiveness
     fig.update_layout(
-        title_x=0.5,  # Center the title horizontally
-        title_font=dict(size=22, family="Open Sans, sans-serif", color="rgb(42, 63, 95)"),  # Keep font size and family consistent
-        title_y=0.95,  # Adjust vertical positioning if needed
-        margin=dict(t=100)  # Adjust the top margin to fit the title spacing
+        title_x=0.5, 
+        title_font=dict(size=22, family="Open Sans, sans-serif", color="rgb(42, 63, 95)"),  
+        margin=dict(t=50),  # Adjust top margin
+        legend=dict(
+            orientation="h", yanchor="bottom", y=-0.1, xanchor="center", x=0.5
+        ),  # Make legend horizontal for smaller screens
     )
 
     return html.Div([
-        dcc.Graph(id='pie-chart', figure=fig),  # Pie chart component
-        html.H2("Click on a section to view detailed issues.", className="summary-text", style={
-            "textAlign": "center",  # Center the text
-            "fontSize": "18px",  # Make the font size smaller and consistent
-            "color": "#333",  # Consistent color for the text
-            "marginTop": "20px"  # Add some margin to space out the elements
-        })
+        dcc.Graph(id='pie-chart', figure=fig, style={"width": "100%", "height": "auto"}),  # Responsive width/height
+        html.H2("Select a section of the chart to explore specific issues.", className="summary-text", style={
+            "textAlign": "center",
+            "fontSize": "18px",
+            "color": "#333",
+            "marginTop": "20px"
+        }),
+        # Footer content
+        html.Footer(
+            html.Div(
+                [
+                    html.Span("darrenrabbitt.com | All rights reserved | v1.2.5", className="footer-text")
+                ],
+                className="footer-container"
+            ),
+            style={
+                "marginTop": "40px",  # Adds some spacing between the content and footer
+                "padding": "10px 0",  # Padding for footer
+                "backgroundColor": "#f8f9fa",  # Light background color for the footer
+                "textAlign": "center",  # Center-align the footer text
+                "color": "#333",  # Text color
+                "fontSize": "14px"  # Font size for the footer text
+            }
+        )
     ])
 
 
