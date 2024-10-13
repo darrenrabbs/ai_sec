@@ -1,206 +1,298 @@
-/* Sidebar Styling */
+/* Styling for the logo and home icon */
+.logo {
+  width: 80px; /* Reduced size for balance */
+  height: auto;
+  margin-bottom: 20px; /* Space between logo and home icon */
+}
+
+.home-icon {
+  width: 40px;
+  height: auto;
+  margin-top: 10px; /* Space between logo and home icon */
+  cursor: pointer; /* Ensures that it's clickable */
+}
+
+.home-link {
+  padding: 5px;
+  margin-bottom: 20px; /* Space between home icon and linters */
+}
+
+/* Sidebar container styling */
 .sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 12rem;
-  padding: 2rem 1rem;
-  background-color: #f8f9fa; /* Light background */
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1); /* Shadow for depth */
-  z-index: 1000; /* Ensure sidebar stays on top */
-  overflow-y: auto; /* Allow scrolling if sidebar content overflows */
+  background-color: #f8f9fa;
+  padding: 20px;
+  text-align: center;
 }
 
-/* Sidebar link styling */
-.sidebar-link {
-  display: block;
-  font-weight: bold;
-  padding: 10px 15px;
-  margin-bottom: 8px;
-  color: #007bff;
-  text-decoration: none;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.sidebar-link.active {
-  background-color: #007bff;
-  color: white;
-}
-
-.sidebar-link:hover {
-  background-color: #0056b3;
-  color: white;
-  text-decoration: none;
-}
-
-/* Header for sidebar */
-.sidebar-header {
-  font-size: 1.8em;
+/* Styling for the InfraLint title */
+.sidebar-title {
+  font-size: 28px; /* Adjusted for better balance */
   font-weight: bold;
   color: #333;
+  margin-bottom: 10px; /* Reduced spacing below title */
+}
+
+/* Navigation links in the sidebar */
+.sidebar .nav-link {
+  color: #007bff;
+  font-size: 16px; /* Adjusted font size for consistency */
+  padding: 10px;
   text-align: center;
-  margin-bottom: 20px;
 }
 
-/* Content layout styling */
-.content-layout {
-  margin-left: 14rem; /* Ensure the content is not hidden under the sidebar */
-  padding: 2rem 1rem;
-  background-color: #f9fafc; /* Light background for content area */
-  overflow-x: hidden;
+.sidebar .nav-link.active {
+  background-color: #007bff;
+  color: white;
+  font-size: 16px; /* Ensures the active link matches the others */
 }
 
-/* Page Header Styling */
+/* Align table header font sizes for better readability */
 .page-header {
-  font-size: 2em; /* Larger font for main headers */
+  font-size: 1.8em; /* Slightly reduced from previous size */
   font-weight: bold;
   color: #212529;
   text-align: center;
   margin-top: 20px;
-  margin-bottom: 20px;
-  border-bottom: 3px solid #007bff; /* Thicker underline for emphasis */
+  margin-bottom: 10px; /* Reduced margin to balance spacing */
   padding-bottom: 10px;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-/* Table Styling */
-.styled-table {
-  border: 1px solid #dee2e6;
-  border-radius: 5px; /* Rounded corners */
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Shadow for depth */
-  width: 100%;
-  max-height: 600px; /* Set max height for better scrolling */
-  overflow-y: auto; /* Enable vertical scrolling for large data */
-  background-color: #fff;
-  border-collapse: separate; /* Ensure cell borders remain visible */
+/* Styling for the main content */
+.content-layout {
+  margin-left: 14rem;
+  padding: 2rem 1rem;
+  background-color: #f9fafc;
+  overflow-x: hidden;
 }
 
-/* Styling for table cells */
+/* Reduce the font size for the detailed issues text and center it */
+.summary-text {
+  font-size: 1em; /* Reduced for more balance */
+  text-align: center;
+  margin-top: 20px;
+  color: #333;
+}
+
+/* Styling for the table to add space above */
+.styled-table {
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-height: 600px;
+  overflow-y: auto;
+  background-color: #fff;
+  border-collapse: separate;
+  margin-top: 20px; /* Add space above the table */
+}
+
+/* Adjust styling for the table headers */
+.styled-table th {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+  text-align: left;
+  padding: 10px;
+  font-size: 1.1em; /* Slightly larger for better visibility */
+}
+
+/* Styling for table rows and cells */
 .styled-table td {
-  white-space: normal; /* Allow text wrapping */
-  height: auto; /* Auto height adjustment */
-  text-align: left; /* Left-align text */
-  padding: 12px;
-  max-width: 220px; /* Set max width for visibility */
+  white-space: normal;
+  height: auto;
+  text-align: left;
+  padding: 10px;
+  max-width: 200px;
   overflow: hidden;
-  text-overflow: ellipsis; /* Truncate text with ellipsis */
+  text-overflow: ellipsis;
   border-bottom: 1px solid #dee2e6;
 }
 
-/* Conditional styling for table rows */
+/* Alternate row coloring for better readability */
 .styled-table tr:nth-child(odd) {
-  background-color: #f8f9fa; /* Alternating row background colors */
+  background-color: #f8f9fa;
 }
 
+/* Hover effect on table rows */
 .styled-table tr:hover {
-  background-color: #d3d3d3; /* Highlight row on hover */
+  background-color: #e9ecef;
+  transition: background-color 0.2s ease-in;
 }
 
-.styled-table tr.selected {
-  background-color: #b0c4de; /* Light steel blue for selected rows */
-  border: 1px solid #000;
-}
-
-/* Dash Table Custom Hover */
-.dash-table-container .dash-spreadsheet-container .dash-cell:hover {
-  background-color: #e0e0e0; /* Light grey background on hover */
-  cursor: pointer;
-  transition: background-color 0.3s ease; /* Smooth transition */
-}
-
-/* Modal Styling */
-.modal-custom {
-  padding: 20px;
-  font-size: 1.2em;
-  background-color: #f8fafc; /* Light background for modal */
-  border-radius: 10px;
-}
-
-.modal-body-custom {
-  font-size: 1.2em;
-  line-height: 1.6;
-  color: #333333;
-  padding: 20px;
-  max-width: 600px; /* Ensure a better width */
-  background-color: #f9fafc;
-  border-radius: 8px; /* Rounded corners */
-}
-
+/* Table header for page */
 .modal-header-custom {
   text-align: center;
-  font-size: 1.8em;
+  font-size: 1.6em; /* Adjusted for readability */
   font-weight: bold;
   padding: 15px;
   border-bottom: 2px solid #dee2e6;
   background-color: #f8f9fa;
 }
 
-/* Modal footer button styling */
-.modal-footer-button {
-  background-color: #007bff;
-  border: none;
-  color: white;
-  padding: 8px 16px;
-  font-size: 1.1em;
-  border-radius: 5px;
-  font-weight: bold;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
-  transition: background-color 0.3s ease;
+/* Styling for modal content */
+.modal-custom {
+  padding: 20px;
+  font-size: 1.2em;
+  background-color: #f8fafc;
+  border-radius: 10px;
 }
 
-.modal-footer-button:hover {
-  background-color: #0056b3; /* Darker blue on hover */
+/* Improved Dash table hover styling */
+.dash-table-container .dash-spreadsheet-container .dash-cell:hover {
+  background-color: #e0e0e0;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
 }
 
 /* Modal link styling */
 .modal-body-custom a {
-  word-wrap: break-word;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  white-space: normal;
-  color: #007bff; /* Primary blue for links */
+  color: #007bff;
   text-decoration: underline;
+  word-wrap: break-word;
 }
 
 .modal-body-custom a:hover {
-  color: #0056b3; /* Darker blue on hover */
+  color: #0056b3;
 }
 
-/* Wobble effect on row hover */
-.styled-table tr:hover {
-  animation: wobble 0.6s ease-in-out;
-}
-
-@keyframes wobble {
-  0% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-5px);
-  }
-  50% {
-    transform: translateX(5px);
-  }
-  75% {
-    transform: translateX(-5px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-/* Responsiveness */
+/* Responsiveness for smaller screens */
 @media (max-width: 768px) {
   .sidebar {
-    position: relative;
     width: 100%;
-    height: auto;
-    padding: 1rem;
+    padding: 10px;
   }
 
   .content-layout {
     margin-left: 0;
     padding: 1rem;
   }
+}
+
+/* Center Pie Chart title */
+.infolayer .g-gtitle {
+  text-align: center;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #343a40;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+/* Reduce the size of the InfraLint logo */
+#infralint-logo {
+  width: 80px;
+  height: 80px;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Styling for the logo and InfraLint title together */
+.infralint-container {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Align logo and title horizontally */
+  margin-bottom: 20px; /* Space below the container */
+}
+
+/* Smaller logo to better match text height */
+.logo {
+  width: 35px; /* Adjusted for better alignment with text height */
+  height: auto;
+  margin-right: 10px; /* Space between logo and title */
+}
+
+/* InfraLint title beside the logo */
+.sidebar-title {
+  font-size: 25px; /* Slightly smaller for better balance */
+  font-weight: bold;
+  color: #333;
+}
+
+/* Home icon styling */
+.home-icon {
+  width: 35px; /* Adjusted to a slightly smaller size */
+  height: auto;
+  cursor: pointer;
+  margin-top: 15px; /* Space above the home icon */
+}
+
+/* Center-align the home icon */
+.home-link {
+  padding: 5px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.linter-header {
+  font-size: 1.4em; /* Smaller than the tool title */
+  font-weight: bold;
+  color: #212529;
+  text-align: center; /* Center the header */
+  margin-top: 40px; /* Add more space above */
+  margin-bottom: 10px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Tool title (InfraLint) should remain larger */
+.sidebar-title {
+  font-size: 1.6em; /* Ensure this is larger than the linter header */
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+/* Styling for the cell-table to add space above */
+.cell-table {
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-height: 600px;
+  overflow-y: auto;
+  background-color: #fff;
+  border-collapse: separate;
+  margin-top: 20px; /* Add space above the table */
+}
+
+/* Modal content wrapper styling */
+.modal-content-wrapper {
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  font-family: Arial, sans-serif;
+}
+
+/* Styling for the description text */
+.modal-description {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+/* Link container to avoid links breaking into individual characters */
+.modal-links {
+  margin-bottom: 10px;
+}
+
+/* Ensure links don't break into individual characters */
+.modal-links a {
+  word-wrap: normal; /* Prevent breaking words */
+  word-break: break-word; /* Only break the word when necessary */
+  overflow-wrap: break-word; /* Break at spaces or hyphenation points */
+  text-decoration: none;
+  color: #007bff;
+}
+
+.modal-links a:hover {
+  color: #0056b3; /* Darken the color on hover */
+}
+
+/* Styling for additional context */
+.modal-context {
+  font-size: 16px;
+  color: #555;
+  margin-top: 10px;
 }

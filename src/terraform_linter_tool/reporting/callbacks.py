@@ -9,19 +9,16 @@ from terraform_linter_tool.reporting.app_layout import (render_home_page,
 
 logger = logging.getLogger(__name__)
 
-
 def register_callbacks(app, linter_data):
     """
     Register callbacks to handle modal functionality and dynamic content in the dashboard.
     """
 
-    # Callback for opening/closing modals and displaying details based on table row selection
+    # fixmodal: Consolidated outputs to modal-body to avoid nonexistent object errors
     @app.callback(
         [
             Output('context-modal', 'is_open'),  # Controls if the modal is open or closed
-            Output('modal-description', 'children'),  # The content of the description in the modal
-            Output('modal-links', 'children'),  # The list of links shown in the modal
-            Output('modal-context', 'children'),  # The additional context (like OpenAI-generated content)
+            Output('modal-body', 'children'),  # Consolidating modal content into modal-body
             Output('linting-table', 'active_cell')  # Controls which cell in the table is active
         ],
         [
@@ -49,7 +46,7 @@ def register_callbacks(app, linter_data):
             # Handle closing the modal
             if ctx.triggered and ctx.triggered[0]['prop_id'] == 'close-modal.n_clicks':
                 logger.info("Modal close triggered.")
-                return False, "", "", "", None  # Close the modal and reset contents
+                return False, "", active_cell  # Close the modal and reset contents
 
             # If a table cell is clicked, the 'active_cell' will have details about the clicked cell
             if active_cell:
@@ -65,10 +62,15 @@ def register_callbacks(app, linter_data):
                     links = linter_entry.get('Links', [])
                     
                     # Create link elements for the modal, handling cases where links are a list or empty
+                    # Create link elements for the modal, handling cases where links are a list or empty
                     link_elements = [
                         html.A(href=link, children=link, target="_blank", style={"word-wrap": "break-word"}) 
                         for link in links
                     ]
+
+                    # Add line breaks between each link if there are multiple links
+                    if len(link_elements) > 1:
+                        link_elements = [elem for pair in zip(link_elements, [html.Br()] * (len(link_elements) - 1)) for elem in pair]
 
                     # Handle special cases for Checkov linter and potential OpenAI integration
                     context = linter_entry.get('Context', '')
@@ -81,45 +83,60 @@ def register_callbacks(app, linter_data):
                         # Fallback if there's no specific context available
                         context_message = context if context else "No additional context available."
 
+                    # fixmodal: Here is where you wrap the content into `modal_content` to pass into the modal body
+                    modal_content = html.Div(
+                        [
+                            html.P(description, className="modal-description"),
+                            html.Div(link_elements, className="modal-links"),
+                            html.P(context_message, className="modal-context")
+                        ],
+                        className="modal-content-wrapper"  # Unique class for overall styling
+                    )
+
                     # Open the modal and populate it with the selected row's details
                     logger.info("Opening modal with details.")
-                    return True, description, link_elements, context_message, active_cell
+                    return True, modal_content, active_cell
 
                 else:
                     logger.warning(f"Row index {row_index} out of bounds for table data.")
 
             # If no table cell is clicked or modal close is triggered, maintain the current modal state
-            return is_open, "", "", "", active_cell
+            return is_open, "", active_cell
 
         except Exception as e:
             # Log any unhandled exceptions with detailed error info
             logger.error(f"An error occurred in toggle_modal: {str(e)}", exc_info=True)
-            return is_open, "Error occurred", [], "Error occurred", active_cell
+            return is_open, "Error occurred", active_cell
 
-    # Callback for dynamically rendering content based on URL path
+
+    # Callback for pie chart clicks to update URL
     @app.callback(
-        Output('page-content', 'children'),  # The content area where pages are rendered
-        [Input('url', 'pathname')]  # The current URL path
+        Output('url', 'pathname'),  # Output to update the URL
+        [Input('pie-chart', 'clickData')]  # Input from pie chart click
+    )
+    def update_url_from_pie_click(click_data):
+        if click_data:
+            clicked_linter = click_data['points'][0]['label'].lower()
+            logger.info(f"Pie chart clicked, navigating to {clicked_linter}")
+            return f"/{clicked_linter}"
+        return dash.no_update
+
+    # Main page rendering based on the URL
+    @app.callback(
+        Output('page-content', 'children'),  # Content area where pages are rendered
+        [Input('url', 'pathname')]
     )
     def display_page(pathname):
-        """
-        Display the correct page based on the URL.
-        Calls render_linter_page when the URL matches a linter.
-        """
         try:
             logger.info(f"display_page called with pathname={pathname}")
-
-            # Extract linter name from the URL (e.g., '/tflint' -> 'tflint')
             linter_name = pathname.strip("/").lower()
 
-            # Check if the URL matches a specific linter
             available_linters = [linter.lower() for linter in set([entry['Linter'] for entry in linter_data])]
             logger.debug(f"Available linters: {available_linters}")
             if linter_name in available_linters:
                 logger.info(f"Rendering page for linter: {linter_name}")
-                return render_linter_page(linter_name, linter_data)  # Render the specific linter page
+                return render_linter_page(linter_name, linter_data)
 
-            # Default to home page if no specific linter is matched
             logger.info("Rendering home page")
             return render_home_page(linter_data)
 

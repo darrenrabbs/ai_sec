@@ -10,14 +10,32 @@ logger = logging.getLogger()
 
 
 def create_sidebar(linter_data):
-    """Create a sidebar for navigating between linters."""
+    """Create a sidebar for navigating between linters with a logo, title, and home icon."""
     enabled_linters = list(set([entry['Linter'] for entry in linter_data]))
     links = [dbc.NavLink(linter, href=f"/{linter.lower()}", active="exact") for linter in enabled_linters]
-    
+
     return html.Div(
         [
-            html.H2("Linters", className="display-4"),
+            # Container with logo and title horizontally
+            html.Div(
+                [
+                    html.Img(src="/assets/logo.webp", className="logo"),
+                    html.H2("InfraLint", className="sidebar-title"),
+                ],
+                className="infralint-container"
+            ),
+            
+            # Home icon for navigation, make sure the image path is correct
+            html.Div(
+                dbc.NavLink(
+                    html.Img(src="/assets/home.jpg", className="home-icon"),  # Home icon for navigation
+                    href="/",
+                    className="home-link"
+                )
+            ),
             html.Hr(),
+
+            # Navigation links for Linters
             dbc.Nav(links, vertical=True, pills=True),
         ],
         className="sidebar",  # Style with custom.css
@@ -46,22 +64,34 @@ def render_home_page(linter_data):
     df = pd.DataFrame(linter_data)
     issue_counts = df.groupby('Linter').size().reset_index(name='Count')
 
-    # Create pie chart for issue distribution
+    # Create pie chart for issue distribution with centered title
     fig = px.pie(
         issue_counts,
         names='Linter',
         values='Count',
-        title="Total Issues by Linter",
-        hole=0.3  # Donut style
+        title="Total Issues by Linter",  # You can change this title if needed
+        hole=0.3,  # Donut style
+        color_discrete_sequence=["#007BFF", "#28A745", "#FF5733", "#C0C0C0"]  # Custom color palette
+    )
+
+    # Center the title using layout options
+    fig.update_layout(
+        title_x=0.5,  # Center the title horizontally
+        title_font=dict(size=22, family="Open Sans, sans-serif", color="rgb(42, 63, 95)"),  # Keep font size and family consistent
+        title_y=0.95,  # Adjust vertical positioning if needed
+        margin=dict(t=100)  # Adjust the top margin to fit the title spacing
     )
 
     return html.Div([
-        dcc.Graph(id='pie-chart', figure=fig),
-        html.H2("Click on a section to view detailed issues.", className="summary-text")
+        dcc.Graph(id='pie-chart', figure=fig),  # Pie chart component
+        html.H2("Click on a section to view detailed issues.", className="summary-text", style={
+            "textAlign": "center",  # Center the text
+            "fontSize": "18px",  # Make the font size smaller and consistent
+            "color": "#333",  # Consistent color for the text
+            "marginTop": "20px"  # Add some margin to space out the elements
+        })
     ])
 
-
-# Linter-specific page rendering
 def render_linter_page(linter_name, linter_data):
     """Render the page for a specific linter with concise table and modal for details."""
     
@@ -76,13 +106,18 @@ def render_linter_page(linter_name, linter_data):
     filtered_data = [d for d in linter_data if d['Linter'].lower() == linter_name_lower]
     logger.debug(f"Filtered data for {linter_name_lower}: {filtered_data}")
     
+    # Ensure that the filtered data has content
+    if len(filtered_data) == 0:
+        logger.warning(f"No data found for {linter_name_lower} in the report.")
+        return html.P(f"No data for {linter_name_lower}.")
+
     # Create DataFrame from the filtered linter data
     df = pd.DataFrame(filtered_data)
 
-    # Log the DataFrame to ensure it has content
-    if df.empty:
-        logger.warning(f"No data found for {linter_name_lower}.")
-        return html.P(f"No data for {linter_name_lower}.")
+    # Ensure that DataFrame contains the necessary columns
+    if df.empty or 'Description' not in df.columns:
+        logger.error(f"DataFrame for {linter_name_lower} is empty or missing critical fields.")
+        return html.P(f"No data for {linter_name_lower} or missing fields in the report.")
     else:
         logger.info(f"DataFrame for {linter_name_lower} created with {len(df)} rows.")
         logger.debug(f"DataFrame contents:\n{df.head()}")
@@ -149,7 +184,7 @@ def render_linter_page(linter_name, linter_data):
     logger.info(f"Rendering page for {linter_name_lower} with {len(df)} issues.")
 
     return html.Div([
-        html.H1(f"{linter_name_lower.capitalize()} Linting Results", className="linter-header"),
+        html.H2(f"{linter_name_lower.capitalize()} Linting Results", className="linter-header"),
         table,
         dcc.Graph(figure=fig),
         modal
