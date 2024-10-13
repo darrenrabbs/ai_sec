@@ -9,6 +9,7 @@ from terraform_linter_tool.reporting.app_layout import (render_home_page,
 
 logger = logging.getLogger(__name__)
 
+
 def register_callbacks(app, linter_data):
     """
     Register callbacks to handle modal functionality and dynamic content in the dashboard.
@@ -67,7 +68,7 @@ def register_callbacks(app, linter_data):
                         link_elements = [html.A(href=links, children=links, target="_blank", style={"wordWrap": "break-word", "display": "block"})]
                     elif isinstance(links, list):  # If 'Links' is a list of strings
                         link_elements = [
-                            html.A(href=link, children=link, target="_blank", style={"wordWrap": "break-word", "display": "block"}) 
+                            html.A(href=link, children=link, target="_blank", style={"wordWrap": "break-word", "display": "block"})
                             for link in links
                         ]
                     else:
@@ -109,7 +110,6 @@ def register_callbacks(app, linter_data):
             # Log any unhandled exceptions with detailed error info
             logger.error(f"An error occurred in toggle_modal: {str(e)}", exc_info=True)
             return is_open, html.P("An error occurred while fetching details.", className="error-message"), active_cell
-
 
     # Callback for pie chart clicks to update URL
     @app.callback(

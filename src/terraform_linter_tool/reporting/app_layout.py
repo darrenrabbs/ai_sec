@@ -20,25 +20,25 @@ def create_sidebar(linter_data):
             html.Div(
                 [
                     html.Img(src="/assets/logo.webp", className="logo", style={
-                        "width": "50px", 
-                        "height": "50px", 
-                        "borderRadius": "50%", 
-                        "padding": "10px", 
-                        "backgroundColor": "#F0F4F8", 
+                        "width": "50px",
+                        "height": "50px",
+                        "borderRadius": "50%",
+                        "padding": "10px",
+                        "backgroundColor": "#F0F4F8",
                         "boxShadow": "0px 2px 8px rgba(0, 0, 0, 0.1)"
                     }),
                     html.H2("InfraLint", className="sidebar-title", style={
-                        "fontSize": "22px", 
-                        "fontWeight": "bold", 
-                        "color": "#2D3748",  
-                        "marginLeft": "10px", 
+                        "fontSize": "22px",
+                        "fontWeight": "bold",
+                        "color": "#2D3748",
+                        "marginLeft": "10px",
                         "letterSpacing": "0.5px"
                     })
                 ],
                 style={
-                    "display": "flex", 
-                    "alignItems": "center", 
-                    "justifyContent": "center", 
+                    "display": "flex",
+                    "alignItems": "center",
+                    "justifyContent": "center",
                     "padding": "20px 0"
                 }
             ),
@@ -53,8 +53,8 @@ def create_sidebar(linter_data):
                     href="/",
                     className="home-link",
                     style={
-                        "display": "block", 
-                        "textAlign": "center", 
+                        "display": "block",
+                        "textAlign": "center",
                         "marginBottom": "20px",
                         "padding": "10px"
                     }
@@ -118,6 +118,7 @@ def render_home_page(linter_data):
             "marginTop": "20px"  # Add some margin to space out the elements
         })
     ])
+
 
 def render_linter_page(linter_name, linter_data):
     """Render the page for a specific linter with concise table and modal for details."""
@@ -216,4 +217,3 @@ def render_linter_page(linter_name, linter_data):
         dcc.Graph(figure=fig),
         modal
     ])
-

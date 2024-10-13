@@ -5,8 +5,7 @@ import dash
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 
-from terraform_linter_tool.reporting.app_layout import (create_content_layout,
-                                                        create_sidebar)
+from terraform_linter_tool.reporting.app_layout import create_sidebar
 from terraform_linter_tool.reporting.callbacks import register_callbacks
 from terraform_linter_tool.reporting.data_loader import \
     load_report  # Import the data loader
