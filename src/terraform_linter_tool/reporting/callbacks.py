@@ -47,7 +47,7 @@ def register_callbacks(app, linter_data):
             # Handle closing the modal
             if ctx.triggered and ctx.triggered[0]['prop_id'] == 'close-modal.n_clicks':
                 logger.info("Modal close triggered.")
-                return False, "", active_cell  # Close the modal and reset contents
+                return False, "", None  # Close the modal and reset contents
 
             # If a table cell is clicked, the 'active_cell' will have details about the clicked cell
             if active_cell:

@@ -173,6 +173,10 @@ Here are some useful commands to interact with Infralint:
 - `infralint run <path>`: Run the linters on the specified path and generate a report.
 - `infralint export-config` - exports default config
 
+## Changelog
+
+For detailed information about changes in each version, see the [Changelog](CHANGELOG.md).
+
 ## Contact
 
 If you encounter any issues or have any suggestions, please feel free to send them to dev@darrenrabbitt.com. Thank you for your support!
