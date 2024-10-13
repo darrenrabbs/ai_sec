@@ -16,29 +16,56 @@ def create_sidebar(linter_data):
 
     return html.Div(
         [
-            # Container with logo and title horizontally
+            # Logo and Title Container
             html.Div(
                 [
-                    html.Img(src="/assets/logo.webp", className="logo"),
-                    html.H2("InfraLint", className="sidebar-title"),
+                    html.Img(src="/assets/logo.webp", className="logo", style={
+                        "width": "50px", 
+                        "height": "50px", 
+                        "borderRadius": "50%", 
+                        "padding": "10px", 
+                        "backgroundColor": "#F0F4F8", 
+                        "boxShadow": "0px 2px 8px rgba(0, 0, 0, 0.1)"
+                    }),
+                    html.H2("InfraLint", className="sidebar-title", style={
+                        "fontSize": "22px", 
+                        "fontWeight": "bold", 
+                        "color": "#2D3748",  
+                        "marginLeft": "10px", 
+                        "letterSpacing": "0.5px"
+                    })
                 ],
-                className="infralint-container"
+                style={
+                    "display": "flex", 
+                    "alignItems": "center", 
+                    "justifyContent": "center", 
+                    "padding": "20px 0"
+                }
             ),
             
-            # Home icon for navigation, make sure the image path is correct
+            # Use the downloaded home-solid.svg for the Home icon
             html.Div(
                 dbc.NavLink(
-                    html.Img(src="/assets/home.jpg", className="home-icon"),  # Home icon for navigation
+                    html.Img(src="/assets/home-solid.svg", style={
+                        "width": "30px",  # Adjust the size of the icon as needed
+                        "height": "30px",
+                    }),  # Local SVG home icon
                     href="/",
-                    className="home-link"
+                    className="home-link",
+                    style={
+                        "display": "block", 
+                        "textAlign": "center", 
+                        "marginBottom": "20px",
+                        "padding": "10px"
+                    }
                 )
             ),
-            html.Hr(),
-
+            html.Hr(),  # Horizontal line to separate home from the linter links
+            
             # Navigation links for Linters
             dbc.Nav(links, vertical=True, pills=True),
         ],
-        className="sidebar",  # Style with custom.css
+        className="sidebar",  # Custom class for sidebar
     )
 
 

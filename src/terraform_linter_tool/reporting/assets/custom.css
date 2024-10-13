@@ -1,3 +1,10 @@
+background: linear-gradient(180deg, #f0f2f5 0%, #e2e8f0 100%);
+
+box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+
+padding: 20px 0;
+margin-bottom: 40px;
+
 /* Styling for the logo and home icon */
 .logo {
   width: 80px; /* Reduced size for balance */
@@ -295,4 +302,113 @@
   font-size: 16px;
   color: #555;
   margin-top: 10px;
+}
+
+.nav-link:hover {
+  color: #0056b3;
+  text-decoration: underline;
+  transition: color 0.3s ease-in-out;
+}
+
+.sidebar {
+  height: 100vh;
+  background-color: #f8f9fa;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1); /* Adds a shadow for depth */
+  padding: 20px;
+  background: linear-gradient(180deg, #f5f7fa, #e6e9ed);
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-logo {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Soft shadow for depth */
+  border-radius: 8px; /* Slight rounding for a modern look */
+}
+
+.sidebar-title {
+  font-size: 1.6em; /* Adjust the font size */
+  font-weight: 600; /* Reduce the weight slightly */
+  margin-left: 12px; /* Ensure a balanced space between the logo and text */
+}
+
+.logo-title-container {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Centers the content */
+}
+
+.sidebar-title {
+  background: linear-gradient(90deg, #333, #555);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-box h2 {
+  margin-top: 10px; /* Space between logo and text */
+  font-size: 1.5em; /* Adjust font size for balance */
+  font-weight: 600;
+  color: #333; /* Darker color for better readability */
+}
+
+.home-icon {
+  width: 40px;
+  height: auto;
+  border: 2px solid #007bff; /* Blue border to match brand colors */
+  border-radius: 50%; /* Circular icon */
+  padding: 10px;
+  background-color: #f8f9fa;
+  margin-bottom: 20px; /* Separate it from the rest of the content */
+  cursor: pointer; /* Indicate it is clickable */
+}
+
+.logo-box img {
+  width: 45px; /* Reduce logo size */
+}
+
+.sidebar-title {
+  margin-top: 5px; /* Reduce the gap between the logo and title */
+  font-size: 1.3em; /* Slightly smaller font */
+}
+
+.logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+/* Container for the logo and title */
+.logo-box {
+  display: flex;
+  align-items: center; /* Vertical alignment of logo and text */
+  justify-content: center; /* Horizontal alignment */
+  background-color: #f0f2f5; /* Light background color */
+  padding: 15px; /* Padding around the box */
+  border-radius: 8px; /* Rounded corners */
+  margin-bottom: 20px; /* Spacing below the logo box */
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+}
+
+/* Styling for the logo image */
+.logo-img {
+  width: 50px; /* Size of the logo */
+  height: 50px; /* Ensure the height is consistent */
+  margin-right: 10px; /* Space between the logo and the title */
+}
+
+/* Styling for the title */
+.logo-title {
+  font-size: 24px; /* Font size of the title */
+  font-weight: bold; /* Bold for emphasis */
+  color: #333; /* Darker text color for contrast */
+}
+
+.logo-box img {
+  width: 40px; /* Adjust the size as necessary */
+  margin-right: 10px; /* Space between logo and text */
+}
+
+.sidebar-title {
+  font-size: 1.3em; /* Ensure the title size is smaller */
+  font-weight: bold;
+  color: #333;
 }

@@ -14,7 +14,7 @@ def register_callbacks(app, linter_data):
     Register callbacks to handle modal functionality and dynamic content in the dashboard.
     """
 
-    # fixmodal: Consolidated outputs to modal-body to avoid nonexistent object errors
+    # Consolidated outputs to modal-body to avoid nonexistent object errors
     @app.callback(
         [
             Output('context-modal', 'is_open'),  # Controls if the modal is open or closed
@@ -60,17 +60,19 @@ def register_callbacks(app, linter_data):
                     # Extract the description, links, and context from the linter entry
                     description = linter_entry.get('Description', 'No details available.')
                     links = linter_entry.get('Links', [])
-                    
-                    # Create link elements for the modal, handling cases where links are a list or empty
-                    # Create link elements for the modal, handling cases where links are a list or empty
-                    link_elements = [
-                        html.A(href=link, children=link, target="_blank", style={"word-wrap": "break-word"}) 
-                        for link in links
-                    ]
 
-                    # Add line breaks between each link if there are multiple links
-                    if len(link_elements) > 1:
-                        link_elements = [elem for pair in zip(link_elements, [html.Br()] * (len(link_elements) - 1)) for elem in pair]
+                    # Fix: Handle both single string and list of links
+                    link_elements = []
+                    if isinstance(links, str):  # If 'Links' is a single string
+                        link_elements = [html.A(href=links, children=links, target="_blank", style={"wordWrap": "break-word", "display": "block"})]
+                    elif isinstance(links, list):  # If 'Links' is a list of strings
+                        link_elements = [
+                            html.A(href=link, children=link, target="_blank", style={"wordWrap": "break-word", "display": "block"}) 
+                            for link in links
+                        ]
+                    else:
+                        # If there are no valid links, show a fallback message
+                        link_elements = [html.P("No reference links available.", className="modal-no-links")]
 
                     # Handle special cases for Checkov linter and potential OpenAI integration
                     context = linter_entry.get('Context', '')
@@ -83,7 +85,7 @@ def register_callbacks(app, linter_data):
                         # Fallback if there's no specific context available
                         context_message = context if context else "No additional context available."
 
-                    # fixmodal: Here is where you wrap the content into `modal_content` to pass into the modal body
+                    # Here is where you wrap the content into `modal_content` to pass into the modal body
                     modal_content = html.Div(
                         [
                             html.P(description, className="modal-description"),
@@ -106,7 +108,7 @@ def register_callbacks(app, linter_data):
         except Exception as e:
             # Log any unhandled exceptions with detailed error info
             logger.error(f"An error occurred in toggle_modal: {str(e)}", exc_info=True)
-            return is_open, "Error occurred", active_cell
+            return is_open, html.P("An error occurred while fetching details.", className="error-message"), active_cell
 
 
     # Callback for pie chart clicks to update URL
