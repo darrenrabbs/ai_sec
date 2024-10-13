@@ -16,6 +16,7 @@ def load_report(report_path):
                     linter_data.append(issue)
         if not linter_data:
             logger.info("No linting issues found in the report.")
+        logger.info(f"Linter data loaded: {linter_data[:5]}")  # Log the first 5 entries of the linter data
     except FileNotFoundError:
         logger.error(f"Report file not found at: {report_path}")
     except json.JSONDecodeError:

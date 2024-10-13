@@ -1,0 +1,206 @@
+/* Sidebar Styling */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 12rem;
+  padding: 2rem 1rem;
+  background-color: #f8f9fa; /* Light background */
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1); /* Shadow for depth */
+  z-index: 1000; /* Ensure sidebar stays on top */
+  overflow-y: auto; /* Allow scrolling if sidebar content overflows */
+}
+
+/* Sidebar link styling */
+.sidebar-link {
+  display: block;
+  font-weight: bold;
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  color: #007bff;
+  text-decoration: none;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.sidebar-link.active {
+  background-color: #007bff;
+  color: white;
+}
+
+.sidebar-link:hover {
+  background-color: #0056b3;
+  color: white;
+  text-decoration: none;
+}
+
+/* Header for sidebar */
+.sidebar-header {
+  font-size: 1.8em;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Content layout styling */
+.content-layout {
+  margin-left: 14rem; /* Ensure the content is not hidden under the sidebar */
+  padding: 2rem 1rem;
+  background-color: #f9fafc; /* Light background for content area */
+  overflow-x: hidden;
+}
+
+/* Page Header Styling */
+.page-header {
+  font-size: 2em; /* Larger font for main headers */
+  font-weight: bold;
+  color: #212529;
+  text-align: center;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-bottom: 3px solid #007bff; /* Thicker underline for emphasis */
+  padding-bottom: 10px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Table Styling */
+.styled-table {
+  border: 1px solid #dee2e6;
+  border-radius: 5px; /* Rounded corners */
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Shadow for depth */
+  width: 100%;
+  max-height: 600px; /* Set max height for better scrolling */
+  overflow-y: auto; /* Enable vertical scrolling for large data */
+  background-color: #fff;
+  border-collapse: separate; /* Ensure cell borders remain visible */
+}
+
+/* Styling for table cells */
+.styled-table td {
+  white-space: normal; /* Allow text wrapping */
+  height: auto; /* Auto height adjustment */
+  text-align: left; /* Left-align text */
+  padding: 12px;
+  max-width: 220px; /* Set max width for visibility */
+  overflow: hidden;
+  text-overflow: ellipsis; /* Truncate text with ellipsis */
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* Conditional styling for table rows */
+.styled-table tr:nth-child(odd) {
+  background-color: #f8f9fa; /* Alternating row background colors */
+}
+
+.styled-table tr:hover {
+  background-color: #d3d3d3; /* Highlight row on hover */
+}
+
+.styled-table tr.selected {
+  background-color: #b0c4de; /* Light steel blue for selected rows */
+  border: 1px solid #000;
+}
+
+/* Dash Table Custom Hover */
+.dash-table-container .dash-spreadsheet-container .dash-cell:hover {
+  background-color: #e0e0e0; /* Light grey background on hover */
+  cursor: pointer;
+  transition: background-color 0.3s ease; /* Smooth transition */
+}
+
+/* Modal Styling */
+.modal-custom {
+  padding: 20px;
+  font-size: 1.2em;
+  background-color: #f8fafc; /* Light background for modal */
+  border-radius: 10px;
+}
+
+.modal-body-custom {
+  font-size: 1.2em;
+  line-height: 1.6;
+  color: #333333;
+  padding: 20px;
+  max-width: 600px; /* Ensure a better width */
+  background-color: #f9fafc;
+  border-radius: 8px; /* Rounded corners */
+}
+
+.modal-header-custom {
+  text-align: center;
+  font-size: 1.8em;
+  font-weight: bold;
+  padding: 15px;
+  border-bottom: 2px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+/* Modal footer button styling */
+.modal-footer-button {
+  background-color: #007bff;
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  font-size: 1.1em;
+  border-radius: 5px;
+  font-weight: bold;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+  transition: background-color 0.3s ease;
+}
+
+.modal-footer-button:hover {
+  background-color: #0056b3; /* Darker blue on hover */
+}
+
+/* Modal link styling */
+.modal-body-custom a {
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  color: #007bff; /* Primary blue for links */
+  text-decoration: underline;
+}
+
+.modal-body-custom a:hover {
+  color: #0056b3; /* Darker blue on hover */
+}
+
+/* Wobble effect on row hover */
+.styled-table tr:hover {
+  animation: wobble 0.6s ease-in-out;
+}
+
+@keyframes wobble {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-5px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+  }
+
+  .content-layout {
+    margin-left: 0;
+    padding: 1rem;
+  }
+}

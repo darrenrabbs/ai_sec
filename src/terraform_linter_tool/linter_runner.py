@@ -1,3 +1,4 @@
+import importlib.resources as resources  # Use importlib.resources for resource handling
 import json
 import logging
 import os
@@ -5,7 +6,6 @@ import shutil
 from typing import Dict
 
 import click
-import pkg_resources
 
 from terraform_linter_tool.config import ensure_config_exists, load_config
 from terraform_linter_tool.lint_factory import \
@@ -115,7 +115,6 @@ def run(directory, config, output, no_dash):
         dashboard.run()
 
 
-
 @cli.command(help="""
 Export the default configuration to ~/.infralint/config.yaml.
 This command creates the necessary folder and copies the default configuration template.
@@ -129,13 +128,14 @@ def export_config():
         os.makedirs(config_dir)
         logger.info(f"Created directory: {config_dir}")
 
-    # Copy the default config using pkg_resources to access the resource
+    # Copy the default config using importlib.resources to access the resource
     if not os.path.exists(DEFAULT_CONFIG_DEST):
         try:
-            # Use pkg_resources to get the path to the bundled config.yaml
-            default_config_path = pkg_resources.resource_filename(__name__, 'resources/config.yaml')
-            
-            shutil.copyfile(default_config_path, DEFAULT_CONFIG_DEST)
+            # Use importlib.resources to get the path to the bundled config.yaml
+            with resources.files('terraform_linter_tool.resources').joinpath('config.yaml').open('rb') as fsrc:
+                with open(DEFAULT_CONFIG_DEST, 'wb') as fdst:
+                    shutil.copyfileobj(fsrc, fdst)
+
             logger.info(f"Config file exported to: {DEFAULT_CONFIG_DEST}")
         except Exception as e:
             logger.error(f"Failed to export config file: {e}")
@@ -236,3 +236,12 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     # Log the final structure of the report for debugging
     logger.debug(f"Final results: {results}")
     return config['output']['save_to']  # type: ignore
+
+
+# The main function, which will be called when this script is run directly
+def main():
+    cli()
+
+
+if __name__ == "__main__":
+    main()
