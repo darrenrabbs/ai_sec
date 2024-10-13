@@ -80,12 +80,12 @@ def create_app_layout(linter_data):
         dbc.Row([
             # Sidebar - make it collapsible and responsive
             dbc.Col(
-                create_sidebar(linter_data), 
+                create_sidebar(linter_data),
                 xs=12, sm=12, md=3, lg=2, className="sidebar-wrapper"
             ),
             # Content area
             dbc.Col(
-                create_content_layout(), 
+                create_content_layout(),
                 xs=12, sm=12, md=9, lg=10, className="content-wrapper"
             ),
         ], className="g-0"),  # Zero spacing between rows and columns
@@ -109,8 +109,8 @@ def render_home_page(linter_data):
 
     # Center the title and improve responsiveness
     fig.update_layout(
-        title_x=0.5, 
-        title_font=dict(size=22, family="Open Sans, sans-serif", color="rgb(42, 63, 95)"),  
+        title_x=0.5,
+        title_font=dict(size=22, family="Open Sans, sans-serif", color="rgb(42, 63, 95)"),
         margin=dict(t=50),  # Adjust top margin
         legend=dict(
             orientation="h", yanchor="bottom", y=-0.1, xanchor="center", x=0.5
