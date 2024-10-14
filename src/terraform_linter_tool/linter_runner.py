@@ -1,7 +1,8 @@
-# linter_runner.py
+import importlib.resources as resources  # Use importlib.resources for resource handling
 import json
 import logging
 import os
+import shutil
 from typing import Dict
 
 import click
@@ -9,7 +10,7 @@ import click
 from terraform_linter_tool.config import ensure_config_exists, load_config
 from terraform_linter_tool.lint_factory import \
     LinterFactory  # Import the new LinterFactory
-from terraform_linter_tool.reporting.dash import DashDashboard
+from terraform_linter_tool.reporting.dashboard import DashDashboard
 from terraform_linter_tool.utils.linter_checker import check_linter_installed
 from terraform_linter_tool.utils.report_generator import generate_report
 from terraform_linter_tool.utils.terraform_utils import \
@@ -19,14 +20,43 @@ from terraform_linter_tool.utils.terraform_utils import \
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+DEFAULT_CONFIG_SOURCE = 'src/terraform_linter_tool/resources/config.yaml'
+DEFAULT_CONFIG_DEST = os.path.expanduser('~/.infralint/config.yaml')
 
-@click.group()
+
+@click.group(help="""
+Infralint is a tool for linting, security scanning, and reporting on infrastructure code.
+
+Usage:
+
+    infralint run <directory> [OPTIONS]
+    infralint export-config
+
+Commands:
+    run            Run the linters on the specified directory and generate a report.
+    export-config  Export the default configuration to ~/.infralint/config.yaml.
+
+Run 'infralint run --help' for more details on the available options.
+""")
 def cli():
     """CLI group for Infralint."""
     pass
 
 
-@cli.command()
+@cli.command(help="""
+Run multiple Terraform linters and generate a report. By default, it will
+launch the Dash dashboard after the report is generated.
+
+Example:
+
+    infralint run ./terraform_directory --output json:./reports/report.json
+
+Options:
+    directory     The path to the directory containing Terraform files.
+    --config      Path to the configuration file (optional).
+    --output      Specify the output format (json or html) and path (optional).
+    --no-dash     Do not run the dashboard after linting.
+""")
 @click.argument('directory', type=click.Path(exists=True), default='.')
 @click.option('--config', type=click.Path(exists=True), help="Path to the configuration file.")
 @click.option('--output', type=str, help="Specify output format (json or html) and path.")
@@ -83,6 +113,34 @@ def run(directory, config, output, no_dash):
         logger.info(f"Starting the Dash app with report from: {report_path}")
         dashboard = DashDashboard(report_path=report_path, base_directory=base_directory)
         dashboard.run()
+
+
+@cli.command(help="""
+Export the default configuration to ~/.infralint/config.yaml.
+This command creates the necessary folder and copies the default configuration template.
+""")
+def export_config():
+    """Export default config to ~/.infralint/config.yaml."""
+    config_dir = os.path.dirname(DEFAULT_CONFIG_DEST)
+
+    # Create the directory if it does not exist
+    if not os.path.exists(config_dir):
+        os.makedirs(config_dir)
+        logger.info(f"Created directory: {config_dir}")
+
+    # Copy the default config using importlib.resources to access the resource
+    if not os.path.exists(DEFAULT_CONFIG_DEST):
+        try:
+            # Use importlib.resources to get the path to the bundled config.yaml
+            with resources.files('terraform_linter_tool.resources').joinpath('config.yaml').open('rb') as fsrc:
+                with open(DEFAULT_CONFIG_DEST, 'wb') as fdst:
+                    shutil.copyfileobj(fsrc, fdst)
+
+            logger.info(f"Config file exported to: {DEFAULT_CONFIG_DEST}")
+        except Exception as e:
+            logger.error(f"Failed to export config file: {e}")
+    else:
+        logger.info(f"Config file already exists at: {DEFAULT_CONFIG_DEST}")
 
 
 def validate_output_format(output_format):
@@ -178,3 +236,12 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     # Log the final structure of the report for debugging
     logger.debug(f"Final results: {results}")
     return config['output']['save_to']  # type: ignore
+
+
+# The main function, which will be called when this script is run directly
+def main():
+    cli()
+
+
+if __name__ == "__main__":
+    main()

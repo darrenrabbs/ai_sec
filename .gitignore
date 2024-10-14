@@ -101,5 +101,5 @@ tests/*.log
 # Ignore config files, as these might be environment-specific
 config/
 
-.history
-.lh
+.history/
+.lh/

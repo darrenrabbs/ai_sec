@@ -1,15 +1,14 @@
-.PHONY: install test unit-test integration-test lint dash clean build reinstall install-from-build
+.PHONY: install test unit-test integration-test lint dash clean build reinstall install-from-build check-version update-deps codelint
 
 # Versioning based on poetry
 VERSION := $(shell poetry version -s)
 
 # Install project dependencies using Poetry and ensure a new virtual environment is created, including dev dependencies
 install:
-	# Remove any existing virtual environments
+	@echo "Checking if Poetry is installed..."
+	poetry --version || (echo "Poetry is not installed, please install it first"; exit 1)
 	poetry env remove --all || true
-	# Install dependencies (including dev dependencies) and create a new environment
 	poetry install --with dev
-	# Activate the new virtual environment
 	poetry env use python
 
 # Run all tests (unit and integration)
@@ -17,17 +16,14 @@ test: unit-test integration-test
 
 # Run unit tests only (with mocks)
 unit-test:
-	# Verify the pytest is installed and run unit tests
 	poetry run which pytest || (echo "pytest not found, check your dependencies"; exit 1)
 	poetry run pytest -m "not integration"
 
 # Run integration tests (real subprocesses)
 integration-test:
-	# Verify the pytest is installed and run integration tests
 	poetry run which pytest || (echo "pytest not found, check your dependencies"; exit 1)
 	poetry run pytest -m "integration"
 
-# Run linting on the infrastructure path if provided
 # Run linting on the infrastructure path if provided
 lint:
 ifndef INFRA_PATH
@@ -44,22 +40,35 @@ dash:
 # Clean the project by removing unnecessary files
 clean:
 	poetry env remove --all || true
-	rm -rf dist build
-	rm -rf .mypy_cache .pytest_cache
+	rm -rf dist build .tox .coverage .pytest_cache .mypy_cache
+	rm -rf .mypy_cache .pytest_cache .tox .coverage .coverage.* .cache .coverage.xml
+	rm -rf __pycache__ */__pycache__ */*/__pycache__
+	rm -rf .DS_Store
 	find . -name "__pycache__" -exec rm -rf {} +
-	find . -name "*.pyc" -exec rm -rf {} +
+	find . -name "*.pyc" -exec rm -f {} +
+	find . -name "*.pyo" -exec rm -f {} +
+	find . -name "*.log" -exec rm -f {} +
 
 # Build the package into a wheel file
-build:
+build: lint test
 	poetry build
 
 # Reinstall the package locally using pip (clean + build + force-reinstall)
-reinstall: clean build install-from-build
+reinstall: clean install-from-build
 
 # Install the package from the build artifacts and include dev dependencies
 install-from-build: build
 	pip install --force-reinstall dist/infralint-$(VERSION)-py3-none-any.whl
-	poetry install --with dev  # Ensure dev dependencies are installed after the build
+	poetry install --with dev
+
+# Check poetry dependencies and versions
+check-version:
+	poetry check
+	poetry lock --check
+
+# Update all dependencies to their latest versions
+update-deps:
+	poetry update
 
 codelint: install
 	poetry run flake8 --config=.flake8 src
