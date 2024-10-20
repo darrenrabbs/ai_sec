@@ -1,12 +1,17 @@
-.PHONY: install test unit-test integration-test lint dash clean build reinstall install-from-build check-version update-deps codelint
+.PHONY: install test unit-test integration-test lint dash clean venv-clean build reinstall install-from-build check-version update-deps codelint
 
 # Versioning based on poetry
 VERSION := $(shell poetry version -s)
 
-# Install project dependencies using Poetry and ensure a new virtual environment is created, including dev dependencies
+# Install project dependencies using Poetry, ensuring they are in sync with pyproject.toml
 install:
 	@echo "Checking if Poetry is installed..."
 	poetry --version || (echo "Poetry is not installed, please install it first"; exit 1)
+	poetry install --with dev  # Install all dependencies, including dev
+
+# Recreate the virtual environment from scratch
+venv-clean:
+	@echo "Removing and recreating the virtual environment..."
 	poetry env remove --all || true
 	poetry install --with dev
 	poetry env use python
@@ -37,9 +42,8 @@ dash:
 	@echo "Starting the Dash app with report from: output/report.json"
 	poetry run infralint --run-dash --config ~/.infralint/config.yaml --output json:output/report.json
 
-# Clean the project by removing unnecessary files
+# Clean the project by removing unnecessary files, but keep the virtual environment
 clean:
-	poetry env remove --all || true
 	rm -rf dist build .tox .coverage .pytest_cache .mypy_cache
 	rm -rf .mypy_cache .pytest_cache .tox .coverage .coverage.* .cache .coverage.xml
 	rm -rf __pycache__ */__pycache__ */*/__pycache__
@@ -49,8 +53,8 @@ clean:
 	find . -name "*.pyo" -exec rm -f {} +
 	find . -name "*.log" -exec rm -f {} +
 
-# Build the package into a wheel file
-build: lint test
+# Build the package into a wheel file (without running lint)
+build: test
 	poetry build
 
 # Reinstall the package locally using pip (clean + build + force-reinstall)
@@ -70,6 +74,7 @@ check-version:
 update-deps:
 	poetry update
 
+# Run code linting tools on the source code (flake8, bandit, mypy)
 codelint: install
 	poetry run flake8 --config=.flake8 src
 	poetry run bandit -r src

@@ -7,12 +7,12 @@ maintainers = ["Darren Rabbitt <dev@darrenrabbitt.com>"]
 license = "MIT"
 readme = "README.md"
 packages = [
-    { include = "terraform_linter_tool", from = "src" }
+    { include = "infra_lint", from = "src" }
 ]
 
 # Add include section to explicitly include config.yaml
 include = [
-    "src/terraform_linter_tool/resources/config.yaml",
+    "src/infra_lint/resources/config.yaml",
     "CHANGELOG.md"  # Explicitly include changelog in package
 ]
 
@@ -20,7 +20,7 @@ include = [
 python = ">=3.10,<4.0"
 PyYAML = "^6.0.2"
 Jinja2 = "^3.1.4"
-checkov = "^3.2.246"
+checkov = "^3.2.267"
 dash = "^2.18.0"
 pandas = "^2.2.2"
 dash-bootstrap-components = "^1.6.0"
@@ -29,9 +29,10 @@ ijson = "^3.3.0"
 aiofiles = "^24.1.0"
 
 [tool.poetry.scripts]
-infralint = "terraform_linter_tool.linter_runner:cli"
-inf_lint = "terraform_linter_tool.linter_runner:cli"
-ilint = "terraform_linter_tool.linter_runner:cli"
+infralint = "infra_lint.linter_runner:cli"
+# Uncomment if you need multiple command names
+# inf_lint = "infra_lint.linter_runner:cli"
+# ilint = "infra_lint.linter_runner:cli"
 
 [tool.poetry.dev-dependencies]
 black = "^24.8.0"
@@ -43,6 +44,7 @@ mypy = "^1.11.0"
 safety = "^3.2.4"
 pylint = "^3.2.6"
 types-pyyaml = "^6.0.12.20240724"
+# Only keep these if you're using boto3 and requests
 types-boto3 = "^1.0.2"
 types-requests = "^2.28.11.7"
 

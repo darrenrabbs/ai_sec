@@ -1,0 +1,355 @@
+/* General Sidebar Styling */
+.sidebar-wrapper {
+  background-color: #f5f7fa;
+  padding: 20px;
+  width: 250px; /* Ensure enough space for InfraLint */
+  height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f5f7fa, #e6e9ed);
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Sidebar Title Styling */
+.sidebar-title {
+  font-size: 24px; /* Ensure InfraLint fits */
+  font-weight: bold;
+  color: #2d3748;
+  text-align: center;
+  padding: 10px;
+  word-wrap: break-word;
+  width: 100%;
+  margin: 0;
+}
+
+/* Ensure sidebar maintains width even on smaller screens */
+@media (max-width: 768px) {
+  .sidebar-wrapper {
+    width: 180px; /* Keep the sidebar wide enough to display InfraLint */
+  }
+
+  .sidebar-title {
+    font-size: 20px; /* Adjust the title font size for smaller screens */
+  }
+}
+
+@media (max-width: 576px) {
+  .sidebar-wrapper {
+    width: 150px; /* Shrink the sidebar only on very small screens */
+  }
+
+  .sidebar-title {
+    font-size: 18px; /* Reduce the font size further for mobile */
+  }
+}
+
+/* Adjust the home icon to stay centered and maintain appropriate size */
+.home-icon {
+  width: 40px;
+  height: auto;
+  cursor: pointer;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.home-link {
+  padding: 5px;
+  margin-bottom: 20px;
+  text-align: center; /* Ensure the home icon stays centered */
+}
+
+.logo {
+  width: 60%; /* Make the logo occupy 80% of the sidebar's width */
+  height: auto;
+  margin: 0 auto; /* Center the logo horizontally */
+  padding-bottom: 10px; /* Space between logo and InfraLint title */
+  display: block; /* Ensure it's block level */
+}
+
+/* Navigation links in the sidebar */
+.sidebar .nav-link {
+  color: #007bff;
+  font-size: 16px;
+  padding: 10px;
+  text-align: center;
+}
+
+.sidebar .nav-link.active {
+  background-color: #007bff;
+  color: white;
+}
+
+/* Footer Styles */
+.footer {
+  background-color: #f8f9fa;
+  color: #333;
+  text-align: center;
+  padding: 10px 0;
+  width: 100%;
+  bottom: 0;
+  position: relative;
+}
+
+/* General content layout */
+.content-layout {
+  margin-left: 14rem;
+  padding: 2rem 1rem;
+  background-color: #f9fafc;
+  overflow-x: hidden;
+}
+
+/* Responsive Sidebar adjustments */
+@media (max-width: 992px) {
+  .sidebar-wrapper {
+    width: 80px;
+    padding: 10px;
+  }
+
+  .nav-link {
+    font-size: 14px;
+    padding: 8px;
+  }
+
+  .logo {
+    width: 35px;
+    margin-bottom: 10px;
+  }
+
+  .home-icon {
+    width: 30px;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-wrapper {
+    width: 180px; /* Smaller width for tablets */
+    padding: 10px;
+  }
+
+  .logo {
+    width: 40px; /* Adjust the logo size for smaller screens */
+    height: 40px;
+  }
+
+  .sidebar-title {
+    margin-left: 0;
+  }
+
+  .sidebar .nav-link {
+    font-size: 14px;
+    padding: 8px;
+  }
+
+  .home-icon {
+    width: 25px;
+  }
+
+  .content-layout {
+    margin-left: 0;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .sidebar-wrapper {
+    width: 150px; /* Narrow the sidebar for mobile */
+    padding: 5px;
+  }
+
+  .logo {
+    width: 35px; /* Adjust the logo size for mobile */
+  }
+
+  .sidebar-title {
+    font-size: 18px;
+  }
+
+  .sidebar .nav-link {
+    font-size: 12px;
+    padding: 6px;
+  }
+
+  .home-icon {
+    width: 20px;
+  }
+}
+
+/* Ensure the pie chart does not shrink too much on smaller screens */
+.dcc.Graph {
+  max-width: 80%; /* Ensure the chart remains a good size */
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .dcc.Graph {
+    max-width: 90%; /* Keep the chart large even on smaller screens */
+  }
+}
+
+@media (max-width: 576px) {
+  .dcc.Graph {
+    max-width: 100%; /* For mobile, allow the chart to use the full width */
+  }
+}
+
+/* Styling for the table to add space above */
+.styled-table {
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-height: 600px;
+  overflow-y: auto;
+  background-color: #fff;
+  border-collapse: separate;
+  margin-top: 20px;
+}
+
+/* Styling for the table to add space above */
+.styled-table {
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-height: 600px;
+  overflow-y: auto;
+  background-color: #fff;
+  border-collapse: separate;
+  margin-top: 20px;
+}
+
+/* Adjust styling for the table headers */
+.styled-table th {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+  text-align: left;
+  padding: 10px;
+  font-size: 1.1em;
+}
+
+/* Adjust styling for the Line column */
+.styled-table td:nth-child(3) {
+  width: 50px; /* Reduce the width of Line column */
+}
+
+/* Adjust the new Result column width */
+.styled-table td:nth-child(7) {
+  width: 120px; /* Adjust width for the Result column */
+}
+
+/* Styling for table rows and cells */
+.styled-table td {
+  white-space: normal;
+  height: auto;
+  text-align: left;
+  padding: 10px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* Alternate row coloring for better readability */
+.styled-table tr:nth-child(odd) {
+  background-color: #f8f9fa;
+}
+
+/* Hover effect on table rows */
+.styled-table tr:hover {
+  background-color: #e9ecef;
+  transition: background-color 0.2s ease-in;
+}
+
+/* Center Pie Chart title */
+.infolayer .g-gtitle {
+  text-align: center;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #343a40;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+/* Modal styling */
+.modal-custom {
+  padding: 20px;
+  font-size: 1.2em;
+  background-color: #f8fafc;
+  border-radius: 10px;
+}
+
+.modal-header-custom {
+  text-align: center;
+  font-size: 1.6em;
+  font-weight: bold;
+  padding: 15px;
+  border-bottom: 2px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+/* Dash table hover styling */
+.dash-table-container .dash-spreadsheet-container .dash-cell:hover {
+  background-color: #e0e0e0;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+/* Modal link styling */
+.modal-body-custom a {
+  color: #007bff;
+  text-decoration: underline;
+}
+
+.modal-body-custom a:hover {
+  color: #0056b3;
+}
+
+/* Footer container */
+.footer-container {
+  background-color: #f8f9fa;
+  color: #333;
+  text-align: center;
+  padding: 10px 0;
+  width: 100%;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  font-size: 14px;
+  box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal Context Styling */
+.modal-context::before {
+  content: "\A";
+  white-space: pre-wrap;
+}
+
+/* Additional context styling for modal */
+.modal-context {
+  font-size: 16px;
+  color: #555;
+  margin-top: 10px;
+}
+
+/* Styling for the logo and InfraLint title together */
+.infralint-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+/* Ensure the logo maintains its width */
+#infralint-logo {
+  width: 80px;
+  height: 80px;
+  display: block;
+  margin: 0 auto;
+}

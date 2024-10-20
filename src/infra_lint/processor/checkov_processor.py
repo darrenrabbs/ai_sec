@@ -1,0 +1,98 @@
+import os
+from typing import Dict, List
+
+from infra_lint.models.checkov_model import CheckovIssue
+from infra_lint.processor.ai_processor import \
+    AIProcessor  # Import the AIProcessor
+from infra_lint.processor.lint_processor import LinterProcessor
+
+
+class CheckovProcessor(LinterProcessor):
+    
+    def __init__(self, framework: str):
+        """
+        Initialize CheckovProcessor and AIProcessor with the provided framework.
+        :param framework: The infrastructure framework being scanned (e.g., 'Terraform', 'CloudFormation').
+        """
+        super().__init__(framework=framework)
+        # Initialize AIProcessor with the provided framework
+        self.ai_processor = None
+        if os.getenv("OPENAI_API_KEY"):
+            self.ai_processor = AIProcessor(framework=self.framework)
+
+    def process_data(self, linter_results: Dict) -> List[Dict]:
+        """Process Checkov results and append AI-generated severity/context for CRITICAL or HIGH severity."""
+        data = []
+
+        # Process failed checks
+        for issue in linter_results.get('failed_checks', []):
+            checkov_issue = CheckovIssue(
+                check_id=issue.get("check_id"),
+                message=issue.get("message"),
+                result=issue.get("result", "FAILED"),
+                file_path=issue.get("file_path"),
+                line_number_start=issue.get("line_number_start"),
+                line_number_end=issue.get("line_number_end"),
+                severity=issue.get("severity"),
+                guideline=issue.get("guideline")
+            )
+
+            # Collect the initial linter result
+            issue_data = {
+                'Linter': 'Checkov',
+                'File': checkov_issue.file_path,
+                'Line': checkov_issue.line_number_start,
+                'Description': checkov_issue.message,
+                'Severity': checkov_issue.severity.upper() if checkov_issue.severity else "UNKNOWN",
+                'Context': "",  # Context to be potentially updated by AIProcessor
+                'Links': ', '.join(checkov_issue.guideline) if isinstance(checkov_issue.guideline, list) else checkov_issue.guideline or "",  # Corrected handling of links
+            }
+
+            # Use AIProcessor to update severity and context if applicable
+            if self.ai_processor:
+                issue_data = self.ai_processor.process_linter_issue(issue_data)
+
+            # Append the processed data to the list
+            data.append(issue_data)
+
+        # Process passed checks
+        for issue in linter_results.get('passed_checks', []):
+            checkov_issue = CheckovIssue(
+                check_id=issue.get("check_id"),
+                message=issue.get("message"),
+                result=issue.get("result", "PASSED"),
+                file_path=issue.get("file_path"),
+                line_number_start=issue.get("line_number_start"),
+                line_number_end=issue.get("line_number_end"),
+                severity=issue.get("severity"),
+                guideline=issue.get("guideline")
+            )
+
+            # Collect the initial passed check result
+            issue_data = {
+                'Linter': 'Checkov',
+                'File': checkov_issue.file_path,
+                'Line': checkov_issue.line_number_start,
+                'Description': checkov_issue.message,
+                'Severity': checkov_issue.severity.upper() if checkov_issue.severity else "UNKNOWN",
+                'Context': "PASSED",
+                'Links': ', '.join(checkov_issue.guideline) if isinstance(checkov_issue.guideline, list) else checkov_issue.guideline or "",  # Corrected handling of links
+            }
+
+            # Append the processed data to the list (context update is optional here)
+            data.append(issue_data)
+
+        # Process parsing errors
+        for file in linter_results.get('parsing_errors', []):
+            parsing_error_data = {
+                'Linter': 'Checkov',
+                'File': file,
+                'Line': None,
+                'Description': "Parsing error occurred",
+                'Severity': "UNKNOWN",
+                'Context': "Parsing error",
+                'Links': ""
+            }
+            data.append(parsing_error_data)
+
+        return data
