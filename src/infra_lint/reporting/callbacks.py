@@ -1,7 +1,7 @@
 import logging
-import os
 
 import dash
+import dash_bootstrap_components as dbc  # Import Dash Bootstrap Components
 from dash import Input, Output, State, html
 
 from infra_lint.reporting.app_layout import (render_home_page,
@@ -15,133 +15,171 @@ def register_callbacks(app, linter_data):
     Register callbacks to handle modal functionality and dynamic content in the dashboard.
     """
 
-    # Consolidated outputs to modal-body to avoid nonexistent object errors
+    # Callback to handle modal open/close and content rendering
     @app.callback(
         [
-            Output('context-modal', 'is_open'),  # Controls if the modal is open or closed
-            Output('modal-body', 'children'),  # Consolidating modal content into modal-body
-            Output('linting-table', 'active_cell')  # Controls which cell in the table is active
+            Output('context-modal', 'is_open'),
+            Output('modal-body', 'children'),
+            Output('linting-table', 'active_cell')
         ],
         [
-            Input('linting-table', 'active_cell'),  # Triggered when a cell is clicked in the table
-            Input('close-modal', 'n_clicks')  # Triggered when the modal close button is clicked
+            Input('linting-table', 'active_cell'),
+            Input('close-modal', 'n_clicks')
         ],
         [
-            State('linting-table', 'data'),  # Holds the data of the table to find details on the clicked row
-            State('context-modal', 'is_open')  # Holds the current open/close state of the modal
+            State('linting-table', 'data'),
+            State('context-modal', 'is_open')
         ],
-        prevent_initial_call=True  # Ensure this callback does not fire when the page loads
+        prevent_initial_call=True
     )
     def toggle_modal(active_cell, n_clicks_close, table_data, is_open):
         """
-        Handle modal toggling and content updates based on the table's active cell and the close button.
+        Handle modal toggle based on user actions (click on table or close modal).
         """
         try:
-            # Log the input state at the start of the callback
-            logger.info(f"toggle_modal called with active_cell={active_cell}, n_clicks_close={n_clicks_close}, is_open={is_open}")
-
-            # Context tells us which input triggered the callback
             ctx = dash.callback_context
-            logger.debug(f"callback_context: {ctx.triggered}")
+            if ctx.triggered[0]['prop_id'] == 'close-modal.n_clicks':
+                return False, "", None
 
-            # Handle closing the modal
-            if ctx.triggered and ctx.triggered[0]['prop_id'] == 'close-modal.n_clicks':
-                logger.info("Modal close triggered.")
-                return False, "", None  # Close the modal and reset contents
-
-            # If a table cell is clicked, the 'active_cell' will have details about the clicked cell
             if active_cell:
-                row_index = active_cell['row']  # Get the row that was clicked
-
-                # Ensure the row index is within bounds of the table data
+                row_index = active_cell['row']
                 if row_index < len(table_data):
-                    linter_entry = table_data[row_index]  # Get the data for the clicked row
-                    logger.debug(f"Linter entry selected: {linter_entry}")
-
-                    # Extract the description, links, and context from the linter entry
+                    linter_entry = table_data[row_index]
                     description = linter_entry.get('Description', 'No details available.')
                     links = linter_entry.get('Links', [])
 
-                    # Fix: Handle both single string and list of links
-                    link_elements = []
-                    if isinstance(links, str):  # If 'Links' is a single string
-                        link_elements = [html.A(href=links, children=links, target="_blank", style={"wordWrap": "break-word", "display": "block"})]
-                    elif isinstance(links, list):  # If 'Links' is a list of strings
-                        link_elements = [
-                            html.A(href=link, children=link, target="_blank", style={"wordWrap": "break-word", "display": "block"})
-                            for link in links
-                        ]
-                    else:
-                        # If there are no valid links, show a fallback message
-                        link_elements = [html.P("No reference links available.", className="modal-no-links")]
+                    # Create list of link elements
+                    link_elements = [
+                        html.A(href=link, children=link, target="_blank", style={"wordWrap": "break-word", "display": "block"})
+                        for link in links if isinstance(links, list)
+                    ] if isinstance(links, list) else [html.A(href=links, children=links, target="_blank", style={"wordWrap": "break-word", "display": "block"})]
 
-                    # Handle special cases for Checkov linter and potential OpenAI integration
-                    context = linter_entry.get('Context', '')
-                    if 'Checkov' in linter_entry.get('Linter', '') and not context:
-                        # Check if OpenAI API key is available in the environment
-                        openai_key = os.getenv("OPENAI_API_KEY")
-                        context_message = "Enable OpenAI for additional context." if not openai_key else "OpenAI context is enabled."
-                        logger.info(f"OpenAI context handling: {context_message}")
-                    else:
-                        # Fallback if there's no specific context available
-                        context_message = context if context else "No additional context available."
+                    context = linter_entry.get('Context', 'No additional context available.')
 
-                    # Here is where you wrap the content into `modal_content` to pass into the modal body
                     modal_content = html.Div(
                         [
                             html.P(description, className="modal-description"),
                             html.Div(link_elements, className="modal-links"),
-                            html.P(context_message, className="modal-context")
+                            html.P(context, className="modal-context")
                         ],
-                        className="modal-content-wrapper"  # Unique class for overall styling
+                        className="modal-content-wrapper"
                     )
-
-                    # Open the modal and populate it with the selected row's details
-                    logger.info("Opening modal with details.")
                     return True, modal_content, active_cell
-
-                else:
-                    logger.warning(f"Row index {row_index} out of bounds for table data.")
-
-            # If no table cell is clicked or modal close is triggered, maintain the current modal state
             return is_open, "", active_cell
 
         except Exception as e:
-            # Log any unhandled exceptions with detailed error info
-            logger.error(f"An error occurred in toggle_modal: {str(e)}", exc_info=True)
-            return is_open, html.P("An error occurred while fetching details.", className="error-message"), active_cell
+            logger.error(f"Error in toggle_modal: {e}")
+            return is_open, html.P("Error loading details"), active_cell
 
-    # Callback for pie chart clicks to update URL
+    # Callback to update the URL based on pie chart interaction
     @app.callback(
-        Output('url', 'pathname'),  # Output to update the URL
-        [Input('pie-chart', 'clickData')]  # Input from pie chart click
+        Output('url', 'pathname'),
+        [Input('pie-chart', 'clickData')]
     )
     def update_url_from_pie_click(click_data):
         if click_data:
             clicked_linter = click_data['points'][0]['label'].lower()
-            logger.info(f"Pie chart clicked, navigating to {clicked_linter}")
             return f"/{clicked_linter}"
         return dash.no_update
 
-    # Main page rendering based on the URL
+    # Callback to render the page content dynamically based on the URL
     @app.callback(
-        Output('page-content', 'children'),  # Content area where pages are rendered
+        Output('page-content', 'children'),
         [Input('url', 'pathname')]
     )
-    def display_page(pathname):
+    def display_page_content(pathname):
+        """
+        Display the page content and update the sidebar dynamically based on the URL.
+        """
         try:
-            logger.info(f"display_page called with pathname={pathname}")
             linter_name = pathname.strip("/").lower()
-
             available_linters = [linter.lower() for linter in set([entry['Linter'] for entry in linter_data])]
-            logger.debug(f"Available linters: {available_linters}")
             if linter_name in available_linters:
-                logger.info(f"Rendering page for linter: {linter_name}")
                 return render_linter_page(linter_name, linter_data)
-
-            logger.info("Rendering home page")
             return render_home_page(linter_data)
-
         except Exception as e:
-            logger.error(f"An error occurred in display_page: {str(e)}", exc_info=True)
+            logger.error(f"Error in display_page_content: {e}")
             return html.Div("Error occurred while rendering the page.")
+
+def create_sidebar(linter_data, current_path):
+    """Create a sidebar for navigating between linters with a home button and improved InfraLint styling."""
+    enabled_linters = list(set([entry['Linter'] for entry in linter_data]))
+
+    links = [
+        dbc.NavLink(
+            linter,
+            href=f"/{linter.lower()}",
+            active="exact" if f"/{linter.lower()}" == current_path else "",  # Mark active based on URL path
+            style={
+                "fontSize": "16px",
+                "padding": "12px 20px",
+                "borderRadius": "6px",
+                "textAlign": "center",
+                "color": "#ffffff" if f"/{linter.lower()}" == current_path else "#b0bec5",  # Active link color
+                "backgroundColor": "#0056b3" if f"/{linter.lower()}" == current_path else "transparent",  # Active link background color
+                "transition": "background-color 0.3s, color 0.3s",
+            },
+        )
+        for linter in enabled_linters
+    ]
+
+    return html.Div(
+        [
+            # Sidebar Content (Logo and InfraLint title)
+            html.Div(
+                [
+                    html.Img(src="/assets/logo.webp", className="logo", style={
+                        "width": "60%",  # Smaller logo for balance
+                        "height": "auto",
+                        "margin": "0 auto",
+                        "paddingBottom": "10px"
+                    }),
+                    html.H2("InfraLint", className="sidebar-title", style={
+                        "fontSize": "22px",
+                        "fontWeight": "bold",
+                        "color": "#00bfa5",  # Updated color
+                        "marginTop": "10px",
+                        "marginBottom": "20px",
+                        "textAlign": "center"
+                    })
+                ],
+                style={
+                    "display": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "backgroundColor": "#1E2A38",
+                    "padding": "15px 0",
+                    "borderRadius": "8px",
+                    "boxShadow": "0 2px 6px rgba(0, 0, 0, 0.1)"
+                }
+            ),
+            # Home icon and navigation links
+            html.Div(
+                dbc.NavLink(
+                    html.Img(src="/assets/home-solid.svg", style={"width": "30px", "height": "auto"}), 
+                    href="/",
+                    active="exact" if current_path == "/" else "",  # Home link active check
+                    className="home-link",
+                    style={"textAlign": "center", "marginBottom": "20px"}
+                )
+            ),
+            html.Hr(style={"border": "1px solid #E0E0E0", "width": "80%", "margin": "auto"}),  # Divider
+
+            # Navigation links for Linters
+            dbc.Nav(links, vertical=True, pills=True, style={
+                "paddingTop": "10px",
+                "paddingLeft": "10px",
+                "paddingRight": "10px",
+                "textAlign": "center"
+            }),
+        ],
+        className="sidebar",
+        id="sidebar-wrapper",
+        style={
+            "backgroundColor": "#2E3C4A",
+            "padding": "15px",
+            "width": "220px",
+            "height": "100vh",
+            "boxShadow": "2px 0 8px rgba(0, 0, 0, 0.1)",
+        }
+    )

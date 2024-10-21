@@ -5,10 +5,9 @@ import dash
 import dash_bootstrap_components as dbc
 from dash import dash_table, dcc, html
 
-from infra_lint.reporting.app_layout import create_sidebar
+from infra_lint.reporting.app_layout import create_sidebar, get_columns
 from infra_lint.reporting.callbacks import register_callbacks
-from infra_lint.reporting.data_loader import \
-    load_report  # Import the data loader
+from infra_lint.reporting.data_loader import load_report
 
 logger = logging.getLogger(__name__)
 
@@ -34,11 +33,11 @@ class DashDashboard:
         self.host = host  # Customize host
         self.port = port  # Customize port
 
-        # Build the app layout
+        # Build the app layout with header and footer, and include the modal
         self.app.layout = self.create_app_layout()
 
         # Register callbacks
-        register_callbacks(self.app, self.linter_data)
+        self.register_callbacks()
 
     def load_linter_data(self, report_path):
         """
@@ -68,25 +67,15 @@ class DashDashboard:
         """
         if isinstance(self.linter_data, list):
             return len(self.linter_data) > 0  # Return True if list contains linting issues
-
         if isinstance(self.linter_data, dict):
             return self.linter_data and any(self.linter_data.get("linters", {}).values())  # Check for linting issues
-
         return False  # Default case: no issues
 
     def create_table(self):
         """
         Create a Dash DataTable with Linter issues.
         """
-        columns = [
-            {"name": "Linter", "id": "Linter", "type": "text"},
-            {"name": "File", "id": "File", "type": "text"},
-            {"name": "Line", "id": "Line", "type": "numeric"},
-            {"name": "Description", "id": "Description", "type": "text"},
-            {"name": "Severity", "id": "Severity", "type": "text"},
-            {"name": "Links", "id": "Links", "type": "text"},
-            {"name": "Result", "id": "Context", "type": "text"},  # Add the Result column here
-        ]
+        columns = get_columns()
 
         table = dash_table.DataTable(
             id='linter-issues-table',
@@ -121,17 +110,111 @@ class DashDashboard:
         )
         return table
 
-    def create_app_layout(self):
+    def create_modal(self):
         """
-        Create the full layout of the app, including the sidebar and content area.
+        Create a modal to display detailed information about selected linter issues.
+        """
+        return dbc.Modal(
+            [
+                dbc.ModalHeader(dbc.ModalTitle("Linter Issue Details")),
+                dbc.ModalBody(html.Div(id="modal-body")),  # This will hold the issue details
+                dbc.ModalFooter(
+                    dbc.Button("Close", id="close-modal-btn", className="ms-auto", n_clicks=0)
+                ),
+            ],
+            id="modal",
+            is_open=False,
+        )
+
+    def create_summary_cards(self):
+        """
+        Create summary cards to display passed, failed, and skipped checks.
+        """
+        summary = {}
+        if isinstance(self.linter_data, dict):
+            summary = self.linter_data.get("summary", {})
+
+        passed = summary.get('passed', 0)
+        failed = summary.get('failed', 0)
+        skipped = summary.get('skipped', 0)
+        passed_percentage, failed_percentage = self.calculate_percentage({
+            'passed': passed,
+            'failed': failed,
+            'skipped': skipped
+        })
+
+        summary_cards = dbc.Row([
+            dbc.Col(dbc.Card([
+                dbc.CardBody([
+                    html.H4("Passed Checks", className="card-title"),
+                    html.P(f"{passed} ({passed_percentage:.2f}%)"),
+                ])
+            ], color="success", inverse=True), width=4),
+            dbc.Col(dbc.Card([
+                dbc.CardBody([
+                    html.H4("Failed Checks", className="card-title"),
+                    html.P(f"{failed} ({failed_percentage:.2f}%)"),
+                ])
+            ], color="danger", inverse=True), width=4),
+            dbc.Col(dbc.Card([
+                dbc.CardBody([
+                    html.H4("Skipped Checks", className="card-title"),
+                    html.P(f"{skipped}"),
+                ])
+            ], color="warning", inverse=True), width=4),
+        ])
+        return summary_cards
+
+    def calculate_percentage(self, summary):
+        """
+        Calculate the percentage of passed and failed checks.
+        """
+        total_checks = summary.get('passed', 0) + summary.get('failed', 0) + summary.get('skipped', 0)
+        passed_percentage = (summary.get('passed', 0) / total_checks) * 100 if total_checks else 0
+        failed_percentage = (summary.get('failed', 0) / total_checks) * 100 if total_checks else 0
+        return passed_percentage, failed_percentage
+
+    def create_header(self):
+        """
+        Create the header for the dashboard.
+        """
+        return dbc.NavbarSimple(
+            brand="InfraLint Dashboard",
+            color="primary",
+            dark=True,
+            fluid=True
+        )
+
+    def create_footer(self):
+        """
+        Create the footer for the dashboard.
         """
         return dbc.Container([
-            dcc.Location(id="url"),  # Allows for navigation
             dbc.Row([
-                dbc.Col(create_sidebar(self.linter_data), width=2),  # Sidebar navigation with linter data
-                dbc.Col(html.Div(self.create_table(), id="page-content"), width=10),  # Main content layout with table
+                dbc.Col(html.P("InfraLint Dashboard © 2024"), className="text-center"),
             ])
+        ], fluid=True, className="footer")
+
+    def create_app_layout(self):
+        """
+        Create the full layout of the app, including header, sidebar, content area, modal, and footer.
+        """
+        return dbc.Container([
+            dcc.Location(id="url"),  # Tracks the URL for dynamic content loading
+            self.create_header(),  # Header at the top
+            dbc.Row([
+                dbc.Col(create_sidebar(self.linter_data, "/"), width=2),  # Sidebar with linters
+                dbc.Col(html.Div(id="page-content"), width=10),  # Main content will be dynamically loaded here
+            ]),
+            self.create_footer(),  # Footer at the bottom of the page
+            self.create_modal()  # Modal for issue details
         ], fluid=True)
+
+    def register_callbacks(self):
+        """
+        Register the necessary callbacks for handling modals and other interactions.
+        """
+        register_callbacks(self.app, self.linter_data)
 
     def run(self):
         """

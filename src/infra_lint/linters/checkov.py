@@ -6,7 +6,8 @@ import subprocess  # nosec B404 - subprocess used safely with trusted input
 from typing import Dict, List
 
 from infra_lint.linters.base_linter import BaseLinter
-from infra_lint.models.checkov_model import CheckovIssue
+from infra_lint.models.checkov_model import (  # Import CheckovResult
+    CheckovIssue, CheckovResult)
 from infra_lint.utils.linter_checker import check_linter_installed
 
 logger = logging.getLogger(__name__)
@@ -78,7 +79,6 @@ class CheckovLinter(BaseLinter):
 
             return output  # Return raw JSON string
 
-        # Justify subprocess usage here; suppress Bandit warnings since input is trusted
         except subprocess.CalledProcessError as e:  # nosec
             logger.error(f"Subprocess error occurred while running Checkov: {e}")
             return {'error': f'Unexpected error: {str(e)}'}
@@ -89,54 +89,28 @@ class CheckovLinter(BaseLinter):
 
     def _parse_checkov_result(self, raw_output: str) -> Dict[str, List[CheckovIssue]]:
         """
-        Parse the Checkov output and convert it into a structured format.
+        Parse the Checkov output and convert it into a structured format using CheckovResult.
         :param raw_output: Raw JSON string output from Checkov.
-        :return: Parsed result containing failed and passed checks.
+        :return: Parsed result containing failed and passed checks, with the summary.
         """
         try:
-            checkov_data = json.loads(raw_output)
-            logger.debug(f"Parsed Checkov JSON data: {checkov_data}")
+            # Use CheckovResult to parse the raw output
+            checkov_result = CheckovResult.from_raw_json(raw_output)
 
-            # Extract results from the Checkov JSON output
-            results = checkov_data.get('results', {})
-            failed_checks = results.get('failed_checks', [])
-            passed_checks = results.get('passed_checks', [])
+            # Check if summary exists
+            summary = checkov_result.summary.dict() if checkov_result.summary else {"passed": 0, "failed": 0, "skipped": 0}
 
-            if not failed_checks and not passed_checks:
-                logger.warning("No failed or passed checks found in Checkov output.")
+            logger.info(f"Checkov Summary: Passed: {summary['passed']}, Failed: {summary['failed']}, Skipped: {summary['skipped']}")
 
-            # Parse the failed and passed checks into structured CheckovIssue objects
+            # Structure the result
             parsed_result = {
-                "failed_checks": self._parse_checks(failed_checks, "FAILED"),
-                "passed_checks": self._parse_checks(passed_checks, "PASSED"),
+                "failed_checks": checkov_result.failed_checks,  # List of CheckovIssue objects for failed checks
+                "passed_checks": checkov_result.passed_checks,  # List of CheckovIssue objects for passed checks
+                "summary": summary  # Summary with fallback
             }
 
             return parsed_result
 
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse Checkov output: {e}")
-            return {"failed_checks": [], "passed_checks": []}
-
-    def _parse_checks(self, checks: List[Dict], result: str) -> List[CheckovIssue]:
-        """
-        Helper method to parse Checkov checks into a list of CheckovIssue objects.
-        :param checks: List of check dictionaries from the Checkov output.
-        :param result: Result type ('PASSED' or 'FAILED') to associate with each check.
-        :return: List of CheckovIssue objects.
-        """
-        parsed_issues = []
-        for check in checks:
-            check_id = check.get('check_id') or ""  # Ensure check_id is not None
-            file_path = check.get('file_path') or ""  # Ensure file_path is not None
-
-            # Create CheckovIssue object with validated data
-            parsed_issues.append(
-                CheckovIssue(
-                    check_id=check_id,
-                    result=result,
-                    file_path=file_path,
-                    severity=check.get('severity'),
-                    guideline=check.get('guideline'),
-                )
-            )
-        return parsed_issues
+            return {"failed_checks": [], "passed_checks": [], "summary": None}

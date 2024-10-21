@@ -8,17 +8,21 @@ from infra_lint.processor.lint_processor import LinterProcessor
 
 
 class CheckovProcessor(LinterProcessor):
-    
+
     def __init__(self, framework: str):
         """
         Initialize CheckovProcessor and AIProcessor with the provided framework.
         :param framework: The infrastructure framework being scanned (e.g., 'Terraform', 'CloudFormation').
         """
         super().__init__(framework=framework)
-        # Initialize AIProcessor with the provided framework
-        self.ai_processor = None
-        if os.getenv("OPENAI_API_KEY"):
-            self.ai_processor = AIProcessor(framework=self.framework)
+        # Initialize AIProcessor with the provided framework if the OpenAI API key is set
+        self.ai_processor = AIProcessor(framework=self.framework) if os.getenv("OPENAI_API_KEY") else None
+
+        # Variables to store pass/fail summary
+        self.total_issues = 0
+        self.passed_issues = 0
+        self.failed_issues = 0
+        self.pass_percentage = 0.0
 
     def process_data(self, linter_results: Dict) -> List[Dict]:
         """Process Checkov results and append AI-generated severity/context for CRITICAL or HIGH severity."""
@@ -26,6 +30,7 @@ class CheckovProcessor(LinterProcessor):
 
         # Process failed checks
         for issue in linter_results.get('failed_checks', []):
+            self.failed_issues += 1  # Increment failed issues count
             checkov_issue = CheckovIssue(
                 check_id=issue.get("check_id"),
                 message=issue.get("message"),
@@ -57,6 +62,7 @@ class CheckovProcessor(LinterProcessor):
 
         # Process passed checks
         for issue in linter_results.get('passed_checks', []):
+            self.passed_issues += 1  # Increment passed issues count
             checkov_issue = CheckovIssue(
                 check_id=issue.get("check_id"),
                 message=issue.get("message"),
@@ -95,4 +101,18 @@ class CheckovProcessor(LinterProcessor):
             }
             data.append(parsing_error_data)
 
+        # Calculate total issues and pass percentage
+        self.total_issues = self.passed_issues + self.failed_issues
+        if self.total_issues > 0:
+            self.pass_percentage = (self.passed_issues / self.total_issues) * 100
+
         return data
+
+    def get_summary(self) -> Dict:
+        """Get the summary of pass/fail issues and the pass percentage."""
+        return {
+            "total_issues": self.total_issues,
+            "passed_issues": self.passed_issues,
+            "failed_issues": self.failed_issues,
+            "pass_percentage": self.pass_percentage
+        }

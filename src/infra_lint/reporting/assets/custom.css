@@ -1,8 +1,70 @@
+.linter-header {
+  font-size: 32px;
+  font-weight: bold;
+  color: #2d3748;
+  text-align: center;
+  margin-top: 40px;
+  margin-bottom: 30px;
+  padding: 10px;
+  /* Remove padding-left to center the text better */
+  border-bottom: none; /* Remove the border line */
+}
+
+/* Optionally add some global styling for consistency */
+body {
+  font-family: "Open Sans", sans-serif; /* Ensure consistent font throughout */
+  color: #333; /* Main text color */
+}
+
+/* Ensure content area has adequate padding */
+.content-wrapper {
+  padding: 20px; /* Add padding to the content area */
+}
+
+/* Sidebar styling on regular screens */
+.sidebar {
+  width: 220px;
+  background-color: #2e3c4a;
+  padding: 15px;
+  height: 100vh;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  transition: width 0.3s ease-in-out;
+}
+
+.sidebar-title {
+  color: #00bfa5; /* Subtle and professional green */
+}
+
+/* Ensure the table takes full width when no sidebar is present */
+.content-full-width {
+  width: 100% !important;
+}
+
+/* Sidebar hidden dynamically */
+.sidebar-wrapper {
+  display: none; /* Or make it collapsible */
+}
+
+/* On narrower screens, hide InfraLint and shrink the sidebar */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 80px; /* Narrower width for smaller screens */
+  }
+
+  .sidebar-title {
+    display: none; /* Hide InfraLint title on small screens */
+  }
+
+  .home-link {
+    margin-bottom: 10px; /* Adjust spacing for home button */
+  }
+}
+
 /* General Sidebar Styling */
 .sidebar-wrapper {
   background-color: #f5f7fa;
   padding: 20px;
-  width: 250px; /* Ensure enough space for InfraLint */
+  width: 200px; /* Reduce width from 250px to 200px */
   height: 100vh;
   box-sizing: border-box;
   overflow: hidden;

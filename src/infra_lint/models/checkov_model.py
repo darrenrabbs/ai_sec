@@ -19,15 +19,13 @@ class CheckovIssue(BaseModel):
 
     def __repr__(self):
         """Custom repr method to display issue details."""
-        severity_display = self.severity if self.severity else 'None'
-        guideline_display = self.guideline if self.guideline else 'None'
         return (
             f"CheckovIssue(\n"
             f"  check_id='{self.check_id}',\n"
             f"  file_path='{self.file_path}',\n"
             f"  message='{self.message}',\n"
-            f"  severity='{severity_display}',\n"
-            f"  guideline='{guideline_display}',\n"
+            f"  severity='{self.severity or 'None'}',\n"
+            f"  guideline='{self.guideline or 'None'}',\n"
             f"  result='{self.result}',\n"
             f"  line_number_start={self.line_number_start},\n"
             f"  line_number_end={self.line_number_end}\n"
@@ -51,10 +49,11 @@ class CheckovResult(BaseModel):
     parsing_errors: List[str] = []  # List of files that had parsing errors
 
     @classmethod
-    def from_raw_json(cls, raw_json):
+    def from_raw_json(cls, raw_json: str) -> "CheckovResult":
         """
         Factory method to parse the relevant fields from the Checkov JSON.
-        This focuses on failed, passed checks and parsing errors.
+        :param raw_json: Raw JSON output from Checkov.
+        :return: CheckovResult object containing parsed checks and summary.
         """
         try:
             parsed_json = json.loads(raw_json)
@@ -80,13 +79,18 @@ class CheckovResult(BaseModel):
             raise ValueError(f"Invalid Checkov result format: {e}")
 
     @staticmethod
-    def _parse_checks(checks, result_type):
-        """Helper method to parse passed or failed checks."""
+    def _parse_checks(checks: List[dict], result_type: str) -> List[CheckovIssue]:
+        """
+        Helper method to parse passed or failed checks.
+        :param checks: List of check dictionaries from Checkov output.
+        :param result_type: Result type ('PASSED' or 'FAILED').
+        :return: List of CheckovIssue objects.
+        """
         parsed_checks = []
         for check in checks:
             parsed_checks.append(CheckovIssue(
-                check_id=check['check_id'],
-                file_path=check['file_path'],
+                check_id=check.get('check_id'),
+                file_path=check.get('file_path'),
                 message=check.get('check_name', 'No message available'),
                 severity=check.get('severity'),
                 guideline=check.get('guideline'),
@@ -98,18 +102,11 @@ class CheckovResult(BaseModel):
 
     def __repr__(self):
         """Custom repr method to display CheckovResult summary."""
-        failed_checks_repr = "\n".join([repr(check) for check in self.failed_checks])
-        passed_checks_repr = "\n".join([repr(check) for check in self.passed_checks])
-        parsing_errors_repr = "\n".join(self.parsing_errors)
-
         return (
             f"CheckovResult(\n"
-            f"  Summary: {self.summary}\n"
-            f"  Passed Checks: {len(self.passed_checks)}\n"
-            f"  Failed Checks: {len(self.failed_checks)}\n"
+            f"  Summary: {self.summary},\n"
+            f"  Passed Checks: {len(self.passed_checks)},\n"
+            f"  Failed Checks: {len(self.failed_checks)},\n"
             f"  Parsing Errors: {len(self.parsing_errors)} files\n"
-            f"  Details of passed checks:\n{passed_checks_repr}\n"
-            f"  Details of failed checks:\n{failed_checks_repr}\n"
-            f"  Files with parsing errors:\n{parsing_errors_repr}\n"
             f")"
         )

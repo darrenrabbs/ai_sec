@@ -21,7 +21,7 @@ def setup_report_directory(tmpdir_factory):
     "cloudformation",
     "kubernetes"
 ])
-def test_frameworks_end_to_end(setup_report_directory, framework_dir):
+def test_frameworks_end_to_end(setup_report_directory, framework_dir, monkeypatch):
     """
     End-to-end test that runs Checkov for each framework and checks that reports are generated.
     This test uses parametrize to run for each supported framework (Terraform, CloudFormation, Kubernetes).
@@ -29,6 +29,9 @@ def test_frameworks_end_to_end(setup_report_directory, framework_dir):
 
     # Ensure Checkov is installed
     assert check_linter_installed('checkov'), "Checkov is not installed!"
+
+    # Remove the OPENAI_API_KEY for this test to prevent its use
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     # Define the path for the specific framework directory (e.g., tests/terraform, tests/cloudformation, etc.)
     framework_path = os.path.join('tests', framework_dir)
