@@ -48,11 +48,15 @@ def register_callbacks(app, linter_data):
                     description = linter_entry.get('Description', 'No details available.')
                     links = linter_entry.get('Links', [])
 
-                    # Create list of link elements
-                    link_elements = [
-                        html.A(href=link, children=link, target="_blank", style={"wordWrap": "break-word", "display": "block"})
-                        for link in links if isinstance(links, list)
-                    ] if isinstance(links, list) else [html.A(href=links, children=links, target="_blank", style={"wordWrap": "break-word", "display": "block"})]
+                    if isinstance(links, str):
+                        links = [link.strip() for link in links.split(",")]
+
+                    link_elements = []
+                    for link in links:
+                        if link:
+                            link_elements.append(html.A(href=link, children=link, target="_blank", 
+                                                    style={"wordWrap": "break-word", "color": "#3399f3"}))
+                            link_elements.append(html.Br())  # Insert a <br> to break the line
 
                     context = linter_entry.get('Context', 'No additional context available.')
 

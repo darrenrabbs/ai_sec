@@ -22,36 +22,38 @@ def get_columns():
 
 def create_header():
     return dbc.Navbar(
-        [
-            dbc.Container(
-                [
-                    dbc.Row(
-                        [
-                            dbc.Col(
-                                dbc.NavbarBrand(
-                                    "InfraLint Dashboard",
-                                    style={
-                                        "fontWeight": "bold",
-                                        "fontSize": "26px",
-                                        "color": "#FFFFFF",
-                                    }
-                                ),
+        dbc.Container(
+            [
+                dbc.Row(
+                    [
+                        dbc.Col(
+                            dbc.NavbarBrand(
+                                "InfraLint Dashboard",
+                                className="navbar-title navbar-brand",  # Adding class for specific styling
+                                style={
+                                    "fontWeight": "bold",
+                                    "fontSize": "34px",  # Increased font size
+                                    "color": "#FFFFFF",
+                                    "letterSpacing": "1px",  # Add letter spacing for modern look
+                                    "padding": "5px 20px",  # Padding for spacing
+                                },
                             ),
-                        ],
-                        align="center",
-                        className="g-0",
-                    ),
-                ],
-                fluid=True,
-            ),
-        ],
+                        ),
+                    ],
+                    align="center",
+                    className="g-0",
+                ),
+            ],
+            fluid=True,
+            className="navbar-container",  # Applying the container class for background and shadow styling
+        ),
         color="primary",
         dark=True,
         style={
             "width": "100%",
-            "background": "linear-gradient(90deg, #4A90E2, #1464F6)",
-            "padding": "15px 0",
-            "boxShadow": "0px 4px 12px rgba(0, 0, 0, 0.1)",
+            "background": "linear-gradient(90deg, #4A90E2, #1464F6)",  # Gradient background
+            "padding": "15px 0",  # Extra padding for height
+            "boxShadow": "0px 4px 10px rgba(0, 0, 0, 0.2)",  # Slightly larger shadow for emphasis
         },
         sticky="top",
     )
@@ -101,16 +103,16 @@ def create_sidebar(linter_data, current_path):
             html.Div(
                 [
                     html.Img(src="/assets/logo.webp", className="logo", style={
-                        "width": "60%",
+                        "width": "50%",  # Adjust width for better fit
                         "height": "auto",
-                        "margin": "0 auto",
-                        "paddingBottom": "10px"
+                        "margin": "20px auto 10px auto",  # Add more space above and below the logo
+                        "paddingBottom": "10px",
                     }),
                     html.H2("InfraLint", className="sidebar-title", style={
                         "fontSize": "22px",
                         "fontWeight": "bold",
                         "color": "#00bfa5",
-                        "marginTop": "10px",
+                        "marginTop": "0",  # Align title closer to the logo
                         "marginBottom": "20px",
                         "textAlign": "center"
                     })
@@ -153,7 +155,6 @@ def create_sidebar(linter_data, current_path):
         }
     )
 
-
 # Content layout
 def create_content_layout():
     """Create the content area where data will be displayed."""
@@ -168,22 +169,20 @@ def create_app_layout(linter_data, current_path):
     is_home = current_path == "/"
     
     return dbc.Container([
-        create_header(),  # Add header at the top
+        create_header(),
         dbc.Row([
-            # Conditionally render the sidebar only if on home page
             dbc.Col(
                 create_sidebar(linter_data, current_path) if is_home else None,  
-                xs=12, sm=12, md=3, lg=2, className="sidebar-wrapper", style={"minHeight": "100vh"} if is_home else {},
+                xs=12, sm=12, md=2, lg=2, className="sidebar-wrapper", style={"minHeight": "100vh"} if is_home else {},
             ),
-            # Content area
             dbc.Col(
                 html.Div([
-                    create_content_layout(),  # Main content area
-                    create_footer()  # Ensure footer is added to each page
-                ], style={"display": "flex", "flexDirection": "column", "minHeight": "100vh", "width": "100%"}),  # Adjust width
-                xs=12, sm=12, md=9, lg=10, className="content-wrapper" if is_home else "content-full-width"
+                    create_content_layout(),
+                    create_footer()
+                ], style={"display": "flex", "flexDirection": "column", "minHeight": "100vh", "width": "100%"}),
+                xs=12, sm=12, md=10, lg=12, className="content-wrapper"
             ),
-        ], className="g-0"),  # Zero spacing between rows and columns
+        ], className="g-0"),
     ], fluid=True)
 
 
@@ -325,9 +324,6 @@ def render_linter_page(linter_name, linter_data, report_summary=None):
         {"name": "Links", "id": "Links"},
     ]
 
-    # Table component without the "Context" column
-    # Table component with improved responsive design
-    # Table component with responsive design and narrower "Line" column
     table = dash_table.DataTable(
         id='linting-table',
         columns=columns,
@@ -335,58 +331,76 @@ def render_linter_page(linter_name, linter_data, report_summary=None):
         filter_action="native",
         sort_action="native",
         style_table={
-            'overflowX': 'auto',  # Ensure table scrolls horizontally if needed
-            'width': '100%',
-            'minWidth': '100%',  # Ensure full-width on mobile devices
+            'overflowX': 'auto',  # Horizontal scrolling for narrow screens
+            'minWidth': '100%'  # Ensure full-width for mobile
         },
         style_cell={
             'whiteSpace': 'normal',
             'height': 'auto',
             'textAlign': 'left',
             'padding': '12px',
-            'maxWidth': '250px',  # Limit column width to prevent overflow
-            'minWidth': '100px',  # Ensure minimum width for cells
+            'minWidth': '70px',  # Default minimum width for all columns
+            'maxWidth': '250px',  # Default max width for smaller columns
             'overflow': 'hidden',
-            'textOverflow': 'ellipsis',  # Ensure text is truncated with ellipsis if it overflows
+            'textOverflow': 'ellipsis',  # Truncate overflowing text with ellipsis
         },
         style_data_conditional=[
             {
                 'if': {'column_id': 'Line'},
-                'width': '50px',  # Narrower width for the Line column
-                'textAlign': 'center',  # Center-align the Line number
+                'width': '45px',  # Narrower width for Line on all devices
+                'textAlign': 'center',
+            },
+            {
+                'if': {'column_id': 'File'},
+                'minWidth': '250px',  # Set equal width for File
+                'maxWidth': '350px',  # Adjust width for better balance
+            },
+            {
+                'if': {'column_id': 'Severity'},
+                'width': '80px',  # Reduce width for Severity column
+                'textAlign': 'center',
             },
             {
                 'if': {'column_id': 'Description'},
-                'width': '300px',  # Allow more space for the Description column
+                'minWidth': '250px',  # Set equal width for Description
+                'maxWidth': '350px',  # Adjust width for better balance
+                'wordWrap': 'break-word',  # Ensure descriptions wrap to fit
+            },
+            {
+                'if': {'column_id': 'Links'},
+                'minWidth': '250px',  # Set equal width for Links
+                'maxWidth': '350px',  # Adjust width for better balance
+                'whiteSpace': 'normal',  # Allow wrapping for links
+                'wordWrap': 'break-word',  # Handle long URLs or texts
             },
             {
                 'if': {'filter_query': '{Severity} = "CRITICAL"'},
-                'backgroundColor': '#FF4136',  # Red for CRITICAL issues
+                'backgroundColor': '#FF4136',  # Red for CRITICAL
                 'color': 'white',
             },
             {
                 'if': {'filter_query': '{Severity} = "HIGH"'},
-                'backgroundColor': '#FF851B',  # Orange for HIGH severity
+                'backgroundColor': '#FF851B',  # Orange for HIGH
                 'color': 'white',
             },
             {
                 'if': {'filter_query': '{Severity} = "MEDIUM"'},
-                'backgroundColor': '#FFDC00',  # Yellow for MEDIUM severity
+                'backgroundColor': '#FFDC00',  # Yellow for MEDIUM
                 'color': 'black',
             },
             {
                 'if': {'filter_query': '{Severity} = "LOW"'},
-                'backgroundColor': '#01FF70',  # Green for LOW severity
+                'backgroundColor': '#01FF70',  # Green for LOW
                 'color': 'black',
             },
             {
                 'if': {'filter_query': '{Context} = "PASSED"'},
-                'backgroundColor': '#2ECC40',  # Passed results in green
+                'backgroundColor': '#2ECC40',  # Green for PASSED
                 'color': 'white',
             },
         ],
         style_header={
-            'backgroundColor': 'rgb(230, 230, 230)',  # Light gray header
+            'backgroundColor': 'rgb(230, 230, 230)',
             'fontWeight': 'bold',
             'textAlign': 'center',
         },

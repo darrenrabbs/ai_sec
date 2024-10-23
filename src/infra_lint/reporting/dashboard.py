@@ -3,10 +3,12 @@ import logging
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import dash_table, dcc, html
+from dash import dcc, html
 
-from infra_lint.reporting.app_layout import create_sidebar, get_columns
 from infra_lint.reporting.callbacks import register_callbacks
+from infra_lint.reporting.components import \
+    create_footer  # Import shared components
+from infra_lint.reporting.components import create_header, create_sidebar
 from infra_lint.reporting.data_loader import load_report
 
 logger = logging.getLogger(__name__)
@@ -33,7 +35,7 @@ class DashDashboard:
         self.host = host  # Customize host
         self.port = port  # Customize port
 
-        # Build the app layout with header and footer, and include the modal
+        # Build the app layout with header, sidebar, and footer
         self.app.layout = self.create_app_layout()
 
         # Register callbacks
@@ -70,45 +72,6 @@ class DashDashboard:
         if isinstance(self.linter_data, dict):
             return self.linter_data and any(self.linter_data.get("linters", {}).values())  # Check for linting issues
         return False  # Default case: no issues
-
-    def create_table(self):
-        """
-        Create a Dash DataTable with Linter issues.
-        """
-        columns = get_columns()
-
-        table = dash_table.DataTable(
-            id='linter-issues-table',
-            columns=columns,
-            data=self.linter_data,  # Assuming linter_data is in the correct format
-            style_table={'overflowX': 'auto'},
-            style_cell={
-                'textAlign': 'left',
-                'whiteSpace': 'normal',
-                'height': 'auto',
-            },
-            style_data_conditional=[
-                {
-                    'if': {'column_id': 'Line'},
-                    'width': '50px',  # Reduce the width of the Line column
-                },
-                {
-                    'if': {'column_id': 'Description'},
-                    'width': '250px',  # Ensure Description column has enough space
-                },
-                {
-                    'if': {'filter_query': '{Severity} = "CRITICAL"'},
-                    'backgroundColor': '#FF4136',  # Critical severity in red
-                    'color': 'white',
-                },
-                {
-                    'if': {'filter_query': '{Context} = "PASSED"'},
-                    'backgroundColor': '#2ECC40',  # Passed results in green
-                    'color': 'white',
-                },
-            ]
-        )
-        return table
 
     def create_modal(self):
         """
@@ -174,40 +137,19 @@ class DashDashboard:
         failed_percentage = (summary.get('failed', 0) / total_checks) * 100 if total_checks else 0
         return passed_percentage, failed_percentage
 
-    def create_header(self):
-        """
-        Create the header for the dashboard.
-        """
-        return dbc.NavbarSimple(
-            brand="InfraLint Dashboard",
-            color="primary",
-            dark=True,
-            fluid=True
-        )
-
-    def create_footer(self):
-        """
-        Create the footer for the dashboard.
-        """
-        return dbc.Container([
-            dbc.Row([
-                dbc.Col(html.P("InfraLint Dashboard © 2024"), className="text-center"),
-            ])
-        ], fluid=True, className="footer")
-
     def create_app_layout(self):
         """
         Create the full layout of the app, including header, sidebar, content area, modal, and footer.
         """
         return dbc.Container([
             dcc.Location(id="url"),  # Tracks the URL for dynamic content loading
-            self.create_header(),  # Header at the top
+            create_header(),  # Use shared header
             dbc.Row([
-                dbc.Col(create_sidebar(self.linter_data, "/"), width=2),  # Sidebar with linters
+                dbc.Col(create_sidebar(self.linter_data, "/"), width=2, id="sidebar-wrapper"),  # Use shared sidebar
                 dbc.Col(html.Div(id="page-content"), width=10),  # Main content will be dynamically loaded here
             ]),
-            self.create_footer(),  # Footer at the bottom of the page
-            self.create_modal()  # Modal for issue details
+            create_footer(),  # Use shared footer
+            self.create_modal(),  # Modal for issue details
         ], fluid=True)
 
     def register_callbacks(self):
