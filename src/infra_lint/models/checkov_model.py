@@ -14,8 +14,16 @@ class CheckovIssue(BaseModel):
     severity: Optional[str] = None
     guideline: Optional[str] = None
     result: str  # PASSED or FAILED
-    line_number_start: Optional[int] = None
-    line_number_end: Optional[int] = None
+    line_number_start: Optional[int] = None  # Start of the line range
+    line_number_end: Optional[int] = None    # End of the line range
+    resource: Optional[str] = None  # Resource field for additional context
+
+    @property
+    def line_range(self) -> str:
+        """Return a formatted line range as 'start - end'."""
+        if self.line_number_start is not None and self.line_number_end is not None:
+            return f"{self.line_number_start} - {self.line_number_end}"
+        return "N/A"
 
     def __repr__(self):
         """Custom repr method to display issue details."""
@@ -28,7 +36,9 @@ class CheckovIssue(BaseModel):
             f"  guideline='{self.guideline or 'None'}',\n"
             f"  result='{self.result}',\n"
             f"  line_number_start={self.line_number_start},\n"
-            f"  line_number_end={self.line_number_end}\n"
+            f"  line_number_end={self.line_number_end},\n"
+            f"  line_range='{self.line_range}',\n"
+            f"  resource='{self.resource}'\n"
             f")"
         )
 
@@ -88,15 +98,19 @@ class CheckovResult(BaseModel):
         """
         parsed_checks = []
         for check in checks:
+            file_line_range = check.get('file_line_range', [None, None])
+            line_number_start, line_number_end = file_line_range if len(file_line_range) == 2 else (None, None)
+
             parsed_checks.append(CheckovIssue(
-                check_id=check.get('check_id'),
-                file_path=check.get('file_path'),
+                check_id=check.get('check_id', ""),  # Default to empty string if None
+                file_path=check.get('file_path', ""),  # Default to empty string if None
                 message=check.get('check_name', 'No message available'),
                 severity=check.get('severity'),
                 guideline=check.get('guideline'),
                 result=result_type,
-                line_number_start=check.get('file_line_range', [None, None])[0],
-                line_number_end=check.get('file_line_range', [None, None])[1]
+                line_number_start=line_number_start,
+                line_number_end=line_number_end,
+                resource=check.get('resource')  # Include the resource field
             ))
         return parsed_checks
 

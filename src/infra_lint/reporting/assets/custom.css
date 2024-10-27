@@ -4,17 +4,53 @@ body {
   color: #333;
 }
 
-/* Specific Style for the title and branding in the navbar */
-.navbar-title.navbar-brand {
-  font-size: 34px; /* Increase font size slightly for emphasis */
-  font-weight: bold; /* Bold for emphasis */
-  color: #ffffff; /* White text for contrast */
-  text-align: center; /* Center the title */
-  display: inline-block; /* Keep inline-block behavior */
-  letter-spacing: 1px; /* Add space between letters for a modern feel */
-  padding: 5px 20px; /* Add some padding for better spacing */
+.navbar-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ffffff;
+  letter-spacing: 1px;
+  padding: 8px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  text-align: center;
 }
 
+/* Ensure the header spans the full width */
+#_dash-app-content > div > nav {
+  height: 60px; /* Decrease the height */
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  background: linear-gradient(90deg, #4a90e2, #1464f6); /* Same gradient */
+  padding: 10px 0; /* Less padding */
+}
+
+/* Header container adjustments */
+#_dash-app-content > div > nav {
+  height: auto; /* Let it adjust automatically */
+  padding: 10px 0; /* Padding reduction */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(90deg, #4a90e2, #1464f6);
+}
+
+/* Adjust header text styling */
+.navbar-title.navbar-brand {
+  font-size: 28px; /* Default size */
+  color: #ffffff;
+  padding: 5px 15px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+/* Responsive header adjustments */
+@media (max-width: 768px) {
+  .navbar-title.navbar-brand {
+    font-size: 22px; /* Reduce font size for smaller screens */
+    padding: 4px 10px; /* Compact padding */
+  }
+}
 /* Ensure responsiveness */
 @media (max-width: 768px) {
   .navbar-title.navbar-brand {
@@ -72,20 +108,32 @@ body {
   }
 }
 
-/* Sidebar Styling */
+/* Sidebar adjustments */
 .sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 220px;
-  background-color: #2e3c4a;
-  padding: 15px;
   height: 100vh;
+  padding: 15px;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-  transition: width 0.3s ease-in-out, display 0.3s ease-in-out;
+  background-color: #2e3c4a;
 }
 
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap; /* Allow items to wrap */
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%; /* Full width on mobile */
+    height: auto;
+    position: relative; /* Make it inline on mobile */
+  }
+}
 .sidebar-hidden {
   display: none;
 }
@@ -130,7 +178,7 @@ body {
 }
 
 .logo {
-  width: 60%;
+  width: 50%;
   height: auto;
   margin: 0 auto;
   padding-bottom: 10px;
@@ -198,7 +246,6 @@ body {
   }
 }
 
-/* Navigation links */
 .nav-link {
   color: #b0bec5;
   font-size: 16px;
@@ -214,19 +261,44 @@ body {
   color: white;
 }
 
+/* Active state for nav links */
 .nav-link.active {
   background-color: #0056b3;
   color: white;
 }
 
 /* Home Icon Styling */
+/* Styling for the home icon button */
 .home-link {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
-  margin-bottom: 15px;
-  text-align: center;
+  padding: 10px 20px; /* Adjust padding for a rounded shape */
+  border-radius: 20px; /* Increase border-radius for softer corners */
+  background-color: #2e3c4a; /* Background color */
+  color: #b0bec5;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.home-link:hover,
+.home-link.active {
+  background-color: #0056b3;
+  color: #ffffff;
+}
+
+/* Sidebar nav link styling for rounded edges */
+.nav-link {
+  padding: 10px 20px;
+  border-radius: 20px; /* More rounded corners */
+  color: #b0bec5;
+  background-color: transparent;
+  transition: background-color 0.3s, color 0.3s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background-color: #0056b3;
+  color: #ffffff;
 }
 
 .home-icon {
@@ -393,7 +465,6 @@ body {
   }
 }
 
-/* Footer Container */
 .footer-container {
   background-color: #f8f9fa;
   color: #333;
@@ -424,6 +495,53 @@ body {
   color: #343a40;
   margin-top: 20px;
   margin-bottom: 10px;
+}
+
+.modal-resource {
+  font-weight: bold;
+  color: #0056b3;
+  padding: 5px 10px;
+  background-color: #f0f4f8;
+  border-radius: 5px;
+  margin-top: 15px;
+}
+
+.modal-divider {
+  border-top: 1px solid #e0e0e0;
+  margin: 15px 0;
+}
+
+/* Set a wider width for the modal */
+/* Add padding to the top of the modal */
+.modal-dialog {
+  max-width: 60%;
+  margin: 30px auto; /* Adds 30px space at the top, can adjust as needed */
+}
+
+/* Responsive adjustment for smaller screens */
+@media (max-width: 768px) {
+  .modal-dialog {
+    max-width: 90%;
+    margin: 15px auto; /* Slightly less top padding on smaller screens */
+  }
+}
+
+.modal-links a {
+  color: #3399f3;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.modal-links a:hover {
+  text-decoration: underline;
+  color: #0056b3;
+}
+
+.modal-content-wrapper {
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  padding: 20px;
 }
 
 /* Sidebar font size adjustment for smaller screens */

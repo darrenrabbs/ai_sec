@@ -9,7 +9,7 @@ class LinterProcessor(ABC):
         :param framework: The infrastructure framework type (e.g., 'terraform', 'cloudformation', 'kubernetes').
         """
         self.framework = framework
-        self.linter_data = []
+        self.linter_data: List[Dict] = []  # Type annotation added here
 
     @abstractmethod
     def process_data(self, linter_results: Dict) -> List[Dict]:

@@ -1,5 +1,5 @@
 import logging
-from typing import Dict, Tuple, Type
+from typing import Dict, List, Tuple, Type
 
 from infra_lint.linters.checkov import CheckovLinter
 from infra_lint.linters.tflint import TFLintLinter
@@ -41,7 +41,7 @@ class LinterFactory:
         :param config: The configuration dictionary.
         :return: A list of tuples containing the linter name, LinterClass, ResultModel, and ProcessorClass.
         """
-        enabled_linters = []
+        enabled_linters: List[Tuple[str, Type, Type, Type]] = []
 
         # Get the infra type (framework) from the higher level in the config
         infra_type = config['linters'].get('framework')

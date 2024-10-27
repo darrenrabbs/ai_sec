@@ -3,7 +3,7 @@ import logging
 import os
 import shutil
 import subprocess  # nosec B404 - subprocess used safely with trusted input
-from typing import Dict, List
+from typing import Dict, List, Union
 
 from infra_lint.linters.base_linter import BaseLinter
 from infra_lint.models.checkov_model import (  # Import CheckovResult
@@ -54,7 +54,7 @@ class CheckovLinter(BaseLinter):
 
         try:
             # Build the command using a list
-            cmd = [checkov_path, '-d', abs_path, '--output', 'json', '--framework', self.framework]
+            cmd = [checkov_path, '-d', abs_path, '--output', 'json', '--framework', self.framework, "--compact"]
 
             # Using subprocess.run safely with trusted inputs, hence suppressed with nosec
             result = subprocess.run(  # nosec B603
@@ -87,30 +87,37 @@ class CheckovLinter(BaseLinter):
             logger.error(f"Unexpected error occurred while running Checkov: {e}")
             return {'error': f'Unexpected error: {str(e)}'}
 
-    def _parse_checkov_result(self, raw_output: str) -> Dict[str, List[CheckovIssue]]:
-        """
-        Parse the Checkov output and convert it into a structured format using CheckovResult.
-        :param raw_output: Raw JSON string output from Checkov.
-        :return: Parsed result containing failed and passed checks, with the summary.
-        """
-        try:
-            # Use CheckovResult to parse the raw output
-            checkov_result = CheckovResult.from_raw_json(raw_output)
 
-            # Check if summary exists
-            summary = checkov_result.summary.dict() if checkov_result.summary else {"passed": 0, "failed": 0, "skipped": 0}
+def _parse_checkov_result(self, raw_output: str) -> Dict[str, Union[List[CheckovIssue], Dict[str, object]]]:
+    """
+    Parse the Checkov output and convert it into a structured format using CheckovResult.
+    :param raw_output: Raw JSON string output from Checkov.
+    :return: Parsed result containing failed and passed checks, with the summary as a dictionary.
+    """
+    try:
+        checkov_result = CheckovResult.from_raw_json(raw_output)
 
-            logger.info(f"Checkov Summary: Passed: {summary['passed']}, Failed: {summary['failed']}, Skipped: {summary['skipped']}")
+        failed_checks: List[CheckovIssue] = checkov_result.failed_checks if checkov_result.failed_checks else []
+        passed_checks: List[CheckovIssue] = checkov_result.passed_checks if checkov_result.passed_checks else []
+        
+        summary = checkov_result.summary.dict() if checkov_result.summary else {
+            "passed": 0, "failed": 0, "skipped": 0, "parsing_errors": 0, "resource_count": 0, "checkov_version": "unknown"
+        }
 
-            # Structure the result
-            parsed_result = {
-                "failed_checks": checkov_result.failed_checks,  # List of CheckovIssue objects for failed checks
-                "passed_checks": checkov_result.passed_checks,  # List of CheckovIssue objects for passed checks
-                "summary": summary  # Summary with fallback
+        parsed_result: Dict[str, Union[List[CheckovIssue], Dict[str, object]]] = {
+            "failed_checks": failed_checks,
+            "passed_checks": passed_checks,
+            "summary": summary
+        }
+
+        return parsed_result
+
+    except json.JSONDecodeError as e:
+        logger.error(f"Failed to parse Checkov output: {e}")
+        return {
+            "failed_checks": [],
+            "passed_checks": [],
+            "summary": {
+                "passed": 0, "failed": 0, "skipped": 0, "parsing_errors": 0, "resource_count": 0, "checkov_version": "unknown"
             }
-
-            return parsed_result
-
-        except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse Checkov output: {e}")
-            return {"failed_checks": [], "passed_checks": [], "summary": None}
+        }

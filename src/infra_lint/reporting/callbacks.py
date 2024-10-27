@@ -34,7 +34,7 @@ def register_callbacks(app, linter_data):
     )
     def toggle_modal(active_cell, n_clicks_close, table_data, is_open):
         """
-        Handle modal toggle based on user actions (click on table or close modal).
+            Handle modal toggle based on user actions (click on table or close modal).
         """
         try:
             ctx = dash.callback_context
@@ -45,26 +45,36 @@ def register_callbacks(app, linter_data):
                 row_index = active_cell['row']
                 if row_index < len(table_data):
                     linter_entry = table_data[row_index]
+                    
+                    # Fetch description, links, context, and resource for additional context
                     description = linter_entry.get('Description', 'No details available.')
                     links = linter_entry.get('Links', [])
+                    context = linter_entry.get('Context', 'No additional context available.')
+                    resource = linter_entry.get('Additional Context', 'No resource information available.')
 
+                    # Process links for display as clickable elements
                     if isinstance(links, str):
                         links = [link.strip() for link in links.split(",")]
-
+                    
                     link_elements = []
                     for link in links:
                         if link:
-                            link_elements.append(html.A(href=link, children=link, target="_blank", 
-                                                    style={"wordWrap": "break-word", "color": "#3399f3"}))
+                            link_elements.append(
+                                html.A(href=link, children=link, target="_blank", style={
+                                    "wordWrap": "break-word",
+                                    "color": "#3399f3"
+                                    }
+                                )
+                            )
                             link_elements.append(html.Br())  # Insert a <br> to break the line
 
-                    context = linter_entry.get('Context', 'No additional context available.')
-
+                    # Build the modal content with description, links, context, and resource
                     modal_content = html.Div(
                         [
                             html.P(description, className="modal-description"),
                             html.Div(link_elements, className="modal-links"),
-                            html.P(context, className="modal-context")
+                            html.P(context, className="modal-context"),
+                            html.P(f"Resource: {resource}", className="modal-resource")  # Display resource information
                         ],
                         className="modal-content-wrapper"
                     )
@@ -104,6 +114,7 @@ def register_callbacks(app, linter_data):
         except Exception as e:
             logger.error(f"Error in display_page_content: {e}")
             return html.Div("Error occurred while rendering the page.")
+
 
 def create_sidebar(linter_data, current_path):
     """Create a sidebar for navigating between linters with a home button and improved InfraLint styling."""
@@ -160,7 +171,7 @@ def create_sidebar(linter_data, current_path):
             # Home icon and navigation links
             html.Div(
                 dbc.NavLink(
-                    html.Img(src="/assets/home-solid.svg", style={"width": "30px", "height": "auto"}), 
+                    html.Img(src="/assets/home-solid.svg", style={"width": "30px", "height": "auto"}),
                     href="/",
                     active="exact" if current_path == "/" else "",  # Home link active check
                     className="home-link",

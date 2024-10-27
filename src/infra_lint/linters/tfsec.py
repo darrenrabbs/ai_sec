@@ -16,7 +16,7 @@ class TFSecLinter(BaseLinter):
         Initialize CheckovLinter with a default framework, which can be overridden via config.
         :param framework: Infrastructure code framework to scan (e.g., 'terraform', 'cloudformation').
         """
-        super().__init__(framework) 
+        super().__init__(framework)
 
     def run(self, path):
         """

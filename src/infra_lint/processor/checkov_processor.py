@@ -39,18 +39,20 @@ class CheckovProcessor(LinterProcessor):
                 line_number_start=issue.get("line_number_start"),
                 line_number_end=issue.get("line_number_end"),
                 severity=issue.get("severity"),
-                guideline=issue.get("guideline")
+                guideline=issue.get("guideline"),
+                resource=issue.get("resource")  # Include resource for additional context
             )
 
             # Collect the initial linter result
             issue_data = {
                 'Linter': 'Checkov',
                 'File': checkov_issue.file_path,
-                'Line': checkov_issue.line_number_start,
+                'Line': checkov_issue.line_range,  # Use line_range property for start - end
                 'Description': checkov_issue.message,
                 'Severity': checkov_issue.severity.upper() if checkov_issue.severity else "UNKNOWN",
                 'Context': "",  # Context to be potentially updated by AIProcessor
-                'Links': ', '.join(checkov_issue.guideline) if isinstance(checkov_issue.guideline, list) else checkov_issue.guideline or "",  # Corrected handling of links
+                'Links': ', '.join(checkov_issue.guideline if isinstance(checkov_issue.guideline, list) else [checkov_issue.guideline] if checkov_issue.guideline else ""),
+                'Additional Context': checkov_issue.resource if checkov_issue.resource else ""  # Add resource under additional context
             }
 
             # Use AIProcessor to update severity and context if applicable
@@ -71,21 +73,23 @@ class CheckovProcessor(LinterProcessor):
                 line_number_start=issue.get("line_number_start"),
                 line_number_end=issue.get("line_number_end"),
                 severity=issue.get("severity"),
-                guideline=issue.get("guideline")
+                guideline=issue.get("guideline"),
+                resource=issue.get("resource")  # Include resource for additional context
             )
 
             # Collect the initial passed check result
             issue_data = {
                 'Linter': 'Checkov',
                 'File': checkov_issue.file_path,
-                'Line': checkov_issue.line_number_start,
+                'Line': checkov_issue.line_range,  # Use line_range property for start - end
                 'Description': checkov_issue.message,
                 'Severity': checkov_issue.severity.upper() if checkov_issue.severity else "UNKNOWN",
                 'Context': "PASSED",
-                'Links': ', '.join(checkov_issue.guideline) if isinstance(checkov_issue.guideline, list) else checkov_issue.guideline or "",  # Corrected handling of links
+                'Links': ', '.join(checkov_issue.guideline if isinstance(checkov_issue.guideline, list) else [checkov_issue.guideline] if checkov_issue.guideline else ""),
+                'Additional Context': checkov_issue.resource if checkov_issue.resource else ""  # Add resource under additional context
             }
 
-            # Append the processed data to the list (context update is optional here)
+            # Append the processed data to the list
             data.append(issue_data)
 
         # Process parsing errors
@@ -97,7 +101,8 @@ class CheckovProcessor(LinterProcessor):
                 'Description': "Parsing error occurred",
                 'Severity': "UNKNOWN",
                 'Context': "Parsing error",
-                'Links': ""
+                'Links': "",
+                'Additional Context': ""
             }
             data.append(parsing_error_data)
 

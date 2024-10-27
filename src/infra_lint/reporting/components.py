@@ -4,25 +4,28 @@ from dash import html
 
 def create_header():
     return dbc.Navbar(
-        [
-            dbc.Container(
-                [
-                    dbc.Row(
-                        [
-                            dbc.Col(
-                                dbc.NavbarBrand("InfraLint Dashboard", className="navbar-title"),
-                            ),
-                        ],
-                        align="center",
-                        className="g-0",
-                    ),
-                ],
-                fluid=True,
+        dbc.Container(
+            dbc.NavbarBrand(
+                "Dashboard",
+                className="navbar-title",
+                style={
+                    "fontSize": "28px",
+                    "color": "#ffffff",
+                    "padding": "8px 20px",
+                    "borderRadius": "10px",
+                },
             ),
-        ],
+            fluid=True,
+            className="d-flex justify-content-center",
+        ),
         color="primary",
         dark=True,
-        className="header-container",
+        style={
+            "width": "100%",
+            "background": "linear-gradient(90deg, #4A90E2, #1464F6)",
+            "padding": "15px 0",
+            "boxShadow": "0px 4px 12px rgba(0, 0, 0, 0.2)",
+        },
         sticky="top",
     )
 
@@ -62,7 +65,7 @@ def create_sidebar(linter_data, current_path):
             ),
             html.Div(
                 dbc.NavLink(
-                    html.Img(src="/assets/home-solid.svg", className="home-icon"), 
+                    html.Img(src="/assets/home-solid.svg", className="home-icon"),
                     href="/",
                     active="exact" if current_path == "/" else "",
                     className="home-link"
