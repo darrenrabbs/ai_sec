@@ -1,10 +1,10 @@
 import os
 from typing import Dict, List
 
-from infra_lint.models.checkov_model import CheckovIssue
-from infra_lint.processor.ai_processor import \
+from ai_sec.models.checkov_model import CheckovIssue
+from ai_sec.processor.ai_processor import \
     AIProcessor  # Import the AIProcessor
-from infra_lint.processor.lint_processor import LinterProcessor
+from ai_sec.processor.lint_processor import LinterProcessor
 
 
 class CheckovProcessor(LinterProcessor):

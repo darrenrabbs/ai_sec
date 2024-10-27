@@ -1,15 +1,15 @@
 import logging
 from typing import Dict, List, Tuple, Type
 
-from infra_lint.linters.checkov import CheckovLinter
-from infra_lint.linters.tflint import TFLintLinter
-from infra_lint.linters.tfsec import TFSecLinter
-from infra_lint.models.checkov_model import CheckovResult
-from infra_lint.models.tflint_model import TFLintResult
-from infra_lint.models.tfsec_model import TFSecReport
-from infra_lint.processor.checkov_processor import CheckovProcessor
-from infra_lint.processor.tflint_processor import TFLintProcessor
-from infra_lint.processor.tfsec_processor import TFSecProcessor
+from ai_sec.linters.checkov import CheckovLinter
+from ai_sec.linters.tflint import TFLintLinter
+from ai_sec.linters.tfsec import TFSecLinter
+from ai_sec.models.checkov_model import CheckovResult
+from ai_sec.models.tflint_model import TFLintResult
+from ai_sec.models.tfsec_model import TFSecReport
+from ai_sec.processor.checkov_processor import CheckovProcessor
+from ai_sec.processor.tflint_processor import TFLintProcessor
+from ai_sec.processor.tfsec_processor import TFSecProcessor
 
 logger = logging.getLogger(__name__)
 

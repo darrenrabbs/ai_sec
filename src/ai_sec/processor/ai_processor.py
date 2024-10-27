@@ -1,7 +1,7 @@
 import os
 from typing import Dict
 
-from infra_lint.ai_assist.issue_handler import IssueHandler
+from ai_sec.ai_assist.issue_handler import IssueHandler
 
 
 class AIProcessor:

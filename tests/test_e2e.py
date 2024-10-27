@@ -3,9 +3,9 @@ import os
 
 import pytest
 
-from infra_lint.linter_runner import run_linters_and_generate_report
-from infra_lint.utils.infra_utils import detect_infra_files
-from infra_lint.utils.linter_checker import check_linter_installed
+from ai_sec.linter_runner import run_linters_and_generate_report
+from ai_sec.utils.infra_utils import detect_infra_files
+from ai_sec.utils.linter_checker import check_linter_installed
 
 
 @pytest.fixture(scope='module')

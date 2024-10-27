@@ -13,7 +13,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-CACHE_FILE = os.path.expanduser("~/.infralint/openai_cache.json")
+CACHE_FILE = os.path.expanduser("~/.ai_sec/openai_cache.json")
 
 
 class AIHandlerFactory:

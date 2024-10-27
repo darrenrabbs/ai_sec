@@ -1,18 +1,18 @@
 [tool.poetry]
-name = "infralint"
-version = "0.2.7"
-description = "Linting, security scanning, and reporting on infrastructure code"
+name = "ai_sec"
+version = "0.0.1"
+description = "Linting, security scanning, and reporting on infrastructure code and Kubernetes config"
 authors = ["Darren Rabbitt"]
 maintainers = ["Darren Rabbitt <dev@darrenrabbitt.com>"]
 license = "MIT"
 readme = "README.md"
 packages = [
-    { include = "infra_lint", from = "src" }
+    { include = "ai_sec", from = "src" }
 ]
 
 # Add include section to explicitly include config.yaml
 include = [
-    "src/infra_lint/resources/config.yaml",
+    "src/ai_sec/resources/config.yaml",
     "CHANGELOG.md"  # Explicitly include changelog in package
 ]
 
@@ -29,7 +29,7 @@ ijson = "^3.3.0"
 aiofiles = "^24.1.0"
 
 [tool.poetry.scripts]
-infralint = "infra_lint.linter_runner:cli"
+ai_sec = "ai_sec.linter_runner:cli"
 # Uncomment if you need multiple command names
 # inf_lint = "infra_lint.linter_runner:cli"
 # ilint = "infra_lint.linter_runner:cli"

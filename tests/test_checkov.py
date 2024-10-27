@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from infra_lint.models.checkov_model import CheckovResult
+from ai_sec.models.checkov_model import CheckovResult
 
 
 @pytest.fixture

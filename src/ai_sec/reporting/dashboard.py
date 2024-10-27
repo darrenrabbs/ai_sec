@@ -1,15 +1,16 @@
 import json
 import logging
+import os
 
 import dash
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 
-from infra_lint.reporting.callbacks import register_callbacks
-from infra_lint.reporting.components import \
+from ai_sec.reporting.callbacks import register_callbacks
+from ai_sec.reporting.components import \
     create_footer  # Import shared components
-from infra_lint.reporting.components import create_header, create_sidebar
-from infra_lint.reporting.data_loader import load_report
+from ai_sec.reporting.components import create_header, create_sidebar
+from ai_sec.reporting.data_loader import load_report
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ class DashDashboard:
         self.linter_data = self.load_linter_data(report_path)  # Load and process report data
         self.host = host  # Customize host
         self.port = port  # Customize port
-
+        self.show_warning = not bool(os.getenv("OPENAI_API_KEY"))
         # Build the app layout with header, sidebar, and footer
         self.app.layout = self.create_app_layout()
 
@@ -141,12 +142,25 @@ class DashDashboard:
         """
         Create the full layout of the app, including header, sidebar, content area, modal, and footer.
         """
+        warning_message = None
+        if self.show_warning:
+            warning_message = dbc.Alert(
+                "AI insights are disabled. Set the OPENAI_API_TOKEN environment variable to enable AI context for severity and context insights.",
+                color="warning",
+                style={"margin": "20px 0", "textAlign": "center"}
+            )
         return dbc.Container([
             dcc.Location(id="url"),  # Tracks the URL for dynamic content loading
             create_header(),  # Use shared header
             dbc.Row([
                 dbc.Col(create_sidebar(self.linter_data, "/"), width=2, id="sidebar-wrapper"),  # Use shared sidebar
-                dbc.Col(html.Div(id="page-content"), width=10),  # Main content will be dynamically loaded here
+                dbc.Col(
+                    html.Div([
+                        warning_message,  # Insert warning here
+                        html.Div(id="page-content")
+                    ]),
+                    width=10
+                ),  # Main conte
             ]),
             create_footer(),  # Use shared footer
             self.create_modal(),  # Modal for issue details

@@ -6,19 +6,19 @@ from typing import Optional  # Import Optional
 
 import yaml
 
-from infra_lint import resources  # Assuming `resources` is inside your package
+from ai_sec import resources  # Assuming `resources` is inside your package
 
 # Set up logging
 logger = logging.getLogger(__name__)
 
 # Define the default configuration location and the default values
-CONFIG_DIR = Path.home() / ".infralint"
+CONFIG_DIR = Path.home() / ".ai_sec"
 CONFIG_FILE = CONFIG_DIR / "config.yaml"
 
 
 def ensure_config_exists():
     """
-    Ensure that the configuration file exists in ~/.infralint. If not, copy the one from resources.
+    Ensure that the configuration file exists in ~/.ai_sec. If not, copy the one from resources.
     """
     if not CONFIG_FILE.exists():
         try:
@@ -37,7 +37,7 @@ def ensure_config_exists():
 
 def load_config(config_path: Optional[str] = None):  # Fix by using Optional[str]
     """
-    Load the configuration from the provided path or the default ~/.infralint/config.yaml.
+    Load the configuration from the provided path or the default ~/.ai_sec/config.yaml.
     """
     config_file = Path(config_path) if config_path else CONFIG_FILE
 

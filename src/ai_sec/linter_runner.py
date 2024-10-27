@@ -7,39 +7,37 @@ from typing import Dict
 
 import click
 
-from infra_lint.config import ensure_config_exists, load_config
-from infra_lint.lint_factory import \
-    LinterFactory  # Import the new LinterFactory
-from infra_lint.reporting.dashboard import DashDashboard
-from infra_lint.utils.infra_utils import \
+from ai_sec.config import ensure_config_exists, load_config
+from ai_sec.lint_factory import LinterFactory  # Import the new LinterFactory
+from ai_sec.reporting.dashboard import DashDashboard
+from ai_sec.utils.infra_utils import \
     detect_infra_files  # Updated function name
-from infra_lint.utils.linter_checker import check_linter_installed
-from infra_lint.utils.report_generator import generate_report
+from ai_sec.utils.linter_checker import check_linter_installed
+from ai_sec.utils.report_generator import generate_report
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-DEFAULT_CONFIG_SOURCE = 'src/infra_lint/resources/config.yaml'
-DEFAULT_CONFIG_DEST = os.path.expanduser('~/.infralint/config.yaml')
+DEFAULT_CONFIG_SOURCE = 'src/ai_sec/resources/config.yaml'
+DEFAULT_CONFIG_DEST = os.path.expanduser('~/.ai_sec/config.yaml')
 
 
 @click.group(help="""
-Infralint is a tool for linting, security scanning, and reporting on infrastructure code.
-
+AI_Sec
 Usage:
 
-    infralint run <directory> [OPTIONS]
-    infralint export-config
+    ai_sec run <directory> [OPTIONS]
+    ai_sec export-config
 
 Commands:
     run            Run the linters on the specified directory and generate a report.
-    export-config  Export the default configuration to ~/.infralint/config.yaml.
+    export-config  Export the default configuration to ~/.ai_sec/config.yaml.
 
-Run 'infralint run --help' for more details on the available options.
+Run 'ai_sec run --help' for more details on the available options.
 """)
 def cli():
-    """CLI group for Infralint."""
+    """CLI group for AI_Sec."""
     pass
 
 
@@ -49,7 +47,7 @@ launch the Dash dashboard after the report is generated.
 
 Example:
 
-    infralint run ./infra_directory --output json:./reports/report.json
+    ai_sec run ./infra_directory --output json:./reports/report.json
 
 Options:
     directory     The path to the directory containing infrastructure files.
@@ -125,11 +123,11 @@ def run(directory, config, output, no_dash):
 
 
 @cli.command(help="""
-Export the default configuration to ~/.infralint/config.yaml.
+Export the default configuration to ~/.ai_sec/config.yaml.
 This command creates the necessary folder and copies the default configuration template.
 """)
 def export_config():
-    """Export default config to ~/.infralint/config.yaml."""
+    """Export default config to ~/.ai_sec/config.yaml."""
     config_dir = os.path.dirname(DEFAULT_CONFIG_DEST)
 
     # Create the directory if it does not exist
@@ -141,7 +139,7 @@ def export_config():
     if not os.path.exists(DEFAULT_CONFIG_DEST):
         try:
             # Use importlib.resources to get the path to the bundled config.yaml
-            with resources.files('infra_lint.resources').joinpath('config.yaml').open('rb') as fsrc:
+            with resources.files('ai_sec.resources').joinpath('config.yaml').open('rb') as fsrc:
                 with open(DEFAULT_CONFIG_DEST, 'wb') as fdst:
                     shutil.copyfileobj(fsrc, fdst)
 

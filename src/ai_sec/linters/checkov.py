@@ -5,10 +5,10 @@ import shutil
 import subprocess  # nosec B404 - subprocess used safely with trusted input
 from typing import Dict, List, Union
 
-from infra_lint.linters.base_linter import BaseLinter
-from infra_lint.models.checkov_model import (  # Import CheckovResult
+from ai_sec.linters.base_linter import BaseLinter
+from ai_sec.models.checkov_model import (  # Import CheckovResult
     CheckovIssue, CheckovResult)
-from infra_lint.utils.linter_checker import check_linter_installed
+from ai_sec.utils.linter_checker import check_linter_installed
 
 logger = logging.getLogger(__name__)
 

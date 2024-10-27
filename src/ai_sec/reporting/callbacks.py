@@ -4,8 +4,7 @@ import dash
 import dash_bootstrap_components as dbc  # Import Dash Bootstrap Components
 from dash import Input, Output, State, html
 
-from infra_lint.reporting.app_layout import (render_home_page,
-                                             render_linter_page)
+from ai_sec.reporting.app_layout import render_home_page, render_linter_page
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +33,7 @@ def register_callbacks(app, linter_data):
     )
     def toggle_modal(active_cell, n_clicks_close, table_data, is_open):
         """
-            Handle modal toggle based on user actions (click on table or close modal).
+        Handle modal toggle based on user actions (click on table or close modal).
         """
         try:
             ctx = dash.callback_context
@@ -50,7 +49,7 @@ def register_callbacks(app, linter_data):
                     description = linter_entry.get('Description', 'No details available.')
                     links = linter_entry.get('Links', [])
                     context = linter_entry.get('Context', 'No additional context available.')
-                    resource = linter_entry.get('Additional Context', 'No resource information available.')
+                    resource = linter_entry.get('Additional Context', None)  # Set to None if unavailable
 
                     # Process links for display as clickable elements
                     if isinstance(links, str):
@@ -60,21 +59,22 @@ def register_callbacks(app, linter_data):
                     for link in links:
                         if link:
                             link_elements.append(
-                                html.A(href=link, children=link, target="_blank", style={
-                                    "wordWrap": "break-word",
-                                    "color": "#3399f3"
-                                    }
-                                )
+                                html.Div([
+                                    html.I(className="fas fa-link", style={"marginRight": "5px"}),
+                                    html.A(href=link, children=link, target="_blank", style={
+                                        "color": "#3399f3",
+                                        "wordWrap": "break-word"
+                                    })
+                                ], className="modal-link-item")
                             )
-                            link_elements.append(html.Br())  # Insert a <br> to break the line
 
-                    # Build the modal content with description, links, context, and resource
+                    # Build the modal content with the conditional Resource
                     modal_content = html.Div(
                         [
                             html.P(description, className="modal-description"),
-                            html.Div(link_elements, className="modal-links"),
+                            html.P(f"Resource: {resource}", className="modal-resource") if resource else None,
                             html.P(context, className="modal-context"),
-                            html.P(f"Resource: {resource}", className="modal-resource")  # Display resource information
+                            html.Div(link_elements, className="modal-links")
                         ],
                         className="modal-content-wrapper"
                     )
@@ -115,9 +115,24 @@ def register_callbacks(app, linter_data):
             logger.error(f"Error in display_page_content: {e}")
             return html.Div("Error occurred while rendering the page.")
 
+    @app.callback(
+        Output('navbar-title', 'children'),  # Assuming the Navbar title component has id 'navbar-title'
+        [Input('url', 'pathname')]
+    )
+    def update_header_title(pathname):
+        """
+        Update the header title based on the current pathname.
+        """
+        if pathname == "/":
+            return "Dashboard"
+        else:
+            # Extract linter name from the pathname
+            linter_name = pathname.strip("/").capitalize()
+            return f"{linter_name} Linting Results"
+            
 
 def create_sidebar(linter_data, current_path):
-    """Create a sidebar for navigating between linters with a home button and improved InfraLint styling."""
+    """Create a sidebar for navigating between linters with a home button and improved AI_Sec styling."""
     enabled_linters = list(set([entry['Linter'] for entry in linter_data]))
 
     links = [
@@ -140,7 +155,7 @@ def create_sidebar(linter_data, current_path):
 
     return html.Div(
         [
-            # Sidebar Content (Logo and InfraLint title)
+            # Sidebar Content (Logo and AI_Sec title)
             html.Div(
                 [
                     html.Img(src="/assets/logo.webp", className="logo", style={
@@ -149,7 +164,7 @@ def create_sidebar(linter_data, current_path):
                         "margin": "0 auto",
                         "paddingBottom": "10px"
                     }),
-                    html.H2("InfraLint", className="sidebar-title", style={
+                    html.H2("AI_SEC", className="sidebar-title", style={
                         "fontSize": "22px",
                         "fontWeight": "bold",
                         "color": "#00bfa5",  # Updated color

@@ -186,7 +186,7 @@ body {
 }
 
 .modal-content-wrapper {
-  padding: 20px;
+  padding: 15px;
   font-size: 16px;
   line-height: 1.6;
   color: var(--bs-body-color);
@@ -195,43 +195,75 @@ body {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
+/* Header styling */
 .modal-header {
   background-color: var(--bs-gray-100);
   border-bottom: 1px solid var(--bs-gray-300);
-  padding: 15px;
+  padding: 12px;
   font-size: 18px;
   font-weight: bold;
   color: var(--bs-dark);
 }
 
-/* Modal Description */
-.modal-description {
+/* Resource section styling */
+.modal-resource {
   font-weight: bold;
-  color: var(--bs-dark); /* Use a darker color for description */
-  margin-bottom: 15px;
-  font-size: 18px; /* Slightly larger font for readability */
-  line-height: 1.5; /* Improve readability */
+  color: #0d47a1;
+  padding: 5px 10px;
+  background-color: #e3f2fd;
+  border-radius: 5px;
+  margin-top: 10px;
+  display: inline-block;
+  font-size: 15px;
 }
 
-/* Modal Links */
+/* Description section styling */
+.modal-description {
+  font-weight: bold;
+  color: var(--bs-dark);
+  font-size: 18px;
+  margin: 10px 0 8px; /* Reduced margin */
+}
+
+/* Context styling */
+.modal-context {
+  color: var(--bs-gray);
+  font-style: italic;
+  margin: 10px 0 8px; /* Reduced margin */
+}
+
+/* Links section styling */
 .modal-links a {
-  display: block; /* Ensures each link is on its own line */
-  margin-bottom: 10px; /* Adds space between the links */
-  padding: 5px 0; /* Adds a bit more vertical space */
-  color: #3399f3; /* Ensures the links are styled properly */
-  text-decoration: underline; /* Keeps the standard hyperlink style */
+  display: block;
+  margin: 5px 0; /* Reduced margin between links */
+  padding: 5px 0;
+  color: #3399f3;
+  text-decoration: underline;
 }
 
 .modal-links a:hover {
-  color: #297ac2; /* Darkens the link color on hover */
-  text-decoration: none; /* Remove underline on hover */
+  color: #297ac2;
+  text-decoration: none;
 }
 
-/* Context Styling */
-.modal-context {
-  color: var(--bs-gray); /* Use a lighter color */
-  font-style: italic; /* Italics for a softer appearance */
-  margin-top: 20px; /* Add space between links and context */
+/* Button Styling */
+.modal-footer .btn-close {
+  background-color: #007bff;
+  color: white;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 16px;
+}
+
+.modal-footer .btn-close:hover {
+  background-color: #0056b3;
+  color: #fff;
+}
+
+/* Additional Styling for the Close Button */
+.modal-footer {
+  padding-top: 15px;
+  text-align: right;
 }
 
 @media (max-width: 768px) {

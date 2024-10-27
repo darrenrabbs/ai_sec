@@ -35,12 +35,12 @@ ifndef INFRA_PATH
 	$(error INFRA_PATH is not set. Please specify the path for infrastructure linting.)
 endif
 	@echo "Running lint on infrastructure at: $(INFRA_PATH)"
-	poetry run infralint run $(INFRA_PATH)
+	poetry run ai_sec run $(INFRA_PATH)
 
-# Run the Dash app using the generated report through infralint
+# Run the Dash app using the generated report through ai_sec
 dash:
 	@echo "Starting the Dash app with report from: output/report.json"
-	poetry run infralint --run-dash --config ~/.infralint/config.yaml --output json:output/report.json
+	poetry run ai_sec --run-dash --config ~/.ai_sec/config.yaml --output json:output/report.json
 
 # Clean the project by removing unnecessary files, but keep the virtual environment
 clean:
@@ -62,7 +62,7 @@ reinstall: clean install-from-build
 
 # Install the package from the build artifacts and include dev dependencies
 install-from-build: build
-	pip install --force-reinstall dist/infralint-$(VERSION)-py3-none-any.whl
+	pip install --force-reinstall dist/ai_sec-$(VERSION)-py3-none-any.whl
 	poetry install --with dev
 
 # Check poetry dependencies and versions

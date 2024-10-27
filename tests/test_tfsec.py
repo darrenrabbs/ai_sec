@@ -1,6 +1,6 @@
 import pytest
 
-from infra_lint.models.tflint_model import TFLintResult
+from ai_sec.models.tflint_model import TFLintResult
 
 
 @pytest.fixture
