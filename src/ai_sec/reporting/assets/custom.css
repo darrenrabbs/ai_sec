@@ -4,6 +4,14 @@ body {
   color: #333;
 }
 
+/* Ensuring dt-table-container uses the full height available */
+.dt-table-container {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  overflow: hidden; /* Hides overflow while JavaScript handles scroll behavior */
+}
+
 .navbar-title {
   font-size: 28px;
   font-weight: bold;
@@ -13,6 +21,21 @@ body {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 8px;
   text-align: center;
+}
+
+@media (max-width: 768px) {
+  .navbar-title {
+    font-size: 22px;
+    padding: 4px 10px;
+  }
+
+  .header-logo {
+    width: 40px;
+  }
+
+  .navbar-container {
+    padding: 10px 0;
+  }
 }
 
 /* Ensure the header spans the full width */
@@ -34,47 +57,12 @@ body {
   background: linear-gradient(90deg, #4a90e2, #1464f6);
 }
 
-/* Adjust header text styling */
-.navbar-title.navbar-brand {
-  font-size: 28px; /* Default size */
-  color: #ffffff;
-  padding: 5px 15px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.05);
-  text-align: center;
-}
-
-/* Responsive header adjustments */
-@media (max-width: 768px) {
-  .navbar-title.navbar-brand {
-    font-size: 22px; /* Reduce font size for smaller screens */
-    padding: 4px 10px; /* Compact padding */
-  }
-}
-/* Ensure responsiveness */
-@media (max-width: 768px) {
-  .navbar-title.navbar-brand {
-    font-size: 28px; /* Reduce font size on smaller screens */
-  }
-  .navbar-container {
-    padding: 10px 0; /* Less padding for mobile screens */
-  }
-}
-
-/* Ensure responsiveness */
-@media (max-width: 768px) {
-  .navbar-title.navbar-brand {
-    font-size: 28px; /* Slightly reduce font size on smaller screens */
-  }
-}
-
 /* Optional Logo for header */
 .header-logo {
-  width: 60px; /* Slightly bigger logo */
+  width: 60px;
   height: auto;
-  margin-right: 15px; /* Adjust space between logo and text */
-  display: inline-block;
-  vertical-align: middle; /* Align logo with the text */
+  margin-right: 15px;
+  vertical-align: middle;
 }
 
 .linter-header span {
@@ -82,58 +70,6 @@ body {
   vertical-align: middle; /* Align text with logo */
 }
 
-.content-wrapper,
-.content-full-width {
-  padding: 0;
-  margin: 0;
-  margin-left: 220px; /* Sidebar width for non-mobile */
-  min-height: 100vh;
-  width: calc(100% - 220px);
-  max-width: 1200px; /* Limit content width for large screens */
-  box-sizing: border-box;
-  transition: margin-left 0.3s ease-in-out;
-}
-
-@media (max-width: 1200px) {
-  .content-wrapper {
-    margin-left: 180px;
-    width: calc(100% - 180px);
-  }
-}
-
-@media (max-width: 768px) {
-  .content-wrapper {
-    margin-left: 0;
-    width: 100%;
-  }
-}
-
-/* Sidebar adjustments */
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 220px;
-  height: 100vh;
-  padding: 15px;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
-  background-color: #2e3c4a;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex-wrap: wrap; /* Allow items to wrap */
-}
-
-@media (max-width: 768px) {
-  .sidebar {
-    width: 100%; /* Full width on mobile */
-    height: auto;
-    position: relative; /* Make it inline on mobile */
-  }
-}
 .sidebar-hidden {
   display: none;
 }
@@ -142,19 +78,47 @@ body {
   margin-left: 0 !important;
 }
 
-/* Sidebar content wrapper for dynamic display */
-.sidebar-wrapper {
-  background-color: #f5f7fa;
-  padding: 20px;
-  width: 200px;
-  height: 80vh;
+/* Sidebar and content-wrapper styling */
+.content-wrapper {
+  margin-left: 220px;
+  min-height: 100vh;
+  width: calc(100% - 220px);
   box-sizing: border-box;
-  overflow: hidden;
-  background: linear-gradient(180deg, #f5f7fa, #e6e9ed);
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  transition: margin-left 0.3s ease-in-out;
+}
+
+.sidebar {
+  width: 220px;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 15px;
+  background-color: #2e3c4a;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 1200px) {
+  .content-wrapper {
+    margin-left: 180px;
+    width: calc(100% - 180px);
+  }
+  .sidebar {
+    width: 180px;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
 }
 
 .sidebar-title {
@@ -177,41 +141,46 @@ body {
   flex-direction: column;
 }
 
-.logo {
-  width: 50%;
-  height: auto;
-  margin: 0 auto;
-  padding-bottom: 10px;
-  display: block;
+/* Footer styling */
+.footer-container {
+  background-color: #f8f9fa;
+  color: #333;
+  text-align: center;
+  padding: 10px 0;
+  width: 100%;
+  position: fixed;
+  bottom: 0;
+  font-size: 14px;
+  box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal styling */
+.modal-dialog {
+  max-width: 60%;
+  margin: 30px auto;
 }
 
 .modal-content-wrapper {
-  padding: 15px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--bs-body-color);
-  background-color: #f8f9fa;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  padding: 20px;
 }
 
-/* Header styling */
-.modal-header {
-  background-color: var(--bs-gray-100);
-  border-bottom: 1px solid var(--bs-gray-300);
-  padding: 12px;
-  font-size: 18px;
-  font-weight: bold;
-  color: var(--bs-dark);
+@media (max-width: 768px) {
+  .modal-dialog {
+    max-width: 90%;
+    margin: 15px auto;
+  }
 }
 
 /* Resource section styling */
 .modal-resource {
   font-weight: bold;
-  color: #0d47a1;
-  padding: 5px 10px;
-  background-color: #e3f2fd;
-  border-radius: 5px;
+  padding: 6px 12px;
+  background-color: #d0e8ff; /* Softer blue */
+  color: #1a73e8; /* Darker text for contrast */
+  border-radius: 4px;
   margin-top: 10px;
   display: inline-block;
   font-size: 15px;
@@ -220,50 +189,61 @@ body {
 /* Description section styling */
 .modal-description {
   font-weight: bold;
-  color: var(--bs-dark);
+  color: #333; /* Darker color for readability */
   font-size: 18px;
-  margin: 10px 0 8px; /* Reduced margin */
+  margin: 12px 0; /* Consistent spacing */
 }
 
 /* Context styling */
 .modal-context {
-  color: var(--bs-gray);
+  color: #666; /* Slightly darker gray */
   font-style: italic;
-  margin: 10px 0 8px; /* Reduced margin */
+  margin: 8px 0 12px;
+  line-height: 1.5; /* Improved readability */
 }
 
 /* Links section styling */
 .modal-links a {
   display: block;
-  margin: 5px 0; /* Reduced margin between links */
+  margin: 6px 0;
   padding: 5px 0;
-  color: #3399f3;
-  text-decoration: underline;
+  color: #1a73e8; /* Unified link color */
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s ease;
 }
 
 .modal-links a:hover {
-  color: #297ac2;
-  text-decoration: none;
+  color: #0056b3;
+  text-decoration: underline;
 }
 
-/* Button Styling */
+/* Button styling */
 .modal-footer .btn-close {
-  background-color: #007bff;
+  background-color: #1a73e8; /* Match link color */
   color: white;
-  border-radius: 8px;
-  padding: 10px 20px;
+  border-radius: 5px;
+  padding: 8px 16px;
   font-size: 16px;
+  transition: background-color 0.3s ease;
 }
 
 .modal-footer .btn-close:hover {
-  background-color: #0056b3;
+  background-color: #0c47a1;
   color: #fff;
 }
 
-/* Additional Styling for the Close Button */
+/* Additional styling for the close button container */
 .modal-footer {
   padding-top: 15px;
   text-align: right;
+}
+
+#cell-table {
+  width: 100%;
+  max-height: 60vh; /* Set a maximum height based on viewport */
+  overflow-y: auto;
+  border: 1px solid var(--border); /* Optional border styling */
 }
 
 @media (max-width: 768px) {
@@ -278,22 +258,30 @@ body {
   }
 }
 
+/* Unified link styling */
+a,
+.nav-link,
+.modal-links a {
+  color: #3399f3;
+  text-decoration: none;
+  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+a:hover,
+.nav-link:hover,
+.modal-links a:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
 .nav-link {
-  color: #b0bec5;
   font-size: 16px;
   padding: 12px 20px;
   text-align: center;
-  text-decoration: none;
   border-radius: 6px;
-  transition: background-color 0.3s, color 0.3s ease;
+  color: #b0bec5;
 }
 
-.nav-link:hover {
-  background-color: #0056b3;
-  color: white;
-}
-
-/* Active state for nav links */
 .nav-link.active {
   background-color: #0056b3;
   color: white;
@@ -333,20 +321,45 @@ body {
   color: #ffffff;
 }
 
+/* Logo, icon, and card responsiveness */
+.logo {
+  width: 50%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .home-icon {
   width: 24px;
   height: 24px;
   margin: 0;
-  display: block;
   border-radius: 50%;
   background-color: transparent;
   transition: background-color 0.3s ease;
 }
 
+.card-body {
+  padding: 1rem;
+}
+
+@media (max-width: 768px) {
+  .logo {
+    width: 30%;
+  }
+  .card-body {
+    padding: 0.5rem;
+  }
+}
+
 @media (max-width: 576px) {
+  .logo {
+    width: 25%;
+  }
   .home-icon {
     width: 18px;
     height: 18px;
+  }
+  .card-body {
+    padding: 0.25rem;
   }
 }
 
@@ -356,79 +369,49 @@ body {
   color: white;
 }
 
-/* Table Styling */
+/* Table styling */
+.styled-table,
 #linting-table {
-  width: 100% !important;
-  min-width: 100%;
-  max-width: 100%;
-}
-
-.styled-table {
+  width: 100%;
   border: 1px solid #dee2e6;
   border-radius: 5px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-height: 600px;
   overflow-y: auto;
   overflow-x: auto;
   background-color: #fff;
-  border-collapse: separate;
   margin-top: 20px;
 }
 
-.styled-table th {
-  background-color: #007bff;
-  color: white;
-  font-weight: bold;
-  text-align: left;
-  padding: 10px;
-  font-size: 1.1em;
-}
-
-.styled-table td:nth-child(3) {
-  width: 120px; /* Reduced width for Severity column */
-}
-
-.styled-table td:nth-child(7) {
-  width: 400px; /* Increased width for Links */
-}
-
 .styled-table td {
-  white-space: normal;
-  height: auto;
-  text-align: left;
   padding: 10px;
-  max-width: 300px; /* Adjusted for better width management */
+  border-bottom: 1px solid #dee2e6;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-bottom: 1px solid #dee2e6;
+  white-space: normal;
 }
 
-.dash-cell {
-  padding: 10px; /* Add padding for better readability */
-  border-bottom: 1px solid #dee2e6; /* Consistent border for cells */
-}
-
-/* Adjusting the style of the specific column (e.g., column-2, Severity column) */
+/* Specific column width adjustments */
+.styled-table td:nth-child(3),
 .dash-cell.column-2 {
-  width: 100px; /* Narrower width for the Severity column */
-  text-align: center; /* Centering the content in the Severity column */
-  background-color: #f7f7f7; /* Light background to highlight the severity */
-  color: #ff5e57; /* Example: Setting color to emphasize Severity */
+  width: 120px;
+  text-align: center;
 }
 
-/* Adjusting for Description column (longer width) */
-.dash-cell.column-3 {
-  width: 400px; /* Increase width for description */
-  word-wrap: break-word; /* Ensure long descriptions wrap properly */
-  white-space: normal; /* Enable wrapping */
-}
-
-/* Adjusting for Links column (longer width) */
+.styled-table td:nth-child(7),
 .dash-cell.column-4 {
-  width: 350px; /* Wider width for the Links column */
-  white-space: normal; /* Ensure URLs wrap properly */
-  word-wrap: break-word; /* Handle long URLs */
+  width: 400px;
+}
+
+.dash-cell.column-3 {
+  width: 400px;
+}
+
+/* Data cell styling */
+.dash-cell {
+  padding: 10px;
+  border-bottom: 1px solid #dee2e6;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Styling for table rows on hover */
@@ -444,7 +427,6 @@ body {
   text-align: center; /* Center text alignment for these columns */
 }
 
-/* Sidebar Responsive Adjustments */
 @media (max-width: 1200px) {
   .sidebar {
     width: 180px;
@@ -460,16 +442,16 @@ body {
   .sidebar {
     width: 100%;
     height: auto;
-    position: relative; /* Sidebar as a dropdown for mobile */
+    position: relative;
   }
 
   .sidebar-wrapper {
-    display: none; /* Hidden on small screens */
+    display: none;
   }
 
   .content-wrapper {
     margin-left: 0;
-    width: 100% !important;
+    width: 100%;
   }
 }
 
@@ -497,21 +479,6 @@ body {
   }
 }
 
-.footer-container {
-  background-color: #f8f9fa;
-  color: #333;
-  text-align: center;
-  padding: 10px 0;
-  width: 100%;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  font-size: 14px;
-  box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.1);
-}
-
 /* Table Hover and Other Styling */
 .dash-table-container .dash-spreadsheet-container .dash-cell:hover {
   background-color: #e0e0e0;
@@ -529,44 +496,52 @@ body {
   margin-bottom: 10px;
 }
 
+/* Enhanced Modal Header styling */
+.modal-header {
+  font-weight: bold; /* Bold for emphasis */
+  font-size: 20px; /* Slightly larger for prominence */
+  color: #333; /* Standard dark color for readability */
+  padding: 15px 20px; /* Added padding for spacing */
+  background-color: #f0f4f8; /* Soft background color */
+  border-bottom: 2px solid #e0e0e0; /* Subtle bottom border for separation */
+  border-radius: 8px 8px 0 0; /* Rounded corners on top */
+  text-align: center; /* Centered text for focus */
+}
+
+/* Refined Description styling */
+.modal-description {
+  font-weight: 600; /* Bold for emphasis */
+  color: #333;
+  font-size: 17px;
+  padding: 8px 12px;
+  background-color: #f7f9fc; /* Very subtle background */
+  border-radius: 5px;
+  margin: 12px 0;
+  line-height: 1.6;
+}
+
+/* Simplified Resource styling */
 .modal-resource {
   font-weight: bold;
-  color: #0056b3;
-  padding: 5px 10px;
-  background-color: #f0f4f8;
-  border-radius: 5px;
-  margin-top: 15px;
+  color: #333; /* Black color for consistency */
+  background-color: #f7f9fc; /* Very subtle background */
+  font-size: 16px; /* Adjust font size as needed */
+  margin-top: 10px;
+}
+
+/* Optional section title for description, to improve structure */
+.modal-section-title {
+  font-weight: bold;
+  font-size: 18px;
+  color: #333;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid #e0e0e0; /* Underline to separate sections */
 }
 
 .modal-divider {
   border-top: 1px solid #e0e0e0;
   margin: 15px 0;
-}
-
-/* Set a wider width for the modal */
-/* Add padding to the top of the modal */
-.modal-dialog {
-  max-width: 60%;
-  margin: 30px auto; /* Adds 30px space at the top, can adjust as needed */
-}
-
-/* Responsive adjustment for smaller screens */
-@media (max-width: 768px) {
-  .modal-dialog {
-    max-width: 90%;
-    margin: 15px auto; /* Slightly less top padding on smaller screens */
-  }
-}
-
-.modal-links a {
-  color: #3399f3;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.modal-links a:hover {
-  text-decoration: underline;
-  color: #0056b3;
 }
 
 .modal-content-wrapper {
@@ -632,4 +607,36 @@ body {
   .pie-chart-container {
     width: 70% !important; /* Increase pie chart size for very small screens */
   }
+}
+
+/* Table container with horizontal scrolling on smaller screens */
+.table-container {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.dash-table {
+  min-width: 100%;
+}
+
+.card-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Ensure chart stays within the container */
+.chart-container {
+  max-width: 100%;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* Prevent page content from overflowing */
+#page-content {
+  max-width: 100%;
+  padding: 10px;
+  overflow-x: hidden;
 }

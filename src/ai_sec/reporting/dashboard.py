@@ -140,7 +140,7 @@ class DashDashboard:
 
     def create_app_layout(self):
         """
-        Create the full layout of the app, including header, sidebar, content area, modal, and footer.
+            Create the full layout of the app, including header, sidebar, content area, modal, and footer.
         """
         warning_message = None
         if self.show_warning:
@@ -153,14 +153,17 @@ class DashDashboard:
             dcc.Location(id="url"),  # Tracks the URL for dynamic content loading
             create_header(),  # Use shared header
             dbc.Row([
-                dbc.Col(create_sidebar(self.linter_data, "/"), width=2, id="sidebar-wrapper"),  # Use shared sidebar
+                dbc.Col(
+                    html.Div(create_sidebar(self.linter_data, "/"), id="sidebar-wrapper", style={"height": "100vh", "overflow-y": "auto"}),
+                    width=2
+                ),  # Sidebar with scroll
                 dbc.Col(
                     html.Div([
                         warning_message,  # Insert warning here
-                        html.Div(id="page-content")
+                        html.Div(id="page-content", style={"overflow-y": "auto", "height": "calc(100vh - 120px)"})
                     ]),
-                    width=10
-                ),  # Main conte
+                    width=10,
+                )  # Main content with controlled scroll
             ]),
             create_footer(),  # Use shared footer
             self.create_modal(),  # Modal for issue details

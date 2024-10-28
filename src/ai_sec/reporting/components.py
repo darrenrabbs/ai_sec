@@ -77,7 +77,14 @@ def create_sidebar(linter_data, current_path):
             dbc.Nav(links, vertical=True, pills=True, className="sidebar-nav"),
         ],
         className="sidebar",
-        id="sidebar-wrapper",
+        id="sidebar-wrapper", style={
+                "width": "220px",  # Ensure this width aligns with the CSS settings
+                "position": "sticky",
+                "top": "0",
+                "height": "100vh",
+                "overflowY": "auto"
+        }
+
     )
 
 
@@ -101,17 +108,17 @@ def create_data_table(df, columns):
         data=df.to_dict('records'),
         filter_action="native",
         sort_action="native",
-        style_table={'overflowX': 'auto', 'minWidth': '100%'},
+        style_table={'overflowX': 'auto', 'overflowY': 'auto', 'minWidth': '100%'},
         style_cell={
-            'whiteSpace': 'normal', 'height': 'auto', 'textAlign': 'left', 'padding': '12px',
-            'minWidth': '70px', 'maxWidth': '250px', 'overflow': 'hidden', 'textOverflow': 'ellipsis'
+            'whiteSpace': 'normal', 'height': 'auto', 'textAlign': 'left', 'padding': '8px',
+            'minWidth': '70px', 'maxWidth': '200px', 'overflow': 'hidden', 'textOverflow': 'ellipsis'
         },
         style_data_conditional=[
-            {'if': {'column_id': 'Line'}, 'width': '95px', 'textAlign': 'center'},
-            {'if': {'column_id': 'File'}, 'minWidth': '220px', 'maxWidth': '300px'},
+            {'if': {'column_id': 'Line'}, 'width': '85px', 'textAlign': 'center'},
+            {'if': {'column_id': 'File'}, 'minWidth': '150px', 'maxWidth': '250px'},
             {'if': {'column_id': 'Severity'}, 'width': '80px', 'textAlign': 'center'},
-            {'if': {'column_id': 'Description'}, 'minWidth': '250px', 'maxWidth': '350px', 'wordWrap': 'break-word'},
-            {'if': {'column_id': 'Links'}, 'minWidth': '250px', 'maxWidth': '350px', 'whiteSpace': 'normal', 'wordWrap': 'break-word'},
+            {'if': {'column_id': 'Description'}, 'minWidth': '200px', 'maxWidth': '300px', 'wordWrap': 'break-word'},
+            {'if': {'column_id': 'Links'}, 'minWidth': '200px', 'maxWidth': '300px', 'whiteSpace': 'normal', 'wordWrap': 'break-word'},
             {'if': {'filter_query': '{Severity} = "CRITICAL"'}, 'backgroundColor': '#FF4136', 'color': 'white'},
             {'if': {'filter_query': '{Severity} = "HIGH"'}, 'backgroundColor': '#FF851B', 'color': 'white'},
             {'if': {'filter_query': '{Severity} = "MEDIUM"'}, 'backgroundColor': '#FFDC00', 'color': 'black'},
@@ -125,18 +132,22 @@ def create_data_table(df, columns):
 
 def create_issue_summary(total_issues, passed_issues, unknown_issues, pass_percentage):
     """Generate a summary section with cards for total, passed, unknown issues, and pass percentage."""
-    return html.Div([
-        create_card("Total Issues", total_issues, "#343a40"),
-        create_card("Passed", passed_issues, "#2ECC40", "bi bi-check-circle-fill"),
-        create_card("Unknown", unknown_issues, "#FF851B", "bi bi-exclamation-circle-fill"),
-        dbc.Card(
-            dbc.CardBody([
-                html.H4("Pass Percentage", className="card-title", style={"fontWeight": "bold", "textAlign": "center"}),
-                dbc.Progress(value=pass_percentage, color="info", className="mb-3", style={"height": "20px"}),
-                html.H5(f"{pass_percentage:.2f}% ({passed_issues}/{total_issues})", style={"fontSize": "20px", "textAlign": "center", "color": "#0074D9"}),
-            ]), className="shadow-sm mb-4", style={"borderRadius": "15px", "padding": "20px"}
+    return dbc.Row([
+        dbc.Col(create_card("Total Issues", total_issues, "#343a40"), xs=12, sm=6, md=3, className="mb-4"),
+        dbc.Col(create_card("Passed", passed_issues, "#2ECC40", "bi bi-check-circle-fill"), xs=12, sm=6, md=3, className="mb-4"),
+        dbc.Col(create_card("Unknown", unknown_issues, "#FF851B", "bi bi-exclamation-circle-fill"), xs=12, sm=6, md=3, className="mb-4"),
+        dbc.Col(
+            dbc.Card(
+                dbc.CardBody([
+                    html.H4("Pass Percentage", className="card-title", style={"fontWeight": "bold", "textAlign": "center"}),
+                    dbc.Progress(value=pass_percentage, color="info", className="mb-3", style={"height": "20px"}),
+                    html.H5(f"{pass_percentage:.2f}% ({passed_issues}/{total_issues})", style={"fontSize": "20px", "textAlign": "center", "color": "#0074D9"}),
+                ]),
+                className="shadow-sm mb-4", style={"borderRadius": "15px", "padding": "20px"}
+            ),
+            xs=12, sm=6, md=3, className="mb-4"
         )
-    ], style={"display": "grid", "gridTemplateColumns": "repeat(2, 1fr)", "gap": "20px", "alignItems": "center", "justifyContent": "center"})
+    ], className="justify-content-center")
 
 
 def create_modal():
