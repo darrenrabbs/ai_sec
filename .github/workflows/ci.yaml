@@ -6,7 +6,7 @@ on:
       - main # Ignore pushes to the main branch
   pull_request:
     branches-ignore:
-      - main # Ignore pull requests targeting the main branch
+      - main
 
 jobs:
   lint_and_test:
