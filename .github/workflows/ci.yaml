@@ -6,7 +6,7 @@ on:
       - main # Ignore pushes to the main branch
   pull_request:
     branches-ignore:
-      - main # Ignore pull requests targeting the main branch
+      - main
 
 jobs:
   lint_and_test:
@@ -68,9 +68,9 @@ jobs:
     if: success() # Only proceed if the previous job succeeds
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v3 # Updated to v3
         with:
-          token: ${{ secrets.PAT_TOKEN }}
+          token: ${{ secrets.PAT_TOKEN }} # Ensure the PAT token is provided here
 
       - name: Set up Python
         uses: actions/setup-python@v4

@@ -1,6 +1,6 @@
-# Infralint
+# AI_Sec
 
-Infralint is a powerful command-line tool for linting, security scanning, and reporting on infrastructure-as-code (IaC) such as Terraform and CloudFormation. It supports a variety of linters and security checkers, making it an essential tool for maintaining high-quality infrastructure code, with a focus on best practices and security.
+AI_Sec is a powerful command-line tool for linting, security scanning, and reporting on infrastructure-as-code (IaC) such as Terraform and CloudFormation. It supports a variety of linters and security checkers, making it an essential tool for maintaining high-quality infrastructure code, with a focus on best practices and security.
 
 ## Table of Contents
 
@@ -17,9 +17,9 @@ Infralint is a powerful command-line tool for linting, security scanning, and re
 
 ## Motivation
 
-Managing infrastructure code in a secure and scalable way is essential, especially with the rise of cloud-native technologies. Infralint was developed to automate the process of ensuring that your infrastructure code adheres to best practices by utilizing various linters and security scanners, generating detailed reports to highlight issues.
+Managing infrastructure code in a secure and scalable way is essential, especially with the rise of cloud-native technologies. AI_Sec was developed to automate the process of ensuring that your infrastructure code adheres to best practices by utilizing various linters and security scanners, generating detailed reports to highlight issues.
 
-Infralint ensures that your infrastructure is both secure and follows the necessary guidelines by default using **Checkov**, while also supporting other popular linters such as **TFLint** and **TFSec**. The tool is designed to work with IaC frameworks like **Terraform** and **CloudFormation**, giving you comprehensive coverage.
+AI_Sec ensures that your infrastructure is both secure and follows the necessary guidelines by default using **Checkov**, while also supporting other popular linters such as **TFLint** and **TFSec**. The tool is designed to work with IaC frameworks like **Terraform** and **CloudFormation**, giving you comprehensive coverage.
 
 ## Python Versions
 
@@ -38,7 +38,7 @@ python = ">=3.10,<4.0"
 - **Dashboard for Issue Navigation**: Navigate and explore identified issues through an interactive dashboard. The dashboard categorizes and presents issues by severity, linter type, and more, providing an easy way to investigate and resolve problems.
 - **Configurable Color Scheme**: Customize the color scheme for different severity levels (CRITICAL, HIGH, MEDIUM, LOW, INFO).
 - **AI-Generated Insights**: Automatically infer severity and context for high-severity issues using OpenAI.
-- **Caching for AI Responses**: To reduce repeated calls to OpenAI, Infralint caches AI-generated insights for faster subsequent runs.
+- **Caching for AI Responses**: To reduce repeated calls to OpenAI, Ai_sec caches AI-generated insights for faster subsequent runs.
 - **Modular Linter Support**: Easily enable or disable linters through the configuration file.
 
 ## Installation
@@ -72,9 +72,9 @@ Ensure you are using Python 3.10 or above.
        source myenv/bin/activate
        ```
 
-3. **Install Infralint**
+3. **Install Ai_sec**
    ```bash
-   pip install infralint
+   pip install ai_sec
    ```
 
 ### Option 2: Installing Directly to System Python
@@ -86,18 +86,18 @@ Ensure you are using Python 3.10 or above.
      python --version
      ```
 
-2. **Install Infralint**
+2. **Install AI_Sec**
    ```bash
-   python -m pip install infralint
+   python -m pip install ai_sec
    ```
 
 ### Setting Up
 
-To configure Infralint, follow these steps:
+To configure AI_Sec, follow these steps:
 
-1. You can export the default config by running `infralint export-config`.
+1. You can export the default config by running `ai_sec export-config`.
 
-2. The default configuration file will be exported to `~/.infralint/config.yaml`.
+2. The default configuration file will be exported to `~/.ai_sec/config.yaml`.
 
 3. By default, Checkov is the main linter used, but you can enable TFLint and TFSec as needed if you have them installed.
 
@@ -106,10 +106,10 @@ To configure Infralint, follow these steps:
 ## Sample Configuration
 
 Here’s the default `config.yaml`
-Before running Infralint, you need to set up the default configuration file. You can automatically export the default configuration to the `~/.infralint/config.yaml` directory by running the following command:
+Before running AI_Sec, you need to set up the default configuration file. You can automatically export the default configuration to the `~/.ai_sec/config.yaml` directory by running the following command:
 
 ```bash
-infralint export-config
+ai_sec export-config
 ```
 
 ```yaml
@@ -134,7 +134,7 @@ color_scheme:
 
 ## Open AI Insights
 
-Infralint integrates with OpenAI to provide enhanced insights on infrastructure issues. This includes determining the severity of issues and providing additional context and resolution suggestions for critical and high-severity issues. These insights can be particularly useful in understanding the nature of the problems and how to resolve them.
+AI_Sec integrates with OpenAI to provide enhanced insights on infrastructure issues. This includes determining the severity of issues and providing additional context and resolution suggestions for critical and high-severity issues. These insights can be particularly useful in understanding the nature of the problems and how to resolve them.
 
 ### How to Enable OpenAI Insights
 
@@ -147,16 +147,16 @@ To enable OpenAI insights, you will need an API key from OpenAI
 
 ### How OpenAI Insights Work
 
-When a linter detects an issue, Infralint sends a request to OpenAI to analyze the issue and provide:
+When a linter detects an issue, AI_Sec sends a request to OpenAI to analyze the issue and provide:
 
 **Severity**: The issue’s severity level (CRITICAL, HIGH, MEDIUM, or LOW).
 **Context and Resolution**: For critical and high-severity issues, additional context and resolution suggestions will be provided.
 
-These insights are added to the linting report and can be viewed in the Infralint Dashboard.
+These insights are added to the linting report and can be viewed in the AI_Sec Dashboard.
 
 ### Caching of OpenAI Responses
 
-To avoid repeated API calls and improve performance, OpenAI responses are cached locally. The cache is created in the user’s home directory under ~/.infralint/openai_cache.json. This means if the same issue is analyzed multiple times, the tool will retrieve the result from the cache instead of querying OpenAI again.
+To avoid repeated API calls and improve performance, OpenAI responses are cached locally. The cache is created in the user’s home directory under ~/.ai_sec/openai_cache.json. This means if the same issue is analyzed multiple times, the tool will retrieve the result from the cache instead of querying OpenAI again.
 
 Note: The cache key is generated based on the issue description and the framework used, so identical issues will have the same result retrieved from the cache.
 
@@ -168,10 +168,10 @@ Note: The cache key is generated based on the issue description and the framewor
 
 ## Commands
 
-Here are some useful commands to interact with Infralint:
+Here are some useful commands to interact with AI_Sec:
 
-- `infralint run <path>`: Run the linters on the specified path and generate a report.
-- `infralint export-config` - exports default config
+- `ai_sec run <path>`: Run the linters on the specified path and generate a report.
+- `ai_sec export-config` - exports default config
 
 ## Changelog
 

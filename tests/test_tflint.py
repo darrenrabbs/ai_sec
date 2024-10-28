@@ -1,6 +1,6 @@
 import pytest
 
-from terraform_linter_tool.models.tflint_model import TFLintResult
+from ai_sec.models.tflint_model import TFLintResult
 
 
 @pytest.fixture

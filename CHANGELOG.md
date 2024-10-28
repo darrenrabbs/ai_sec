@@ -1,8 +1,9 @@
 # Changelog
 
-## [0.2.7] - 2024-10-14
+## [0.0.1] - 2024-10-25
 
-### Changed
+Initial commit with changes
 
-- Fixed bug where modal wouldn't reopen on the same row after being closed.
-- Improved link handling in the modal: now handles both single strings and lists of links.
+## [0.0.2] - 2024-10-26
+
+styling updates
