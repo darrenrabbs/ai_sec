@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  ai_sec:
+    image: ai-sec-container
+    ports:
+      - "8050:8050"
+    networks:
+      mynet:
+        aliases:
+          - ai_sec_app
+networks:
+  mynet:
+    driver: bridge

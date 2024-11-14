@@ -6,40 +6,37 @@ import dash
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 
+from ai_sec.reporting.api import api_bp  # Import the API Blueprint
 from ai_sec.reporting.callbacks import register_callbacks
-from ai_sec.reporting.components import \
-    create_footer  # Import shared components
-from ai_sec.reporting.components import create_header, create_sidebar
+from ai_sec.reporting.components import (create_footer, create_header,
+                                         create_sidebar)
 from ai_sec.reporting.data_loader import load_report
 
 logger = logging.getLogger(__name__)
 
-
 class DashDashboard:
-    def __init__(self, report_path, base_directory, host='127.0.0.1', port=8050):
+    def __init__(self, report_path, base_directory):
         """
         Initialize the Dash dashboard with given report and configurations.
         
         :param report_path: Path to the linting report JSON file
         :param base_directory: Base directory for the project
-        :param host: Host address for the Dash server
-        :param port: Port number for the Dash server
         """
         self.app = dash.Dash(
             __name__,
-            external_stylesheets=[dbc.themes.SPACELAB],  # Use Bootstrap for theming
+            external_stylesheets=[dbc.themes.SPACELAB],
             suppress_callback_exceptions=True
         )
         self.base_directory = base_directory
         self.report_path = report_path
-        self.linter_data = self.load_linter_data(report_path)  # Load and process report data
-        self.host = host  # Customize host
-        self.port = port  # Customize port
+        self.linter_data = self.load_linter_data(report_path)
         self.show_warning = not bool(os.getenv("OPENAI_API_KEY"))
-        # Build the app layout with header, sidebar, and footer
-        self.app.layout = self.create_app_layout()
 
-        # Register callbacks
+        # Register the API Blueprint with Flask server
+        self.app.server.register_blueprint(api_bp)
+
+        # Build the app layout
+        self.app.layout = self.create_app_layout()
         self.register_callbacks()
 
     def load_linter_data(self, report_path):
@@ -69,10 +66,10 @@ class DashDashboard:
         :return: True if there are linting issues, False otherwise
         """
         if isinstance(self.linter_data, list):
-            return len(self.linter_data) > 0  # Return True if list contains linting issues
+            return len(self.linter_data) > 0
         if isinstance(self.linter_data, dict):
-            return self.linter_data and any(self.linter_data.get("linters", {}).values())  # Check for linting issues
-        return False  # Default case: no issues
+            return self.linter_data and any(self.linter_data.get("linters", {}).values())
+        return False
 
     def create_modal(self):
         """
@@ -81,7 +78,7 @@ class DashDashboard:
         return dbc.Modal(
             [
                 dbc.ModalHeader(dbc.ModalTitle("Linter Issue Details")),
-                dbc.ModalBody(html.Div(id="modal-body")),  # This will hold the issue details
+                dbc.ModalBody(html.Div(id="modal-body")),
                 dbc.ModalFooter(
                     dbc.Button("Close", id="close-modal-btn", className="ms-auto", n_clicks=0)
                 ),
@@ -140,7 +137,7 @@ class DashDashboard:
 
     def create_app_layout(self):
         """
-            Create the full layout of the app, including header, sidebar, content area, modal, and footer.
+        Create the full layout of the app, including header, sidebar, content area, modal, and footer.
         """
         warning_message = None
         if self.show_warning:
@@ -150,23 +147,23 @@ class DashDashboard:
                 style={"margin": "20px 0", "textAlign": "center"}
             )
         return dbc.Container([
-            dcc.Location(id="url"),  # Tracks the URL for dynamic content loading
-            create_header(),  # Use shared header
+            dcc.Location(id="url"),
+            create_header(),
             dbc.Row([
                 dbc.Col(
                     html.Div(create_sidebar(self.linter_data, "/"), id="sidebar-wrapper", style={"height": "100vh", "overflow-y": "auto"}),
                     width=2
-                ),  # Sidebar with scroll
+                ),
                 dbc.Col(
                     html.Div([
-                        warning_message,  # Insert warning here
+                        warning_message,
                         html.Div(id="page-content", style={"overflow-y": "auto", "height": "calc(100vh - 120px)"})
                     ]),
                     width=10,
-                )  # Main content with controlled scroll
+                )
             ]),
-            create_footer(),  # Use shared footer
-            self.create_modal(),  # Modal for issue details
+            create_footer(),
+            self.create_modal(),
         ], fluid=True)
 
     def register_callbacks(self):
@@ -175,7 +172,7 @@ class DashDashboard:
         """
         register_callbacks(self.app, self.linter_data)
 
-    def run(self):
+    def run(self, host="127.0.0.1", port=8050, debug=False, use_reloader=True):
         """
         Run the Dash dashboard server if linting issues are found.
         """
@@ -185,6 +182,4 @@ class DashDashboard:
 
         issue_count = len(self.linter_data) if isinstance(self.linter_data, list) else len(self.linter_data['linters'])
         logger.info(f"Starting dashboard with {issue_count} linter issues.")
-
-        # Run the Dash server
-        self.app.run_server(debug=True, host=self.host, port=self.port)
+        self.app.run_server(host=host, port=port, debug=debug, use_reloader=use_reloader)

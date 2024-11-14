@@ -19,10 +19,45 @@ def create_content_layout():
     return html.Div(id="page-content", className="content")
 
 
-def render_home_page(linter_data):
-    df = pd.DataFrame(linter_data)
-    issue_counts = df.groupby('Linter').size().reset_index(name='Count')
+def create_severity_summary_cards(severity_counts):
+    """
+    Generate summary cards for severity levels based on issue counts.
+    
+    :param severity_counts: Dictionary with severity levels and their counts
+    :return: Div with summary cards for each severity level
+    """
+    return html.Div([
+        create_card("Critical", severity_counts["critical"], "#FF4136", "bi bi-exclamation-circle-fill"),
+        create_card("High", severity_counts["high"], "#FF851B", "bi bi-exclamation-circle-fill"),
+        create_card("Medium", severity_counts["medium"], "#FFD700", "bi bi-info-circle-fill"),
+        create_card("Low", severity_counts["low"], "#90EE90", "bi bi-info-circle-fill"),
+        create_card("Warning", severity_counts["warning"], "#B0C4DE", "bi bi-info-circle-fill"),
+    ], style={
+        "display": "grid",
+        "gridTemplateColumns": "repeat(5, 1fr)",
+        "gap": "20px",
+        "alignItems": "center",
+        "justifyContent": "center",
+        "marginTop": "20px",
+        "marginBottom": "40px"
+    })
 
+
+def render_home_page(linter_data):
+    # Convert linter data to DataFrame
+    df = pd.DataFrame(linter_data)
+    
+    # Calculate severity counts
+    severity_counts = {
+        "critical": (df['Severity'] == 'CRITICAL').sum(),
+        "high": (df['Severity'] == 'HIGH').sum(),
+        "medium": (df['Severity'] == 'MEDIUM').sum(),
+        "low": (df['Severity'] == 'LOW').sum(),
+        "warning": (df['Severity'] == 'WARNING').sum(),
+    }
+
+    # Create the pie chart
+    issue_counts = df.groupby('Linter').size().reset_index(name='Count')
     fig = px.pie(
         issue_counts,
         names='Linter',
@@ -31,7 +66,6 @@ def render_home_page(linter_data):
         hole=0.3,
         color_discrete_sequence=["#1f77b4", "#2ca02c", "#ff7f0e"]
     )
-
     fig.update_layout(
         title_x=0.5,
         title_font=dict(size=22, family="Open Sans, sans-serif", color="rgb(42, 63, 95)"),
@@ -41,7 +75,9 @@ def render_home_page(linter_data):
         ),
     )
 
+    # Assemble layout
     return html.Div([
+        # Pie chart
         html.Div(
             dcc.Graph(id='pie-chart', figure=fig, style={"width": "50%", "margin": "0 auto", "height": "auto"}),
             style={
@@ -51,6 +87,9 @@ def render_home_page(linter_data):
                 "minHeight": "70vh",
             }
         ),
+        # Severity summary cards
+        create_severity_summary_cards(severity_counts),
+        # Instruction text
         html.H2("Select a section of the chart to explore specific issues.", className="summary-text", style={
             "textAlign": "center",
             "fontSize": "18px",

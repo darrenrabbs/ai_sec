@@ -59,7 +59,11 @@ Options:
 @click.option('--config', type=click.Path(exists=True), help="Path to the configuration file.")
 @click.option('--output', type=str, help="Specify output format (json or html) and path.")
 @click.option('--no-dash', is_flag=True, help="Do not run the dashboard after linting.")
-def run(directory, config, output, no_dash):
+@click.option('--host', default="127.0.0.1", help="Host address for the Dash server.")
+@click.option('--port', default=8050, type=int, help="Port number for the Dash server.")
+@click.option('--debug', is_flag=True, help="Enable debug mode for the Dash server.")
+@click.option('--use-reloader', is_flag=True, default=True, help="Enable or disable the auto-reloader.")
+def run(directory, config, output, no_dash, host, port, debug, use_reloader):
     """
     Run multiple linters on infrastructure files (Terraform, Kubernetes, CloudFormation) and generate a report.
     By default, it will launch the Dash dashboard after the report is generated.
@@ -118,9 +122,13 @@ def run(directory, config, output, no_dash):
     if not no_dash:
         base_directory = os.path.abspath(directory)
         logger.info(f"Starting the Dash app with report from: {report_path}")
+        
+        # Override host and port with environment variables if running in Docker
+        host = os.getenv("HOST", host)
+        port = int(os.getenv("PORT", port))
+        
         dashboard = DashDashboard(report_path=report_path, base_directory=base_directory)
-        dashboard.run()
-
+        dashboard.run(host=host, port=port, debug=debug, use_reloader=use_reloader)  # Pass all parameters
 
 @cli.command(help="""
 Export the default configuration to ~/.ai_sec/config.yaml.
