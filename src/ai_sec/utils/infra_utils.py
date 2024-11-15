@@ -1,6 +1,6 @@
 import logging
 import os
-from typing import Optional
+from typing import Optional, Tuple
 
 # Supported file types for quick detection based on extensions
 SUPPORTED_TERRAFORM_FILES = ('.tf', '.json')  # Terraform can also be in JSON format

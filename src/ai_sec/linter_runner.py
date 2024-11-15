@@ -55,7 +55,7 @@ Options:
     --output      Specify the output format (json or html) and path (optional).
     --no-dash     Do not run the dashboard after linting.
 """)
-@click.argument('directory', type=click.Path(exists=True), default='.')
+@click.argument('directory', type=click.Path(), default='.')
 @click.option('--config', type=click.Path(exists=True), help="Path to the configuration file.")
 @click.option('--output', type=str, help="Specify output format (json or html) and path.")
 @click.option('--no-dash', is_flag=True, help="Do not run the dashboard after linting.")
@@ -68,6 +68,12 @@ def run(directory, config, output, no_dash, host, port, debug, use_reloader):
     Run multiple linters on infrastructure files (Terraform, Kubernetes, CloudFormation) and generate a report.
     By default, it will launch the Dash dashboard after the report is generated.
     """
+
+    # Check if the provided directory exists and is accessible
+    if not os.path.isdir(directory):
+        logger.error(f"Provided directory '{directory}' does not exist or is not accessible.")
+        click.echo(f"Error: Provided directory '{directory}' does not exist or is not accessible.")
+        return
 
     # Ensure the config exists
     logger.debug(f"Config file path received: {config}")

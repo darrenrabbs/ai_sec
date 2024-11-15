@@ -3,22 +3,30 @@
 # Run the installation via Makefile to ensure everything is set up
 make install
 
-# Ensure the configuration file is set up if missing
+# Define the config file path
 CONFIG_FILE="$HOME/.ai_sec/config.yaml"
+SRC_CONFIG_FILE="/app/src/ai_sec/resources/config.yaml"
 
-# Check if the config directory and file exist, if not create/copy it
+# Check if the config file exists, and copy it if missing
 if [ ! -f "$CONFIG_FILE" ]; then
     echo "Configuration file not found. Setting up the default configuration..."
     mkdir -p "$(dirname "$CONFIG_FILE")"
-    cp /app/src/ai_sec/resources/config.yaml "$CONFIG_FILE"
+    cp "$SRC_CONFIG_FILE" "$CONFIG_FILE"
     echo "Default configuration file copied to $CONFIG_FILE"
 fi
 
-# Run the AI Sec app if a directory is provided; otherwise, start a shell for debugging
-if [ -n "$1" ]; then
-    echo "Starting AI Sec app in directory: $1"
-    exec poetry run ai_sec run "$1" --host 0.0.0.0 --port 8050
-else
-    echo "No directory specified. Starting a shell session for debugging."
-    exec /bin/bash
+# Check if the INFRA_DIR environment variable is set
+if [ -z "$INFRA_DIR" ]; then
+    echo "Error: INFRA_DIR environment variable not set."
+    exit 1
 fi
+
+# Verify that the specified directory exists
+if [ ! -d "$INFRA_DIR" ]; then
+    echo "Error: Specified directory '$INFRA_DIR' does not exist. Please check the INFRA_DIR path."
+    exit 1
+fi
+
+# Run the AI Sec app if the directory exists
+echo "Starting AI Sec app in directory: $INFRA_DIR"
+exec poetry run ai_sec run "$INFRA_DIR" --host 0.0.0.0 --port 8050

@@ -1,13 +1,20 @@
 version: "3.8"
+
 services:
   ai_sec:
-    image: ai-sec-container
+    image: ai_sec_container
+    build:
+      context: .
     ports:
       - "8050:8050"
+    environment:
+      - INFRA_DIR=/app/infra # Ensure INFRA_DIR is set in the environment
+    volumes:
+      - "${INFRA_DIR:-./infra}:/app/infra" # Mount the directory specified by INFRA_DIR
     networks:
-      mynet:
-        aliases:
-          - ai_sec_app
+      - mynet
+    entrypoint: /app/entrypoint.sh
+
 networks:
   mynet:
     driver: bridge
