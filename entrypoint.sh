@@ -29,4 +29,4 @@ fi
 
 # Run the AI Sec app if the directory exists
 echo "Starting AI Sec app in directory: $INFRA_DIR"
-exec poetry run ai_sec run "$INFRA_DIR" --host 0.0.0.0 --port 8050
+exec poetry run ai_sec run "$INFRA_DIR" --config config/config.yaml --host 0.0.0.0 --port 8050

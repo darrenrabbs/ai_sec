@@ -35,6 +35,7 @@ RUN curl -L "$(curl -s https://api.github.com/repos/terraform-linters/tflint/rel
 
 # Copy the application code and entrypoint script
 COPY . .
+COPY src/ai_sec/resources/config.yaml /app/config/config.yaml
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
