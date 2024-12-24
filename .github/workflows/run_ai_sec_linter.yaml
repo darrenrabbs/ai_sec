@@ -1,0 +1,27 @@
+name: "Run AI Sec Linter for Terraform and Kubernetes"
+
+on:
+  push:
+    branches:
+      - api_support
+  pull_request:
+
+jobs:
+  run_ai_sec_linter:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        infra_dir:
+          - "./tests/terraform"
+          - "./tests/kubernetes"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run AI Sec Linter
+        uses: ./.github/actions/ai_sec
+        with:
+          infra_dir: "${{ matrix.infra_dir }}"
+          config_path: "./config/config.yaml"

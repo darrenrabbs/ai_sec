@@ -173,7 +173,7 @@ Here are some useful commands to interact with AI_Sec:
 - `ai_sec run <path>`: Run the linters on the specified path and generate a report.
 - `ai_sec export-config` - exports default config
 
-## Using Docker Compose
+## Using Docker and Docker-Compose
 
 ## Changelog
 
