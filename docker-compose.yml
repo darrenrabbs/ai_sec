@@ -6,12 +6,12 @@ services:
     build:
       context: .
     ports:
-      - "8050:8050"
+      - "8050:8050" # Map port 8050
     environment:
-      - INFRA_DIR=/app/infra # Ensure INFRA_DIR is set in the environment
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      INFRA_DIR: "/app/infra" # Set the container's directory for infrastructure files
+      OPENAI_API_KEY: "${OPENAI_API_KEY}" # Pass the OpenAI API key from the host environment
     volumes:
-      - "${INFRA_DIR:-./infra}:/app/infra" # Mount the directory specified by INFRA_DIR
+      - "${INFRA_DIR}:/app/infra:ro" # Mount the host's infra directory as read-only
       - "./config/config.yaml:/app/config/config.yaml:ro" # Mount host's config.yaml as read-only
     networks:
       - mynet

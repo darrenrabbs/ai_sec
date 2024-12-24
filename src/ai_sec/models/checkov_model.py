@@ -10,12 +10,12 @@ logger = logging.getLogger(__name__)
 class CheckovIssue(BaseModel):
     check_id: str
     file_path: str
-    message: str = 'No message available'
+    message: str = "No message available"
     severity: Optional[str] = None
     guideline: Optional[str] = None
     result: str  # PASSED or FAILED
     line_number_start: Optional[int] = None  # Start of the line range
-    line_number_end: Optional[int] = None    # End of the line range
+    line_number_end: Optional[int] = None  # End of the line range
     resource: Optional[str] = None  # Resource field for additional context
 
     @property
@@ -69,19 +69,23 @@ class CheckovResult(BaseModel):
             parsed_json = json.loads(raw_json)
 
             # Parse the failed, passed checks, and parsing errors
-            failed_checks = cls._parse_checks(parsed_json.get('results', {}).get('failed_checks', []), "FAILED")
-            passed_checks = cls._parse_checks(parsed_json.get('results', {}).get('passed_checks', []), "PASSED")
-            parsing_errors = parsed_json.get('results', {}).get('parsing_errors', [])
+            failed_checks = cls._parse_checks(
+                parsed_json.get("results", {}).get("failed_checks", []), "FAILED"
+            )
+            passed_checks = cls._parse_checks(
+                parsed_json.get("results", {}).get("passed_checks", []), "PASSED"
+            )
+            parsing_errors = parsed_json.get("results", {}).get("parsing_errors", [])
 
             # Parse summary details if available
-            summary_data = parsed_json.get('summary', None)
+            summary_data = parsed_json.get("summary", None)
             summary = CheckovSummary(**summary_data) if summary_data else None
 
             return cls(
                 failed_checks=failed_checks,
                 passed_checks=passed_checks,
                 parsing_errors=parsing_errors,
-                summary=summary
+                summary=summary,
             )
 
         except Exception as e:
@@ -98,20 +102,28 @@ class CheckovResult(BaseModel):
         """
         parsed_checks = []
         for check in checks:
-            file_line_range = check.get('file_line_range', [None, None])
-            line_number_start, line_number_end = file_line_range if len(file_line_range) == 2 else (None, None)
+            file_line_range = check.get("file_line_range", [None, None])
+            line_number_start, line_number_end = (
+                file_line_range if len(file_line_range) == 2 else (None, None)
+            )
 
-            parsed_checks.append(CheckovIssue(
-                check_id=check.get('check_id', ""),  # Default to empty string if None
-                file_path=check.get('file_path', ""),  # Default to empty string if None
-                message=check.get('check_name', 'No message available'),
-                severity=check.get('severity'),
-                guideline=check.get('guideline'),
-                result=result_type,
-                line_number_start=line_number_start,
-                line_number_end=line_number_end,
-                resource=check.get('resource')  # Include the resource field
-            ))
+            parsed_checks.append(
+                CheckovIssue(
+                    check_id=check.get(
+                        "check_id", ""
+                    ),  # Default to empty string if None
+                    file_path=check.get(
+                        "file_path", ""
+                    ),  # Default to empty string if None
+                    message=check.get("check_name", "No message available"),
+                    severity=check.get("severity"),
+                    guideline=check.get("guideline"),
+                    result=result_type,
+                    line_number_start=line_number_start,
+                    line_number_end=line_number_end,
+                    resource=check.get("resource"),  # Include the resource field
+                )
+            )
         return parsed_checks
 
     def __repr__(self):

@@ -7,17 +7,18 @@ from ai_sec.config import load_config  # Import the config loader
 
 logger = logging.getLogger(__name__)
 
+
 def load_report(report_path: str = None) -> List[Dict]:
     """Load the linting report data from the specified report path or the path in the config."""
     if not report_path:
         config = load_config()
-        report_path = config.get('output', {}).get('save_to', './reports/report.json')
+        report_path = config.get("output", {}).get("save_to", "./reports/report.json")
 
     linter_data = []
     try:
-        with open(report_path, 'r') as file:
+        with open(report_path, "r") as file:
             report = json.load(file)
-            for linter_name, linter_results in report.get('linters', {}).items():
+            for linter_name, linter_results in report.get("linters", {}).items():
                 linter_data.extend(linter_results)  # Append all issues directly
         if not linter_data:
             logger.info("No linting issues found in the report.")

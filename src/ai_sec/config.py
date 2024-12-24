@@ -24,7 +24,7 @@ def ensure_config_exists():
         try:
             CONFIG_DIR.mkdir(parents=True, exist_ok=True)
             # Copy the config file from resources
-            with pkg_resources.path(resources, 'config.yaml') as resource_config:
+            with pkg_resources.path(resources, "config.yaml") as resource_config:
                 shutil.copy(resource_config, CONFIG_FILE)
             logger.info(f"Default configuration copied to {CONFIG_FILE}")
         except Exception as e:
@@ -46,7 +46,7 @@ def load_config(config_path: Optional[str] = None):  # Fix by using Optional[str
         raise FileNotFoundError(f"Config file not found at: {config_file}")
 
     try:
-        with config_file.open('r') as file:
+        with config_file.open("r") as file:
             config = yaml.safe_load(file)
             logger.info(f"Loaded configuration from: {config_file}")
             return config

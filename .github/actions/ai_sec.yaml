@@ -1,0 +1,46 @@
+name: Test AI_Sec
+
+on:
+  push:
+    branches:
+      - api_support
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Restore cache
+        uses: actions/cache@v3
+        with:
+          path: ~/.ai_sec/openai_cache.json
+          key: ${{ runner.os }}-openai-cache-${{ github.ref }}
+          restore-keys: |
+            ${{ runner.os }}-openai-cache-
+
+      - name: Install dependencies
+        run: sudo apt-get install -y make docker.io
+
+      - name: Set environment variables
+        run: |
+          echo "INFRA_DIR=/path/to/infra" >> $GITHUB_ENV
+          echo "CONFIG_PATH=/path/to/config.yaml" >> $GITHUB_ENV
+          echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> $GITHUB_ENV
+
+      - name: Build Docker Image
+        run: make docker-build
+
+      - name: Run Docker Container
+        run: make docker-run
+
+      - name: Test Application
+        run: make test
+
+      - name: Save Cache
+        uses: actions/cache@v3
+        with:
+          path: ~/.ai_sec/openai_cache.json
+          key: ${{ runner.os }}-openai-cache-${{ github.ref }}
