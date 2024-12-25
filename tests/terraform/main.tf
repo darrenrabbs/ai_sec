@@ -9,5 +9,5 @@ resource "aws_instance" "example" {
 
 resource "aws_s3_bucket" "example" {
   bucket = "my-bucket"
-  acl    = "public-read" # Public access, should trigger a security warning
+  acl    = "public-read" # Public access
 }

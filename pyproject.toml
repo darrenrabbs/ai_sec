@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "ai_sec"
-version = "0.0.2"
+version = "0.0.3"
 description = "Linting, security scanning, and reporting on infrastructure code and Kubernetes config"
 authors = ["Darren Rabbitt"]
 maintainers = ["Darren Rabbitt <dev@darrenrabbitt.com>"]
@@ -27,6 +27,7 @@ dash-bootstrap-components = "^1.6.0"
 click = "^8.1.7"
 ijson = "^3.3.0"
 aiofiles = "^24.1.0"
+pytest-flask = "^1.3.0"
 
 [tool.poetry.scripts]
 ai_sec = "ai_sec.linter_runner:cli"

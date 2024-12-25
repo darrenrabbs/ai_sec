@@ -1,0 +1,22 @@
+version: "3.8"
+
+services:
+  ai_sec:
+    image: ai_sec_container
+    build:
+      context: .
+    ports:
+      - "8050:8050" # Map port 8050
+    environment:
+      INFRA_DIR: "/app/infra" # Set the container's directory for infrastructure files
+      OPENAI_API_KEY: "${OPENAI_API_KEY}" # Pass the OpenAI API key from the host environment
+    volumes:
+      - "${INFRA_DIR}:/app/infra:ro" # Mount the host's infra directory as read-only
+      - "./config/config.yaml:/app/config/config.yaml:ro" # Mount host's config.yaml as read-only
+    networks:
+      - mynet
+    entrypoint: /app/entrypoint.sh
+
+networks:
+  mynet:
+    driver: bridge

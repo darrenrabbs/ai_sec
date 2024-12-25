@@ -5,8 +5,12 @@ import os
 from typing import Dict, Optional
 
 import openai
-from openai.error import (APIConnectionError, AuthenticationError,
-                          InvalidRequestError, OpenAIError)
+from openai.error import (
+    APIConnectionError,
+    AuthenticationError,
+    InvalidRequestError,
+    OpenAIError,
+)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -35,15 +39,17 @@ class IssueHandler:
         if self.api_key:
             openai.api_key = self.api_key
         else:
-            raise RuntimeError("OpenAI API key not set. Please set the API key to use this feature.")
-        
+            raise RuntimeError(
+                "OpenAI API key not set. Please set the API key to use this feature."
+            )
+
         # Load cache if it exists, otherwise create an empty dictionary
         self.cache = self.load_cache()
 
     def load_cache(self) -> Dict[str, str]:
         """Load cache from a JSON file if it exists, otherwise return an empty dictionary."""
         if os.path.exists(CACHE_FILE):
-            with open(CACHE_FILE, 'r') as cache_file:
+            with open(CACHE_FILE, "r") as cache_file:
                 data = json.load(cache_file)
                 if isinstance(data, dict):
                     return {str(k): str(v) for k, v in data.items()}
@@ -51,12 +57,12 @@ class IssueHandler:
 
     def save_cache(self) -> None:
         """Save the cache to a file."""
-        with open(CACHE_FILE, 'w') as cache_file:
+        with open(CACHE_FILE, "w") as cache_file:
             json.dump(self.cache, cache_file)
 
     def get_cache_key(self, prompt: str) -> str:
         """Generate a cache key by hashing the prompt."""
-        return hashlib.sha256(prompt.encode('utf-8')).hexdigest()
+        return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
 
     def get_openai_response(self, prompt: str) -> Optional[str]:
         """Fetch a response from OpenAI, using cache if available."""
@@ -74,17 +80,14 @@ class IssueHandler:
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are an expert in security and best practices for infrastructure."
+                        "content": "You are an expert in security and best practices for infrastructure.",
                     },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    },
+                    {"role": "user", "content": prompt},
                 ],
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             response: str = completion.choices[0].message["content"].strip()
-            
+
             if not response:
                 logger.error("Received an invalid or empty response from OpenAI.")
                 return None
@@ -94,7 +97,12 @@ class IssueHandler:
             self.save_cache()
 
             return response
-        except (AuthenticationError, APIConnectionError, InvalidRequestError, OpenAIError) as e:
+        except (
+            AuthenticationError,
+            APIConnectionError,
+            InvalidRequestError,
+            OpenAIError,
+        ) as e:
             logger.error(f"OpenAI error: {e}")
             raise RuntimeError(f"OpenAI error: {e}")
         except Exception as e:
@@ -125,7 +133,9 @@ class IssueHandler:
         response = self.get_openai_response(prompt)
         return response or "No additional context available."
 
-    def process_issue(self, description: str, framework: str) -> Dict[str, Optional[str]]:
+    def process_issue(
+        self, description: str, framework: str
+    ) -> Dict[str, Optional[str]]:
         """Process the issue description, return severity, and optionally provide resolution context."""
         result: Dict[str, Optional[str]] = {"severity": None, "context": None}
 

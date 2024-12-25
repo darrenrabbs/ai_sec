@@ -1,7 +1,13 @@
-.PHONY: install test unit-test integration-test lint dash clean venv-clean build reinstall install-from-build check-version update-deps codelint
+.PHONY: install test unit-test integration-test lint dash clean venv-clean build reinstall install-from-build check-version update-deps codelint docker-build docker-run docker-clean
 
 # Versioning based on poetry
 VERSION := $(shell poetry version -s)
+
+# Default environment variables
+INFRA_DIR ?= ./infra
+CONFIG_FILE ?= ./config/config.yaml
+DOCKER_IMAGE := ai_sec_container
+DOCKER_CONTAINER := ai_sec
 
 # Install project dependencies using Poetry, ensuring they are in sync with pyproject.toml
 install:
@@ -40,7 +46,7 @@ endif
 # Run the Dash app using the generated report through ai_sec
 dash:
 	@echo "Starting the Dash app with report from: output/report.json"
-	poetry run ai_sec --run-dash --config ~/.ai_sec/config.yaml --output json:output/report.json
+	poetry run ai_sec --run-dash --config $(CONFIG_FILE) --output json:output/report.json
 
 # Clean the project by removing unnecessary files, but keep the virtual environment
 clean:
@@ -79,3 +85,31 @@ codelint: install
 	poetry run flake8 --config=.flake8 src
 	poetry run bandit -r src
 	poetry run mypy src tests
+
+# Build the Docker image
+docker-build:
+	docker build -t $(DOCKER_IMAGE) .
+
+# Run the Docker container
+# Run the Docker container
+docker-run:
+ifndef OPENAI_API_KEY
+	$(error OPENAI_API_KEY is not set. Please export your OpenAI API Key.)
+endif
+	@if [ ! -d "$(INFRA_DIR)" ]; then \
+		echo "Error: Specified directory '$(INFRA_DIR)' does not exist."; \
+		exit 1; \
+	fi
+	@echo "Running Docker container with INFRA_DIR=$(INFRA_DIR) and CONFIG_FILE=$(CONFIG_FILE)"
+	docker run -it --rm \
+		-e INFRA_DIR=/app/infra \
+		-e OPENAI_API_KEY=$(OPENAI_API_KEY) \
+		-v $(abspath $(INFRA_DIR)):/app/infra:ro \
+		-v $(abspath $(CONFIG_FILE)):/app/config/config.yaml:ro \
+		-p 8050:8050 \
+		$(DOCKER_IMAGE)
+
+# Stop and clean up Docker containers
+docker-clean:
+	docker rm -f $(DOCKER_CONTAINER) || true
+	docker rmi -f $(DOCKER_IMAGE) || true
