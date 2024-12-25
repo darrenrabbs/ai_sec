@@ -23,7 +23,7 @@ jobs:
 
       # Step 2: Run the AI Sec Linter
       - name: Run AI Sec Linter
-        uses: darrendev80/ai-sec-action@v1
+        uses: darrenrabbs/ai-sec-action@v1
         with:
           infra_dir: "./tests/terraform"
           openai_api_key: ${{ secrets.OPENAI_API_KEY }}
