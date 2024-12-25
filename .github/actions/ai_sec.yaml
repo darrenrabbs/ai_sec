@@ -26,8 +26,8 @@ jobs:
 
       - name: Set environment variables
         run: |
-          echo "INFRA_DIR=/path/to/infra" >> $GITHUB_ENV
-          echo "CONFIG_PATH=/path/to/config.yaml" >> $GITHUB_ENV
+          echo "INFRA_DIR=${{ github.workspace }}/infra" >> $GITHUB_ENV
+          echo "CONFIG_PATH=${{ github.workspace }}/config/config.yaml" >> $GITHUB_ENV
           echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> $GITHUB_ENV
 
       - name: Build Docker Image
