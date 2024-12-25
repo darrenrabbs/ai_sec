@@ -1,4 +1,4 @@
-.PHONY: install test unit-test integration-test lint dash clean venv-clean build reinstall install-from-build check-version update-deps codelint docker-build docker-run docker-clean
+.PHONY: install test unit-test integration-test lint dash clean venv-clean build reinstall install-from-build check-version update-deps codelint docker-build docker-run docker-clean docker-tag docker-push docker-check-tag
 
 # Versioning based on poetry
 VERSION := $(shell poetry version -s)
@@ -6,9 +6,10 @@ VERSION := $(shell poetry version -s)
 # Default environment variables
 INFRA_DIR ?= ./infra
 CONFIG_FILE ?= ./config/config.yaml
-DOCKER_DEV_IMAGE := ai_sec_dev_container
-DOCKER_PROD_IMAGE := ai_sec_prod_container
+DOCKER_DEV_IMAGE := darrendev80/ai_sec:dev
+DOCKER_PROD_IMAGE := darrendev80/ai_sec
 DOCKER_CONTAINER := ai_sec
+PLATFORM ?= linux/amd64 # Default platform for Docker builds
 
 # Install project dependencies using Poetry, ensuring they are in sync with pyproject.toml
 install:
@@ -89,11 +90,27 @@ codelint: install
 
 # Build the development Docker image
 docker-build-dev:
-	docker build -f Dockerfile.dev -t $(DOCKER_DEV_IMAGE) .
+	docker buildx build --platform $(PLATFORM) -f Dockerfile.dev -t $(DOCKER_DEV_IMAGE) .
 
 # Build the production Docker image
 docker-build-prod:
-	docker build -f Dockerfile -t $(DOCKER_PROD_IMAGE) .
+	docker buildx build --platform $(PLATFORM) -f Dockerfile -t $(DOCKER_PROD_IMAGE):$(VERSION) .
+
+# Tag the production Docker image with version and latest
+docker-tag-prod:
+	docker tag $(DOCKER_PROD_IMAGE):$(VERSION) $(DOCKER_PROD_IMAGE):latest
+
+# Push the production Docker image to Docker Hub
+docker-push-prod: docker-tag-prod
+	docker push $(DOCKER_PROD_IMAGE):$(VERSION)
+	docker push $(DOCKER_PROD_IMAGE):latest
+
+# Check if the Docker tag exists remotely
+docker-check-tag:
+	@if docker manifest inspect $(DOCKER_PROD_IMAGE):$(VERSION) > /dev/null 2>&1; then \
+		echo "Error: Tag $(VERSION) already exists on remote. Aborting."; \
+		exit 1; \
+	fi
 
 # Run the development Docker container
 docker-run-dev:
@@ -129,10 +146,11 @@ endif
 		-v $(abspath $(INFRA_DIR)):/app/infra:ro \
 		-v $(abspath $(CONFIG_FILE)):/app/config/config.yaml:ro \
 		-p 8050:8050 \
-		$(DOCKER_PROD_IMAGE)
+		$(DOCKER_PROD_IMAGE):$(VERSION)
 
 # Stop and clean up Docker containers
 docker-clean:
 	docker rm -f $(DOCKER_CONTAINER) || true
 	docker rmi -f $(DOCKER_DEV_IMAGE) || true
-	docker rmi -f $(DOCKER_PROD_IMAGE) || true
+	docker rmi -f $(DOCKER_PROD_IMAGE):$(VERSION) || true
+	docker rmi -f $(DOCKER_PROD_IMAGE):latest || true
