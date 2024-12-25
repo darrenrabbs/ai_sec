@@ -6,7 +6,8 @@ VERSION := $(shell poetry version -s)
 # Default environment variables
 INFRA_DIR ?= ./infra
 CONFIG_FILE ?= ./config/config.yaml
-DOCKER_IMAGE := ai_sec_container
+DOCKER_DEV_IMAGE := ai_sec_dev_container
+DOCKER_PROD_IMAGE := ai_sec_prod_container
 DOCKER_CONTAINER := ai_sec
 
 # Install project dependencies using Poetry, ensuring they are in sync with pyproject.toml
@@ -86,13 +87,16 @@ codelint: install
 	poetry run bandit -r src
 	poetry run mypy src tests
 
-# Build the Docker image
-docker-build:
-	docker build -t $(DOCKER_IMAGE) .
+# Build the development Docker image
+docker-build-dev:
+	docker build -f Dockerfile.dev -t $(DOCKER_DEV_IMAGE) .
 
-# Run the Docker container
-# Run the Docker container
-docker-run:
+# Build the production Docker image
+docker-build-prod:
+	docker build -f Dockerfile -t $(DOCKER_PROD_IMAGE) .
+
+# Run the development Docker container
+docker-run-dev:
 ifndef OPENAI_API_KEY
 	$(error OPENAI_API_KEY is not set. Please export your OpenAI API Key.)
 endif
@@ -100,16 +104,35 @@ endif
 		echo "Error: Specified directory '$(INFRA_DIR)' does not exist."; \
 		exit 1; \
 	fi
-	@echo "Running Docker container with INFRA_DIR=$(INFRA_DIR) and CONFIG_FILE=$(CONFIG_FILE)"
+	@echo "Running development Docker container with INFRA_DIR=$(INFRA_DIR) and CONFIG_FILE=$(CONFIG_FILE)"
 	docker run -it --rm \
 		-e INFRA_DIR=/app/infra \
 		-e OPENAI_API_KEY=$(OPENAI_API_KEY) \
 		-v $(abspath $(INFRA_DIR)):/app/infra:ro \
 		-v $(abspath $(CONFIG_FILE)):/app/config/config.yaml:ro \
 		-p 8050:8050 \
-		$(DOCKER_IMAGE)
+		$(DOCKER_DEV_IMAGE)
+
+# Run the production Docker container
+docker-run-prod:
+ifndef OPENAI_API_KEY
+	$(error OPENAI_API_KEY is not set. Please export your OpenAI API Key.)
+endif
+	@if [ ! -d "$(INFRA_DIR)" ]; then \
+		echo "Error: Specified directory '$(INFRA_DIR)' does not exist."; \
+		exit 1; \
+	fi
+	@echo "Running production Docker container with INFRA_DIR=$(INFRA_DIR) and CONFIG_FILE=$(CONFIG_FILE)"
+	docker run -it --rm \
+		-e INFRA_DIR=/app/infra \
+		-e OPENAI_API_KEY=$(OPENAI_API_KEY) \
+		-v $(abspath $(INFRA_DIR)):/app/infra:ro \
+		-v $(abspath $(CONFIG_FILE)):/app/config/config.yaml:ro \
+		-p 8050:8050 \
+		$(DOCKER_PROD_IMAGE)
 
 # Stop and clean up Docker containers
 docker-clean:
 	docker rm -f $(DOCKER_CONTAINER) || true
-	docker rmi -f $(DOCKER_IMAGE) || true
+	docker rmi -f $(DOCKER_DEV_IMAGE) || true
+	docker rmi -f $(DOCKER_PROD_IMAGE) || true

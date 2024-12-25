@@ -1,11 +1,8 @@
 #!/bin/bash
 
-# Run the installation via Makefile to ensure everything is set up
-make install
-
-# Define the config file path
+# Ensure the AI Sec configuration is set up
 CONFIG_FILE="$HOME/.ai_sec/config.yaml"
-SRC_CONFIG_FILE="/app/src/ai_sec/resources/config.yaml"
+SRC_CONFIG_FILE="/app/config/config.yaml"
 
 # Check if the config file exists, and copy it if missing
 if [ ! -f "$CONFIG_FILE" ]; then
@@ -29,4 +26,4 @@ fi
 
 # Run the AI Sec app if the directory exists
 echo "Starting AI Sec app in directory: $INFRA_DIR"
-exec poetry run ai_sec run "$INFRA_DIR" --config config/config.yaml --host 0.0.0.0 --port 8050
+exec ai_sec run "$INFRA_DIR" --config "$CONFIG_FILE" --host 0.0.0.0 --port 8050
