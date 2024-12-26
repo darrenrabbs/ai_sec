@@ -1,0 +1,32 @@
+name: "Run AI Sec Local"
+
+on:
+  workflow_dispatch: # Allows manual triggering of the workflow
+  push:
+    branches:
+      - gitactions_test
+    paths:
+      - "tests/terraform/**"
+  pull_request:
+    branches:
+      - gitactions_test
+    paths:
+      - "tests/terraform/**"
+
+jobs:
+  run-ai-sec:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Debug Directory Structure
+        run: ls -R
+
+      - name: Run AI Sec Linter
+        uses: ./.github/actions/ai_sec
+        with:
+          infra_dir: "${{ github.workspace }}/tests/terraform"
+          config_path: "${{ github.workspace }}/config/config.yaml"
+          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
