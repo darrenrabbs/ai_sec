@@ -24,12 +24,24 @@ jobs:
       # Step 2: Debug to ensure the directory structure is correct
       - name: Debug Directory Structure
         run: |
-          echo "Current workspace: ${{ github.workspace }}"
+          echo "GitHub workspace: ${{ github.workspace }}"
           ls -R ${{ github.workspace }}
 
       # Step 3: Run the AI Sec Linter
       - name: Run AI Sec Linter
-        uses: darrenrabbs/ai-sec-action@v1
+        run: |
+          mkdir -p reports
+          docker run --rm \
+            -e INFRA_DIR="/app/infra" \
+            -e OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
+            -v "${{ github.workspace }}/tests/terraform:/app/infra:ro" \
+            -v "${{ github.workspace }}/config/config.yaml:/app/config/config.yaml:ro" \
+            -v "${{ github.workspace }}/reports:/app/reports" \
+            darrendev80/ai_sec:latest --no-dash
+
+      # Step 4: Upload the report as an artifact
+      - name: Upload Report as Artifact
+        uses: actions/upload-artifact@v3
         with:
-          infra_dir: "${{ github.workspace }}/tests/terraform" # Full path to the Terraform directory
-          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
+          name: ai-sec-report
+          path: reports/report.json
