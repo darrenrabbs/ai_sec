@@ -23,11 +23,13 @@ jobs:
 
       # Step 2: Debug to ensure the directory structure is correct
       - name: Debug Directory Structure
-        run: ls -R
+        run: |
+          echo "Current workspace: ${{ github.workspace }}"
+          ls -R ${{ github.workspace }}
 
       # Step 3: Run the AI Sec Linter
       - name: Run AI Sec Linter
         uses: darrenrabbs/ai-sec-action@v1
         with:
-          infra_dir: "${{ github.workspace }}/tests/terraform" # Full path to the directory
+          infra_dir: "${{ github.workspace }}/tests/terraform" # Full path to the Terraform directory
           openai_api_key: ${{ secrets.OPENAI_API_KEY }}
