@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "ai_sec"
-version = "0.0.5"
+version = "0.0.6"
 description = "Linting, security scanning, and reporting on infrastructure code and Kubernetes config"
 authors = ["Darren Rabbitt"]
 maintainers = ["Darren Rabbitt <dev@darrenrabbitt.com>"]
