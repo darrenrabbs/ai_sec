@@ -3,12 +3,12 @@ name: "Run AI Sec Linter"
 on:
   push:
     branches:
-      - gitactions_test2
+      - gitactions_test
     paths:
       - "tests/terraform/**"
   pull_request:
     branches:
-      - gitactions_test2
+      - gitactions_test
     paths:
       - "tests/terraform/**"
 
@@ -17,31 +17,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Check out the code
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # Step 2: Debug to ensure the directory structure is correct
       - name: Debug Directory Structure
-        run: |
-          echo "GitHub workspace: ${{ github.workspace }}"
-          ls -R ${{ github.workspace }}
+        run: ls -R
 
-      # Step 3: Run the AI Sec Linter
       - name: Run AI Sec Linter
-        run: |
-          mkdir -p reports
-          docker run --rm \
-            -e INFRA_DIR="/app/infra" \
-            -e OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
-            -v "${{ github.workspace }}/tests/terraform:/app/infra:ro" \
-            -v "${{ github.workspace }}/config/config.yaml:/app/config/config.yaml:ro" \
-            -v "${{ github.workspace }}/reports:/app/reports" \
-            darrendev80/ai_sec:latest --no-dash
-
-      # Step 4: Upload the report as an artifact
-      - name: Upload Report as Artifact
-        uses: actions/upload-artifact@v3
+        uses: darrenrabbs/ai-sec-action@v1
         with:
-          name: ai-sec-report
-          path: reports/report.json
+          infra_dir: "${{ github.workspace }}/tests/terraform"
+          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
