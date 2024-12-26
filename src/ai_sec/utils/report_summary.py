@@ -77,4 +77,3 @@ def generate_and_save_summary(report_path="./reports/report.json", summary_path=
     
     summary = generate_summary(all_issues)
     save_summary(summary, summary_path)
-

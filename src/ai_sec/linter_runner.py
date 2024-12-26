@@ -348,7 +348,7 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
 
     logger.info(f"Summary report generated at: {summary_path}")
 
-    return report_path
+    return str(report_path)
 
 
 def main():

@@ -116,3 +116,9 @@ docker-clean:
 	docker rmi -f $(DOCKER_DEV_IMAGE) || true
 	docker rmi -f $(DOCKER_PROD_IMAGE):$(VERSION) || true
 	docker rmi -f $(DOCKER_PROD_IMAGE):latest || true
+
+
+codelint: install
+	poetry run flake8 --config=.flake8 src
+	poetry run bandit -r src
+	poetry run mypy src tests
