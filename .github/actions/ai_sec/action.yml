@@ -10,6 +10,10 @@ inputs:
     description: "Path to the config.yaml file. Defaults to './config/config.yaml'."
     required: false
     default: "./config/config.yaml"
+  openai_api_token:
+    description: "OpenAI API token for optional insights."
+    required: false
+    default: ""
   fail_on_critical:
     description: "Whether to fail the job on critical issues."
     required: false
@@ -30,8 +34,8 @@ runs:
       uses: docker://darrendev80/ai_sec:latest
       env:
         INFRA_DIR: "${{ inputs.infra_dir }}"
-        OPENAI_API_KEY: "${{ secrets.openai_api_key }}"
         CONFIG_FILE: "${{ inputs.config_path }}"
+        OPENAI_API_TOKEN: "${{ inputs.openai_api_token }}"
         AI_SEC_NO_DASH: "true"
       with:
         args: |
@@ -87,3 +91,4 @@ runs:
           echo "No report found. Skipping analysis."
           exit 1
         fi
+      shell: bash
