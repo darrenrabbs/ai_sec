@@ -34,13 +34,13 @@ fi
 
 # Optionally handle additional flags
 AI_SEC_FLAGS=""
-if [ ! -z "$AI_SEC_NO_DASH" ]; then
+if [ "$AI_SEC_NO_DASH" == "true" ]; then
     AI_SEC_FLAGS="$AI_SEC_FLAGS --no-dash"
 fi
-if [ ! -z "$AI_SEC_DEBUG" ]; then
+if [ "$AI_SEC_DEBUG" == "true" ]; then
     AI_SEC_FLAGS="$AI_SEC_FLAGS --debug"
 fi
 
 # Run the AI Sec app with the specified configuration
-echo "Starting AI Sec app in directory: $INFRA_DIR on host $HOST and port $PORT"
+echo "Starting AI Sec app in directory: $INFRA_DIR with flags: $AI_SEC_FLAGS"
 exec ai_sec run "$INFRA_DIR" --config "$CONFIG_FILE" --host "$HOST" --port "$PORT" $AI_SEC_FLAGS

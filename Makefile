@@ -54,6 +54,19 @@ docker-push-prod: docker-build-prod
 docker-tag-prod:
 	docker tag $(DOCKER_PROD_IMAGE):$(VERSION) $(DOCKER_PROD_IMAGE):latest
 
+
+# Build, tag, and push the production Docker image
+docker-release-prod:
+ifndef VERSION
+	$(error VERSION is not set. Please define the VERSION variable.)
+endif
+	@echo "Building production Docker image..."
+	docker buildx build --platform $(PLATFORM) -f Dockerfile -t $(DOCKER_PROD_IMAGE):$(VERSION) --push .
+	@echo "Tagging production Docker image as latest..."
+	docker tag $(DOCKER_PROD_IMAGE):$(VERSION) $(DOCKER_PROD_IMAGE):latest
+	@echo "Pushing latest tag to Docker Hub..."
+	docker buildx build --platform $(PLATFORM) -f Dockerfile -t $(DOCKER_PROD_IMAGE):latest --push .
+
 # Check if the Docker tag exists remotely
 docker-check-tag:
 	@if docker manifest inspect $(DOCKER_PROD_IMAGE):$(VERSION) > /dev/null 2>&1; then \
