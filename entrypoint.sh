@@ -32,11 +32,8 @@ if [ ! -d "$INFRA_DIR" ]; then
     exit 1
 fi
 
-# Optionally handle additional flags
-AI_SEC_FLAGS=""
-if [ "$AI_SEC_NO_DASH" == "true" ]; then
-    AI_SEC_FLAGS="$AI_SEC_FLAGS --no-dash"
-fi
+# Always enforce --no-dash for GitHub Actions
+AI_SEC_FLAGS="--no-dash"
 if [ "$AI_SEC_DEBUG" == "true" ]; then
     AI_SEC_FLAGS="$AI_SEC_FLAGS --debug"
 fi
