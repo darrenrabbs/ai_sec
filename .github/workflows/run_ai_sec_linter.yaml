@@ -25,4 +25,5 @@ jobs:
         with:
           infra_dir: "${{ github.workspace }}/tests/terraform"
           config_path: "${{ github.workspace }}/config/config.yaml"
+          openai_api_token: ${{ secrets.OPENAI_API_TOKEN }}
           fail_on_high: "true"
