@@ -29,5 +29,5 @@ jobs:
       - name: Run AI Sec Linter
         uses: darrenrabbs/ai-sec-action@v1
         with:
-          infra_dir: "/app/tests/terraform" # Path inside the container
+          infra_dir: "./tests/terraform"
           openai_api_key: ${{ secrets.OPENAI_API_KEY }}
