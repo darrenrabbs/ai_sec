@@ -10,9 +10,11 @@ import click
 from ai_sec.config import ensure_config_exists, load_config
 from ai_sec.lint_factory import LinterFactory  # Import the new LinterFactory
 from ai_sec.reporting.dashboard import DashDashboard
-from ai_sec.utils.infra_utils import detect_infra_files  # Updated function name
+from ai_sec.utils.infra_utils import \
+    detect_infra_files  # Updated function name
 from ai_sec.utils.linter_checker import check_linter_installed
 from ai_sec.utils.report_generator import generate_report
+from ai_sec.utils.report_summary import generate_and_save_summary
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -339,7 +341,14 @@ def run_linters_and_generate_report(config: Dict, directory: str) -> str:
     generate_report(results, config["output"])
     # Log the final structure of the report for debugging
     logger.debug(f"Final results: {results}")
-    return config["output"]["save_to"]  # type: ignore
+    # Generate and save the summary report
+    report_path = config["output"]["save_to"]
+    summary_path = "./reports/summary_report.json"
+    generate_and_save_summary(report_path, summary_path)
+
+    logger.info(f"Summary report generated at: {summary_path}")
+
+    return report_path
 
 
 def main():
