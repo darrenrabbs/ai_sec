@@ -3,12 +3,12 @@ name: "Run AI Sec Linter"
 on:
   push:
     branches:
-      - gitactions_test2
+      - gitactions_test
     paths:
       - "tests/terraform/**"
   pull_request:
     branches:
-      - gitactions_test2
+      - gitactions_test
     paths:
       - "tests/terraform/**"
 
