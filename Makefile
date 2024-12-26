@@ -148,6 +148,26 @@ endif
 		-p 8050:8050 \
 		$(DOCKER_PROD_IMAGE):$(VERSION)
 
+
+# Generate a report without running the Dash server
+docker-run-no-dash:
+ifndef OPENAI_API_KEY
+	$(error OPENAI_API_KEY is not set. Please export your OpenAI API Key.)
+endif
+	@if [ ! -d "$(INFRA_DIR)" ]; then \
+		echo "Error: Specified directory '$(INFRA_DIR)' does not exist."; \
+		exit 1; \
+	fi
+	@echo "Running production Docker container with INFRA_DIR=$(INFRA_DIR) and CONFIG_FILE=$(CONFIG_FILE) in no-dash mode"
+	docker run -it --rm \
+		-e INFRA_DIR=/app/infra \
+		-e OPENAI_API_KEY=$(OPENAI_API_KEY) \
+		-e AI_SEC_NO_DASH=true \
+		-v $(abspath $(INFRA_DIR)):/app/infra:ro \
+		-v $(abspath $(CONFIG_FILE)):/app/config/config.yaml:ro \
+		-v $(abspath ./reports):/app/reports \
+		$(DOCKER_PROD_IMAGE):$(VERSION)
+
 # Stop and clean up Docker containers
 docker-clean:
 	docker rm -f $(DOCKER_CONTAINER) || true

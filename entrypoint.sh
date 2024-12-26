@@ -1,5 +1,13 @@
 #!/bin/bash
 
+# Default values for host and port
+DEFAULT_HOST="0.0.0.0"
+DEFAULT_PORT="8050"
+
+# Read environment variables or use defaults
+HOST=${HOST:-$DEFAULT_HOST}
+PORT=${PORT:-$DEFAULT_PORT}
+
 # Ensure the AI Sec configuration is set up
 CONFIG_FILE="$HOME/.ai_sec/config.yaml"
 SRC_CONFIG_FILE="/app/config/config.yaml"
@@ -24,6 +32,15 @@ if [ ! -d "$INFRA_DIR" ]; then
     exit 1
 fi
 
-# Run the AI Sec app if the directory exists
-echo "Starting AI Sec app in directory: $INFRA_DIR"
-exec ai_sec run "$INFRA_DIR" --config "$CONFIG_FILE" --host 0.0.0.0 --port 8050
+# Optionally handle additional flags
+AI_SEC_FLAGS=""
+if [ ! -z "$AI_SEC_NO_DASH" ]; then
+    AI_SEC_FLAGS="$AI_SEC_FLAGS --no-dash"
+fi
+if [ ! -z "$AI_SEC_DEBUG" ]; then
+    AI_SEC_FLAGS="$AI_SEC_FLAGS --debug"
+fi
+
+# Run the AI Sec app with the specified configuration
+echo "Starting AI Sec app in directory: $INFRA_DIR on host $HOST and port $PORT"
+exec ai_sec run "$INFRA_DIR" --config "$CONFIG_FILE" --host "$HOST" --port "$PORT" $AI_SEC_FLAGS
