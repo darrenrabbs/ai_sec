@@ -3,12 +3,12 @@ name: "Run AI Sec Linter"
 on:
   push:
     branches:
-      - gitactions_test2
+      - gitactions_test
     paths:
       - "tests/terraform/**"
   pull_request:
     branches:
-      - gitactions_test2
+      - gitactions_test
     paths:
       - "tests/terraform/**"
 
@@ -20,11 +20,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Debug Directory Structure
-        run: ls -R
-
       - name: Run AI Sec Linter
         uses: darrenrabbs/ai-sec-action@v1
         with:
           infra_dir: "${{ github.workspace }}/tests/terraform"
-          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
+          config_path: "${{ github.workspace }}/config/config.yaml"
+          fail_on_high: "true"
