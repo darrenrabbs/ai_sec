@@ -34,7 +34,7 @@ COPY --from=builder /usr/local/bin/tfsec /usr/local/bin/
 COPY --from=builder /usr/local/bin/tflint /usr/local/bin/
 
 # Install Python dependencies
-RUN pip install --no-cache-dir ai_sec==0.0.6
+RUN pip install --no-cache-dir ai_sec==0.0.7
 
 # Set up working directory
 WORKDIR /app
