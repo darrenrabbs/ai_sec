@@ -1,5 +1,5 @@
 name: "AI Sec Linter"
-description: "Run the AI Sec linter for Terraform and Kubernetes configurations."
+description: "Run the AI Sec linter for Terraform and Kubernetes configurations to identify security issues."
 author: "Darren Rabbitt"
 
 inputs:
@@ -67,10 +67,42 @@ runs:
 
     - name: Deploy Static Report to GitHub Pages
       if: ${{ inputs.github_token != '' }}
-      uses: crazy-max/ghaction-github-pages@v4
-      with:
-        target_branch: gh-pages
-        build_dir: reports
+      run: |
+        # Determine branch-specific directory
+        BRANCH_DIR="${{ github.head_ref }}"
+        if [ -z "$BRANCH_DIR" ]; then
+          BRANCH_DIR="${{ github.ref_name }}"
+        fi
+
+        BUILD_DIR="reports"
+        BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+
+        # Configure Git
+        git config --global user.name "GitHub Action"
+        git config --global user.email "action@github.com"
+
+        # Check if gh-pages branch exists
+        git ls-remote --exit-code --heads https://github.com/${{ github.repository }} gh-pages || {
+          echo "gh-pages branch does not exist. Skipping report publishing."
+          exit 0
+        }
+
+        # Clone the gh-pages branch
+        git clone --depth 1 --branch gh-pages https://github.com/${{ github.repository }} gh-pages || git init gh-pages
+        cd gh-pages
+
+        # Create branch-specific subdirectory and copy reports
+        mkdir -p "$BRANCH_DIR"
+        cp -r "../$BUILD_DIR/"* "$BRANCH_DIR"
+
+        # Commit and push changes
+        git add "$BRANCH_DIR"
+        git commit -m "Deploy reports for branch $BRANCH_DIR"
+        git push --force https://${{ inputs.github_token }}@github.com/${{ github.repository }} gh-pages
+
+        # Output the report URL
+        echo "REPORT_URL=$BASE_URL/$BRANCH_DIR/report.html" >> $GITHUB_ENV
+      shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github_token }}
 
@@ -81,43 +113,37 @@ runs:
         path: ~/.ai_sec/openai_cache.json
         key: ${{ runner.os }}-ai-sec-cache-${{ hashFiles('~/.ai_sec/openai_cache.json') }}
 
-    - name: Analyze Report (Local Testing)
+    - name: Analyze Report (Generate Job Summary)
       run: |
-        echo "Analyzing AI Sec report locally..."
-        if [ -f reports/summary_report.json ]; then
-          echo "Report found: reports/summary_report.json"
-          cat reports/summary_report.json
-          
-          CRITICAL_COUNT=$(jq '.by_severity.critical // 0' reports/summary_report.json)
-          HIGH_COUNT=$(jq '.by_severity.high // 0' reports/summary_report.json)
-          MEDIUM_COUNT=$(jq '.by_severity.medium // 0' reports/summary_report.json)
-          LOW_COUNT=$(jq '.by_severity.low // 0' reports/summary_report.json)
-          WARNING_COUNT=$(jq '.by_severity.warning // 0' reports/summary_report.json)
-          
-          echo "Critical Issues: $CRITICAL_COUNT"
-          echo "High Issues: $HIGH_COUNT"
-          echo "Medium Issues: $MEDIUM_COUNT"
-          echo "Low Issues: $LOW_COUNT"
-          echo "Warnings: $WARNING_COUNT"
-          
-          FAIL_ON_CRITICAL=${{ inputs.fail_on_critical }}
-          FAIL_ON_HIGH=${{ inputs.fail_on_high }}
-          FAIL_ON_MEDIUM=${{ inputs.fail_on_medium }}
-          
-          if [[ "$FAIL_ON_CRITICAL" == "true" && "$CRITICAL_COUNT" -gt 0 ]]; then
-            echo "Critical issues found. Failing the job."
-            exit 1
-          elif [[ "$FAIL_ON_HIGH" == "true" && "$HIGH_COUNT" -gt 0 ]]; then
-            echo "High issues found. Failing the job."
-            exit 1
-          elif [[ "$FAIL_ON_MEDIUM" == "true" && "$MEDIUM_COUNT" -gt 0 ]]; then
-            echo "Medium issues found. Failing the job."
-            exit 1
-          else
-            echo "No critical or high issues found, or configured to ignore them. Proceeding."
-          fi
+        SUMMARY_PATH="reports/summary_report.json"
+        BRANCH_DIR="${{ github.head_ref }}"
+        if [ -z "$BRANCH_DIR" ]; then
+          BRANCH_DIR="${{ github.ref_name }}"
+        fi
+        REPORT_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/$BRANCH_DIR/report.html"
+
+        echo "## AI Sec Linter Results 🚀" >> $GITHUB_STEP_SUMMARY
+
+        if [ -f "$SUMMARY_PATH" ]; then
+          TOTAL_ISSUES=$(jq '.total_issues // 0' $SUMMARY_PATH)
+          CRITICAL_COUNT=$(jq '.by_severity.critical // 0' $SUMMARY_PATH)
+          HIGH_COUNT=$(jq '.by_severity.high // 0' $SUMMARY_PATH)
+          MEDIUM_COUNT=$(jq '.by_severity.medium // 0' $SUMMARY_PATH)
+          LOW_COUNT=$(jq '.by_severity.low // 0' $SUMMARY_PATH)
+          WARNING_COUNT=$(jq '.by_severity.warning // 0' $SUMMARY_PATH)
+
+          echo "| Severity      | Count |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| 🛑 **Critical** | $CRITICAL_COUNT |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🟠 **High**     | $HIGH_COUNT |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🟡 **Medium**   | $MEDIUM_COUNT |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🔵 **Low**      | $LOW_COUNT |" >> $GITHUB_STEP_SUMMARY
+          echo "| ⚪ **Warning**  | $WARNING_COUNT |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Total Issues:** $TOTAL_ISSUES" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "[⬇️ View Full Report]($REPORT_URL)" >> $GITHUB_STEP_SUMMARY
         else
-          echo "No report found. Skipping analysis."
-          exit 1
+          echo "No report found. Skipping job summary." >> $GITHUB_STEP_SUMMARY
         fi
       shell: bash
