@@ -43,3 +43,11 @@ make docker-build-prod PLATFORM=linux/arm64
 make docker-run-prod PLATFORM=linux/arm64
 make docker-release-prod
 ```
+
+### Using Act to test
+
+```bash
+colima start
+export DOCKER_HOST=$(docker context inspect colima | jq -r '.[0].Endpoints.docker.Host')
+act -j run-ai-sec --workflows .github/workflows/run_ai_sec_local.yaml -s GITHUB_TOKEN=<TOKEN>
+```
