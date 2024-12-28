@@ -18,9 +18,9 @@ RUN curl -sSL https://install.python-poetry.org | python3 - && \
 # Set up working directory
 WORKDIR /app
 
-# Copy Makefile, pyproject.toml, and poetry.lock for dependency installation
+# Copy only dependency-related files for caching
 COPY Makefile pyproject.toml poetry.lock ./
-RUN poetry install --no-root --with dev  # Install all dependencies without building the package
+RUN poetry install --no-root --with dev
 
 # Install tfsec
 RUN curl -L -o tfsec.tar.gz https://github.com/aquasecurity/tfsec/releases/download/v1.28.11/tfsec_1.28.11_linux_amd64.tar.gz && \
@@ -36,11 +36,11 @@ RUN curl -L "$(curl -s https://api.github.com/repos/terraform-linters/tflint/rel
 # Copy the application code and entrypoint script
 COPY . .
 COPY src/ai_sec/resources/config.yaml /app/config/config.yaml
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY entrypoint_dev.sh /usr/local/bin/entrypoint_dev.sh
+RUN chmod +x /usr/local/bin/entrypoint_dev.sh
 
 # Set the entrypoint script
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint_dev.sh"]
 
 # Expose the port for local testing
 EXPOSE 8050

@@ -1,9 +1,9 @@
 linters:
-  tflint:
-    enabled: false
-  tfsec:
-    enabled: false
   checkov:
+    enabled: true
+  tflint:
+    enabled: true
+  tfsec:
     enabled: true
 output:
   format: json  # Options: json, html

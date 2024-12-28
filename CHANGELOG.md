@@ -19,3 +19,7 @@ Support for github actions
 ## [0.0.6] - 2024-12-26
 
 Support for summary report
+
+## [0.0.7] - 2024-12-28
+
+Support for html reports using github actions
