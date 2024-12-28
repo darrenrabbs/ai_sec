@@ -1,11 +1,16 @@
 #!/bin/bash
 
-# Run the installation via Makefile to ensure everything is set up
-make install
+# Default values for host and port
+DEFAULT_HOST="0.0.0.0"
+DEFAULT_PORT="8050"
 
-# Define the config file path
+# Read environment variables or use defaults
+HOST=${HOST:-$DEFAULT_HOST}
+PORT=${PORT:-$DEFAULT_PORT}
+
+# Ensure the AI Sec configuration is set up
 CONFIG_FILE="$HOME/.ai_sec/config.yaml"
-SRC_CONFIG_FILE="/app/src/ai_sec/resources/config.yaml"
+SRC_CONFIG_FILE="/app/config/config.yaml"
 
 # Check if the config file exists, and copy it if missing
 if [ ! -f "$CONFIG_FILE" ]; then
@@ -27,6 +32,12 @@ if [ ! -d "$INFRA_DIR" ]; then
     exit 1
 fi
 
-# Run the AI Sec app if the directory exists
-echo "Starting AI Sec app in directory: $INFRA_DIR"
-exec poetry run ai_sec run "$INFRA_DIR" --config config/config.yaml --host 0.0.0.0 --port 8050
+# Always enforce --no-dash for GitHub Actions
+AI_SEC_FLAGS="--no-dash"
+if [ "$AI_SEC_DEBUG" == "true" ]; then
+    AI_SEC_FLAGS="$AI_SEC_FLAGS --debug"
+fi
+
+# Run the AI Sec app with the specified configuration
+echo "Starting AI Sec app in directory: $INFRA_DIR with flags: $AI_SEC_FLAGS"
+exec ai_sec run "$INFRA_DIR" --config "$CONFIG_FILE" --host "$HOST" --port "$PORT" $AI_SEC_FLAGS
