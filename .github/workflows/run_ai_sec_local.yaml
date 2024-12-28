@@ -4,12 +4,12 @@ on:
   workflow_dispatch: # Allows manual triggering of the workflow
   push:
     branches:
-      - gitactions_test2
+      - html_report_support
     paths:
       - "tests/terraform/**"
   pull_request:
     branches:
-      - gitactions_test2
+      - html_report_support
     paths:
       - "tests/terraform/**"
 
@@ -21,11 +21,14 @@ jobs:
       # Step 1: Checkout code
       - name: Checkout code
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 1 # Optimize by fetching only the latest commit
 
-      # Step 3: Run AI Sec Linter
+      # Step 2: Run AI Sec Linter
       - name: Run AI Sec Linter
         uses: ./.github/actions/ai_sec
         with:
           infra_dir: "${{ github.workspace }}/tests/terraform"
           config_path: "${{ github.workspace }}/config/config.yaml"
+          openai_api_token: ${{ secrets.OPENAI_API_TOKEN }}
           fail_on_high: "true"

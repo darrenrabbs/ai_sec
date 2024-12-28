@@ -59,6 +59,7 @@ runs:
         path: |
           reports/report.json
           reports/summary_report.json
+          reports/report.html
 
     - name: Save AI Response Cache
       if: success()
@@ -107,3 +108,11 @@ runs:
           exit 1
         fi
       shell: bash
+
+    - name: Deploy Static Report to GitHub Pages
+      uses: crazy-max/ghaction-github-pages@v4
+      with:
+        target_branch: gh-pages
+        build_dir: reports
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

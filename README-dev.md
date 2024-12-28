@@ -41,5 +41,5 @@ This guide provides detailed instructions on using the `Makefile` to streamline 
 ```bash
 make docker-build-prod PLATFORM=linux/arm64
 make docker-run-prod PLATFORM=linux/arm64
-make docker-push-prod
+make docker-release-prod
 ```
