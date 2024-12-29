@@ -23,3 +23,7 @@ Support for summary report
 ## [0.0.7] - 2024-12-28
 
 Support for html reports using github actions
+
+## [0.0.8] - 2024-12-29
+
+Version 0.0.8: Fixed OpenAI rate-limit handling

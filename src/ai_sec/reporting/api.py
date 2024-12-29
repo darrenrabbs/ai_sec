@@ -54,10 +54,12 @@ def get_report_summary():
 @api_bp.route("/api/report/issues", methods=["GET"])
 def get_filtered_issues():
     """Endpoint to retrieve filtered issues by severity."""
+    # Ensure all_issues contains only valid dictionaries with a 'Severity' key
+    valid_issues = [i for i in all_issues if isinstance(i, dict) and "Severity" in i]
     severity = request.args.get("severity")
     filtered_issues = (
-        [i for i in all_issues if i["Severity"].upper() == severity.upper()]
+        [i for i in valid_issues if i["Severity"].upper() == severity.upper()]
         if severity
-        else all_issues
+        else valid_issues
     )
     return jsonify(filtered_issues)
