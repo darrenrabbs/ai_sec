@@ -2,15 +2,13 @@ import hashlib
 import json
 import logging
 import os
+import time
 from typing import Dict, Optional
 
 import openai
-from openai.error import (
-    APIConnectionError,
-    AuthenticationError,
-    InvalidRequestError,
-    OpenAIError,
-)
+from openai.error import (APIConnectionError, AuthenticationError,
+                          InvalidRequestError, OpenAIError, RateLimitError,
+                          ServiceUnavailableError)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -57,6 +55,7 @@ class IssueHandler:
 
     def save_cache(self) -> None:
         """Save the cache to a file."""
+        os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
         with open(CACHE_FILE, "w") as cache_file:
             json.dump(self.cache, cache_file)
 
@@ -73,41 +72,59 @@ class IssueHandler:
             logger.info("Using cached response for prompt.")
             return self.cache.get(cache_key)  # type: ignore
 
-        # If not cached, fetch the response from OpenAI
-        try:
-            completion = openai.ChatCompletion.create(
-                model=self.model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are an expert in security and best practices for infrastructure.",
-                    },
-                    {"role": "user", "content": prompt},
-                ],
-                timeout=self.timeout,
-            )
-            response: str = completion.choices[0].message["content"].strip()
+        max_retries = 5  # Maximum number of retries
+        delay = 1  # Initial delay in seconds
 
-            if not response:
-                logger.error("Received an invalid or empty response from OpenAI.")
-                return None
+        for attempt in range(max_retries):
+            try:
+                # Attempt to fetch a response from OpenAI
+                completion = openai.ChatCompletion.create(
+                    model=self.model,
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": "You are an expert in security and best practices for infrastructure.",
+                        },
+                        {"role": "user", "content": prompt},
+                    ],
+                    timeout=self.timeout,
+                )
+                response: str = completion.choices[0].message["content"].strip()
 
-            # Cache the response and save the cache
-            self.cache[cache_key] = response
-            self.save_cache()
+                if not response:
+                    logger.error("Received an invalid or empty response from OpenAI.")
+                    return None
 
-            return response
-        except (
-            AuthenticationError,
-            APIConnectionError,
-            InvalidRequestError,
-            OpenAIError,
-        ) as e:
-            logger.error(f"OpenAI error: {e}")
-            raise RuntimeError(f"OpenAI error: {e}")
-        except Exception as e:
-            logger.error(f"Unexpected error: {e}")
-            raise RuntimeError(f"Unexpected error: {e}")
+                # Cache the response and save the cache
+                self.cache[cache_key] = response
+                self.save_cache()
+
+                return response
+
+            except RateLimitError:
+                logger.warning(
+                    f"Rate limit exceeded. Retrying in {delay} seconds (attempt {attempt + 1}/{max_retries})."
+                )
+                time.sleep(delay)
+                delay *= 2  # Exponential backoff
+
+            except ServiceUnavailableError:
+                logger.warning(
+                    f"Service unavailable. Retrying in {delay} seconds (attempt {attempt + 1}/{max_retries})."
+                )
+                time.sleep(delay)
+                delay *= 2  # Exponential backoff
+
+            except (AuthenticationError, APIConnectionError, InvalidRequestError, OpenAIError) as e:
+                logger.error(f"OpenAI error: {e}")
+                raise RuntimeError(f"OpenAI error: {e}")
+
+            except Exception as e:
+                logger.error(f"Unexpected error: {e}")
+                raise RuntimeError(f"Unexpected error: {e}")
+
+        logger.error("Exceeded maximum retries. Unable to fetch response from OpenAI.")
+        return None
 
     def infer_severity(self, description: str, framework: str) -> str:
         """Determine the severity based on the issue description."""

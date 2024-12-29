@@ -173,7 +173,25 @@ Here are some useful commands to interact with AI_Sec:
 - `ai_sec run <path>`: Run the linters on the specified path and generate a report.
 - `ai_sec export-config` - exports default config
 
-## Using Docker and Docker-Compose
+### Cost Estimation
+
+This tool uses the OpenAI API to derive insights. Below is an estimate of the cost per issue scanned:
+
+- **Model**: gpt-4
+- **Average tokens per issue**: ~300 tokens (200 input + 100 output)
+- **Estimated cost per issue**: $0.012 (1.2 cents)
+- **Example cost**:
+  - 100 issues: ~$1.20
+  - 1,000 issues: ~$12.00
+
+If using **gpt-3.5-turbo**, the cost per issue is significantly lower:
+
+- **Estimated cost per issue**: $0.0005 (0.05 cents)
+- **Example cost**:
+  - 100 issues: ~$0.05
+  - 1,000 issues: ~$0.50
+
+Costs may vary slightly depending on the length of the issue descriptions and the responses generated. For the latest pricing details, visit the [OpenAI pricing page](https://openai.com/pricing).
 
 ## Changelog
 
