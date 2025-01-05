@@ -128,6 +128,9 @@ class IssueHandler:
 
     def infer_severity(self, description: str, framework: str) -> str:
         """Determine the severity based on the issue description."""
+        if "passed" in description.lower():
+            return "N/A"  # Or return an empty string if preferred
+        
         prompt = (
             f"Based on the following issue in the {framework} framework: '{description}', "
             "please determine the severity of the issue. Respond ONLY with one of the following: "
@@ -139,7 +142,7 @@ class IssueHandler:
         if response and response.upper().strip() in valid_severities:
             return response.upper().strip()
         logger.error(f"Unable to determine severity for the issue: {description}")
-        return "UNKNOWN"
+        return "N/A"  # Use "N/A" for undetermined severity
 
     def generate_resolution_context(self, description: str, framework: str) -> str:
         """Generate additional context for CRITICAL or HIGH severity issues."""
