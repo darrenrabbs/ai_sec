@@ -36,6 +36,7 @@ python = ">=3.10,<4.0"
 - **Security Scanning**: Detect vulnerabilities in your infrastructure code using popular security tools.
 - **Customizable Reports**: Generate detailed reports in JSON or HTML format.
 - **Dashboard for Issue Navigation**: Navigate and explore identified issues through an interactive dashboard. The dashboard categorizes and presents issues by severity, linter type, and more, providing an easy way to investigate and resolve problems.
+
 - **Configurable Color Scheme**: Customize the color scheme for different severity levels (CRITICAL, HIGH, MEDIUM, LOW, INFO).
 - **AI-Generated Insights**: Automatically infer severity and context for high-severity issues using OpenAI.
 - **Caching for AI Responses**: To reduce repeated calls to OpenAI, Ai_sec caches AI-generated insights for faster subsequent runs.

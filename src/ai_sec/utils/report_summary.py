@@ -10,7 +10,7 @@ def load_report(report_path="./reports/report.json"):
     Load the report data from the specified JSON file.
     
     :param report_path: Path to the main report file.
-    :return: A dictionary of report data.
+    :return: A list of all issues from the report.
     """
     try:
         with open(report_path, "r") as f:
@@ -29,20 +29,25 @@ def load_report(report_path="./reports/report.json"):
 
 def generate_summary(all_issues):
     """
-    Generate a summary of the report data.
+    Generate a summary of the report data, excluding passed issues.
     
     :param all_issues: List of all issues from the report.
     :return: A summary dictionary with counts by severity.
     """
+    filtered_issues = [i for i in all_issues if i.get("Context", "").lower() != "passed"]
+
     summary = {
-        "total_issues": len(all_issues),
+        "total_issues": len(filtered_issues),  # Only count non-passed issues
         "by_severity": {
-            "critical": sum(1 for i in all_issues if i.get("Severity", "").upper() == "CRITICAL"),
-            "high": sum(1 for i in all_issues if i.get("Severity", "").upper() == "HIGH"),
-            "medium": sum(1 for i in all_issues if i.get("Severity", "").upper() == "MEDIUM"),
-            "low": sum(1 for i in all_issues if i.get("Severity", "").upper() == "LOW"),
-            "warning": sum(1 for i in all_issues if i.get("Severity", "").upper() == "WARNING"),
+            "critical": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "CRITICAL"),
+            "high": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "HIGH"),
+            "medium": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "MEDIUM"),
+            "low": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "LOW"),
+            "warning": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "WARNING"),
+            "unknown": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "UNKNOWN"),
+            "n/a": sum(1 for i in filtered_issues if i.get("Severity", "").upper() == "N/A"),
         },
+        "passed_issues": len([i for i in all_issues if i.get("Context", "").lower() == "passed"])
     }
     return summary
 

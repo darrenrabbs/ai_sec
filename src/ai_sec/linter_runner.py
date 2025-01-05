@@ -237,11 +237,13 @@ def generate_reports(results, config):
     # Generate HTML report
     try:
         css_path = resources.files("ai_sec.resources").joinpath("custom_styles.css")
+        js_path = resources.files("ai_sec.resources").joinpath("report.js")
         generate_html_report(
             input_file=report_path,
             summary_file=summary_path,
             output_file=html_report_path,
             css_file=str(css_path),
+            js_file=str(js_path),
         )
         logger.info(f"HTML report saved to: {html_report_path}")
     except Exception as e:
