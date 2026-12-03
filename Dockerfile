@@ -4,6 +4,7 @@ FROM aquasec/trivy:0.77.0 AS trivy
 FROM ghcr.io/terraform-linters/tflint:v0.66.0 AS tflint
 
 FROM python:3.12-slim
+LABEL org.opencontainers.image.source=https://github.com/darrenrabbs/ai_sec
 ARG CHECKOV=""
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PIP_ROOT_USER_ACTION=ignore
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy

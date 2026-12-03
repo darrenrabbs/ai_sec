@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           pipx install checkov
-          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.77.0
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.77.0
           curl -sfLo "$RUNNER_TEMP/tflint.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip
           sudo unzip -o -d /usr/local/bin "$RUNNER_TEMP/tflint.zip" tflint
           checkov --version && trivy --version && tflint --version
