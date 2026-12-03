@@ -13,5 +13,6 @@ just smoke   # build the wheel, install it in a fresh venv, scan tests/fixtures/
 `just --list` shows the other recipes: `lint`, `build` and `report` (opens the
 latest `report.html`).
 
-The Makefile and its Docker targets are gone. The Dockerfile is kept but not
-updated yet.
+The Makefile and its Docker targets are gone. The image (`Dockerfile`) installs the
+wheel from `dist/`, so run `uv build` first; `.github/workflows/container.yaml` builds
+and tests it with the Action in `.github/actions/ai_sec`.

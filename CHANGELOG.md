@@ -88,14 +88,12 @@ Removed, and why
 - The dev container (`Dockerfile.dev`, `docker-compose.yml`, `entrypoint_dev.sh`), the Makefile and
   the old CI workflow's PyPI release job.
 
-Not updated yet: the Docker image and the GitHub Action
-- `Dockerfile` installs `ai_sec==0.0.9` and tfsec. It needs to install this version, Trivy instead
-  of tfsec, and Checkov if wanted (Checkov no longer comes with the package). It also copies a
-  `config/config.yaml` that no longer exists.
-- `entrypoint.sh` passes `--config`, `--host`, `--port` and `--no-dash`, which are gone. It should
-  run `ai_sec run "$INFRA_DIR" --out <dir>`.
-- `.github/actions/ai_sec/action.yml` and the `run_ai_sec_*` workflows pass `config_path`, cache
-  `~/.ai_sec/openai_cache.json`, read `reports/summary_report.json` and upload `reports/`. They need
-  `--out`, `report.json` and `report.html` from that folder, `OPENAI_API_KEY` plus `AI_SEC_MODEL`
-  for explanations, and the severity counts from `report.json`. The `fail_on_*` inputs have no
-  equivalent in the CLI yet.
+Container image and GitHub Action
+- `Dockerfile`: `python:3.12-slim` with the ai_sec wheel, Trivy 0.77.0 and TFLint 0.66.0 copied
+  from their official images, and `ENTRYPOINT ["ai_sec"]`. Checkov is optional
+  (`--build-arg CHECKOV=1`). The old entrypoint script, config file and port are gone.
+- `.github/actions/ai_sec`: runs the image on the workspace, uploads `report.html` and
+  `report.json`, writes a job summary, and fails the job with `fail_on: critical|high|medium|low`.
+  The cache, GitHub Pages deploy and `config_path` inputs are gone.
+- `.github/workflows/container.yaml` builds and tests the image on every push, and pushes it to
+  `ghcr.io/darrenrabbs/ai_sec` as `:<version>` and `:latest` on a `v*` tag.

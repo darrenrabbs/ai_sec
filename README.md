@@ -82,6 +82,21 @@ Report: ai_sec_report/report.html (data: report.json)
   Click a severity to filter, or a column heading to sort.
 - The exit code is 0 when at least one scanner is on PATH (even if it failed), and 2 when none is.
 
+## In GitHub Actions
+
+```yaml
+- uses: actions/checkout@v7
+- uses: darrenrabbs/ai_sec/.github/actions/ai_sec@v0.2.0
+  with:
+    path: infra            # default: the whole repository
+    fail_on: high          # none (default), critical, high, medium or low
+```
+
+This runs the `ghcr.io/darrenrabbs/ai_sec` image (ai_sec with Trivy and TFLint), uploads
+`report.html` and `report.json` as an artifact, and writes the scanner lines, counts and top 10 to
+the job summary. With `fail_on`, the job fails when there is a finding at that severity or above.
+For explanations, also pass `explain`, `openai_api_key` and `ai_sec_model`.
+
 ## Optional: AI explanations
 
 ```bash
