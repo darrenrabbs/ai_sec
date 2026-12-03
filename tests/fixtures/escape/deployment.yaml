@@ -1,0 +1,16 @@
+# The name is markup on purpose: the HTML report must show it as text.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "<script>alert(1)</script>"
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: nginx

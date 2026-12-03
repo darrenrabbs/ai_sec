@@ -12,7 +12,7 @@ import pytest
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
-SCANNERS = ["checkov", "trivy", "tflint"]
+SCANNERS = ["trivy", "checkov", "tflint"]
 AI_SEC = shutil.which("ai_sec")
 
 

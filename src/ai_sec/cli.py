@@ -10,8 +10,8 @@ from pathlib import Path
 import click
 
 from ai_sec import scanners
+from ai_sec.report import UNRATED, write_html
 
-UNRATED = "Unrated (Checkov has no open-source severities)"
 TOP = 10
 
 
@@ -24,7 +24,7 @@ def cli():
 @cli.command()
 @click.argument("path", default=".", type=click.Path(exists=True, file_okay=False))
 @click.option("--out", default="ai_sec_report", show_default=True, type=click.Path(file_okay=False),
-              help="Directory for report.json. It is never scanned.")
+              help="Directory for report.json and report.html. It is never scanned.")
 def run(path, out):
     """Scan PATH with checkov, trivy and tflint, whichever are on PATH."""
     root, out = Path(path).resolve(), Path(out).resolve()
@@ -53,7 +53,8 @@ def run(path, out):
         "unrated": [asdict(f) for f in unrated],
     }
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    click.echo(f"\nReport: {out / 'report.json'}")
+    write_html(report, out / "report.html")
+    click.echo(f"\nReport: {out / 'report.html'} (data: report.json)")
 
 
 def scanner_line(result, url):
@@ -72,7 +73,7 @@ def print_summary(findings, unrated):
         for f in findings[:TOP]:
             click.echo(f"  {f.severity:<8}  {f.file}:{f.line}  {f.rule_id}  {f.title}")
     if unrated:
-        click.echo(f"\n{UNRATED}: {len(unrated)}")
+        click.echo(f"\n{UNRATED}, first {min(TOP, len(unrated))} of {len(unrated)}:")
         for f in unrated[:TOP]:
             click.echo(f"  {f.file}:{f.line}  {f.rule_id}  {f.title}")
         click.echo("Hint: Trivy gives every finding a severity (https://trivy.dev).")

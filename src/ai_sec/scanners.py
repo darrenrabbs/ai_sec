@@ -56,7 +56,7 @@ class Checkov:
                 findings.append(Finding(
                     self.name, check["check_id"], severity if severity in SEVERITIES else None,
                     relative(check["file_abs_path"], root), first_line(check["file_line_range"][0]),
-                    check["check_name"], check.get("guideline") or "",
+                    f'{check["check_name"]} ({check["resource"]})', check.get("guideline") or "",
                 ))
         return findings, sum(r.get("summary", {}).get("passed", 0) for r in reports)
 
@@ -101,7 +101,7 @@ class TFLint:
         return findings, 0
 
 
-SCANNERS = (Checkov(), Trivy(), TFLint())
+SCANNERS = (Trivy(), Checkov(), TFLint())
 
 
 def version(executable):
