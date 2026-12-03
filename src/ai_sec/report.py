@@ -42,6 +42,7 @@ td a,.rule{color:var(--mute);font:12px ui-monospace,SFMono-Regular,Menlo,monospa
 .sev{font-weight:600;font-size:12px;letter-spacing:.02em}
 .critical{color:var(--critical)}.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}
 .info,.unrated{color:var(--info)}
+.why{margin:6px 0 0;padding:6px 10px;background:var(--soft);border-left:3px solid var(--line);border-radius:4px}
 </style>
 </head>
 <body>
@@ -130,8 +131,9 @@ def rows(findings):
 
 def row(f):
     sev = f["severity"] or "UNRATED"
+    why = f'<p class="why">{escape(f["explanation"])}</p>' if f.get("explanation") else ""
     rule = escape(f["rule_id"])
     rule = f'<a href="{escape(f["link"])}">{rule}</a>' if f["link"].startswith("http") else f'<span class="rule">{rule}</span>'
     return (f'<tr data-sev="{sev}"><td><span class="sev {sev.lower()}">{sev}</span></td>'
-            f'<td class="loc">{escape(f["file"]).replace("/", "/<wbr>")}:{f["line"]}</td><td>{escape(f["title"])}<br>{rule}</td>'
+            f'<td class="loc">{escape(f["file"]).replace("/", "/<wbr>")}:{f["line"]}</td><td>{escape(f["title"])}<br>{rule}{why}</td>'
             f'<td class="sc">{escape(f["scanner"])}</td></tr>\n')

@@ -10,6 +10,7 @@ from pathlib import Path
 import click
 
 from ai_sec import scanners
+from ai_sec.explain import explain
 from ai_sec.report import UNRATED, write_html
 
 TOP = 10
@@ -25,7 +26,9 @@ def cli():
 @click.argument("path", default=".", type=click.Path(exists=True, file_okay=False))
 @click.option("--out", default="ai_sec_report", show_default=True, type=click.Path(file_okay=False),
               help="Directory for report.json and report.html. It is never scanned.")
-def run(path, out):
+@click.option("--explain", "explain_count", default=5, show_default=True, type=click.IntRange(min=0),
+              help="Explain the top N findings with AI (needs the ai extra, OPENAI_API_KEY and AI_SEC_MODEL). 0 turns it off.")
+def run(path, out, explain_count):
     """Scan PATH with checkov, trivy and tflint, whichever are on PATH."""
     root, out_dir = Path(path).resolve(), Path(out).resolve()
     click.echo(f"ai_sec {version('ai_sec')} scanning {shown(path)}")
@@ -39,6 +42,14 @@ def run(path, out):
     findings, unrated = scanners.rank([f for r in results for f in r.findings])
     print_summary(findings, unrated)
 
+    ranked = [asdict(f) for f in findings + unrated]
+    explanations, warning = explain(ranked, root, explain_count)
+    for index, text in explanations.items():
+        ranked[index]["explanation"] = text
+    if warning:
+        click.echo(f"warning: {warning}", err=True)
+    print_explanations(ranked)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     report = {
         "version": version("ai_sec"),
@@ -49,8 +60,8 @@ def run(path, out):
              "count": len(r.findings), "passed": r.passed}
             for r in results
         ],
-        "findings": [asdict(f) for f in findings],
-        "unrated": [asdict(f) for f in unrated],
+        "findings": ranked[:len(findings)],
+        "unrated": ranked[len(findings):],
     }
     (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     write_html(report, out_dir / "report.html")
@@ -83,3 +94,11 @@ def print_summary(findings, unrated):
         for f in unrated[:TOP]:
             click.echo(f"  {f.file}:{f.line}  {f.rule_id}  {f.title}")
         click.echo("Hint: Trivy gives every finding a severity (https://trivy.dev).")
+
+
+def print_explanations(ranked, shown_count=3):
+    explained = [f for f in ranked if "explanation" in f][:shown_count]
+    if explained:
+        click.echo(f"\nExplanations (top {len(explained)}, all of them in the report):")
+    for f in explained:
+        click.echo(f"  {f['severity'] or 'UNRATED'}  {f['file']}:{f['line']}  {f['rule_id']}\n    {f['explanation']}")
