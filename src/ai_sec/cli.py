@@ -27,9 +27,9 @@ def cli():
               help="Directory for report.json and report.html. It is never scanned.")
 def run(path, out):
     """Scan PATH with checkov, trivy and tflint, whichever are on PATH."""
-    root, out = Path(path).resolve(), Path(out).resolve()
-    click.echo(f"ai_sec {version('ai_sec')} scanning {root}")
-    results = [scanners.run(scanner, str(root), str(out)) for scanner in scanners.SCANNERS]
+    root, out_dir = Path(path).resolve(), Path(out).resolve()
+    click.echo(f"ai_sec {version('ai_sec')} scanning {shown(path)}")
+    results = [scanners.run(scanner, str(root), str(out_dir)) for scanner in scanners.SCANNERS]
     for scanner, result in zip(scanners.SCANNERS, results):
         click.echo(scanner_line(result, scanner.url))
     if all(r.status == "skipped" for r in results):
@@ -39,10 +39,10 @@ def run(path, out):
     findings, unrated = scanners.rank([f for r in results for f in r.findings])
     print_summary(findings, unrated)
 
-    out.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     report = {
         "version": version("ai_sec"),
-        "root": str(root),
+        "root": shown(path),
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "scanners": [
             {"name": r.name, "version": r.version, "status": r.status, "message": r.message,
@@ -52,9 +52,15 @@ def run(path, out):
         "findings": [asdict(f) for f in findings],
         "unrated": [asdict(f) for f in unrated],
     }
-    (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    write_html(report, out / "report.html")
-    click.echo(f"\nReport: {out / 'report.html'} (data: report.json)")
+    (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    write_html(report, out_dir / "report.html")
+    click.echo(f"\nReport: {Path(out) / 'report.html'} (data: report.json)")
+
+
+def shown(path):
+    """The scan path as typed, or only its folder name when it is absolute or '.'."""
+    p = Path(path)
+    return p.resolve().name if p.is_absolute() or p == Path(".") else str(p)
 
 
 def scanner_line(result, url):

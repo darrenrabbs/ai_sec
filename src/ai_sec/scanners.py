@@ -74,7 +74,7 @@ class Trivy:
             passed += result.get("MisconfSummary", {}).get("Successes", 0)
             for m in result.get("Misconfigurations") or []:
                 findings.append(Finding(
-                    self.name, m["ID"], m["Severity"] if m["Severity"] in SEVERITIES else None,
+                    self.name, m.get("LongID") or m["ID"], m["Severity"] if m["Severity"] in SEVERITIES else None,
                     os.path.normpath(result["Target"]),
                     first_line(m.get("CauseMetadata", {}).get("StartLine")), m["Title"], m.get("PrimaryURL", ""),
                 ))

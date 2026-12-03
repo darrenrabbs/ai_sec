@@ -156,3 +156,16 @@ def test_failed_scanner_is_reported_and_others_still_run(tmp_path):
     assert trivy["status"] == "failed" and trivy["message"]
     assert "failed:" in run.stdout
     assert all(s["status"] == "ok" for s in report["scanners"] if s["name"] != "trivy")
+
+
+@needs("checkov")
+@pytest.mark.parametrize("typed", ["absolute", "relative"])
+def test_scan_path_is_shown_as_typed_never_as_home_path(typed, tmp_path):
+    shutil.copytree(FIXTURES / "terraform", tmp_path / "infra" / "terraform")
+    arg = str(tmp_path / "infra" / "terraform") if typed == "absolute" else "infra/terraform"
+    run = subprocess.run([AI_SEC, "run", arg], cwd=tmp_path, capture_output=True, text=True, check=False)
+    out = tmp_path / "ai_sec_report"
+    report = json.loads((out / "report.json").read_text())
+    assert report["root"] == ("terraform" if typed == "absolute" else "infra/terraform")
+    for text in (run.stdout, (out / "report.json").read_text(), (out / "report.html").read_text()):
+        assert str(tmp_path) not in text and str(Path.home()) not in text
