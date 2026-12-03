@@ -31,8 +31,8 @@ README describes the old tool.
   - Steps: ruff, build the wheel, install it in a fresh venv, run the tests.
   - The AI test runs only when a repo secret is set.
 - **Packaging:** set `requires-python = ">=3.11"`, since 3.10 is end of life.
-  Use a hatchling (or poetry-core) build backend with lower bounds only. Version
-  0.2.0, with a CHANGELOG entry listing what was cut and why.
+  Version 0.2.0, with a CHANGELOG entry listing what was cut and why. (The
+  hatchling backend and uv came in spec 1b.)
 - **README:** short and for a stranger.
   - `pipx install ai-sec`
   - install a scanner: Trivy first (it gives severities), then Checkov or

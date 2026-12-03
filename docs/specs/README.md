@@ -11,6 +11,7 @@ open the HTML report (from spec 3 on), and check the spec's stop condition.
 | # | Spec | Ships as |
 |---|------|----------|
 | 1 | [It installs and runs](001-installs-and-runs.md) | 0.1.0 |
+| 1b | [uv and just](001b-uv-and-just.md) | — |
 | 2 | [Scanner adapters and one ranked list](002-scanner-adapters.md) | — |
 | 3 | [Static HTML report](003-static-report.md) | — |
 | 4 | [Optional AI explanations](004-ai-explanations.md) | — |
