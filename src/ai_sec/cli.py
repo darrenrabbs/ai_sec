@@ -3,7 +3,7 @@
 import json
 import sys
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 
@@ -54,7 +54,7 @@ def run(path, out, explain_count):
     report = {
         "version": version("ai_sec"),
         "root": shown(path),
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
         "scanners": [
             {"name": r.name, "version": r.version, "status": r.status, "message": r.message,
              "count": len(r.findings), "passed": r.passed}
