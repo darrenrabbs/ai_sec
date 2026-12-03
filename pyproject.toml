@@ -7,22 +7,10 @@ maintainers = [{ name = "Darren Rabbitt", email = "dev@darrenrabbitt.com" }]
 license = "MIT"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
-    "PyYAML>=6.0.2",
-    "Jinja2>=3.1.4",
-    "checkov>=3.2.267",
-    "dash>=2.18.0",
-    "pandas>=2.2.2",
-    "dash-bootstrap-components>=1.6.0",
-    "click>=8.1.7",
-    "pydantic>=2",
-]
-
-[project.optional-dependencies]
-ai = ["openai>=1"]
+dependencies = ["click>=8.1.7"]
 
 [project.scripts]
-ai_sec = "ai_sec.linter_runner:cli"
+ai_sec = "ai_sec.cli:cli"
 
 [dependency-groups]
 dev = ["pytest>=7.2.2", "ruff>=0.17"]

@@ -1,41 +1,158 @@
-"""End-to-end tests: run the installed `ai_sec` CLI as a subprocess."""
+"""End-to-end tests: run the installed `ai_sec` CLI against tests/fixtures with the real scanners.
+
+Tests for a scanner that isn't on PATH are skipped.
+"""
 
 import json
-import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
-TERRAFORM = Path(__file__).parent / "terraform"
-needs_checkov = pytest.mark.skipif(not shutil.which("checkov"), reason="checkov not on PATH")
+FIXTURES = Path(__file__).parent / "fixtures"
+SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
+SCANNERS = ["checkov", "trivy", "tflint"]
+AI_SEC = shutil.which("ai_sec")
 
 
-def no_key_env():
-    return {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
+def needs(*names):
+    missing = [n for n in names if not shutil.which(n)]
+    return pytest.mark.skipif(bool(missing), reason=f"not on PATH: {', '.join(missing)}")
 
 
-def test_help_exits_zero():
-    assert subprocess.run(["ai_sec", "--help"], capture_output=True, env=no_key_env()).returncode == 0
+def path_with(tmp_path, names):
+    """A PATH holding ai_sec and only the named scanners."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    for name in names:
+        (bin_dir / name).symlink_to(shutil.which(name))
+    return f"{Path(AI_SEC).parent}:{bin_dir}:/usr/bin:/bin"
 
 
-def test_openai_not_imported_without_key():
-    code = "import sys, ai_sec.linter_runner; print('openai' in sys.modules)"
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=no_key_env())
-    assert out.stdout.strip() == "False"
+def ai_sec(root, out, path=None):
+    env = {"PATH": path} if path else None
+    run = subprocess.run([AI_SEC, "run", str(root), "--out", str(out)], capture_output=True, text=True, env=env, check=False)
+    report = out / "report.json"
+    return run, json.loads(report.read_text()) if report.exists() else None
 
 
-@needs_checkov
-def test_run_reports_every_failed_checkov_check(tmp_path):
-    run = subprocess.run(["ai_sec", "run", str(TERRAFORM), "--no-dash"], cwd=tmp_path, env=no_key_env())
+def direct_count(name, root, out):
+    """Count findings from the scanner run directly, with the flags ai_sec uses."""
+    commands = {
+        "checkov": ["checkov", "-d", root, "-o", "json", "--quiet", "--skip-path", out],
+        "trivy": ["trivy", "config", "--format", "json", "--skip-dirs", out, root],
+        "tflint": ["tflint", "--recursive", "--format", "json", "--chdir", root],
+    }
+    data = json.loads(subprocess.run(commands[name], capture_output=True, text=True, check=False).stdout)
+    if name == "checkov":
+        reports = data if isinstance(data, list) else [data]
+        return sum(len(r.get("results", {}).get("failed_checks", [])) for r in reports)
+    if name == "trivy":
+        return sum(len(r.get("Misconfigurations") or []) for r in data.get("Results") or [])
+    return len(data["issues"])
+
+
+def all_findings(report):
+    return report["findings"] + report["unrated"]
+
+
+@pytest.fixture(params=["terraform", "mixed"])
+def fixture_root(request):
+    return FIXTURES / request.param
+
+
+@pytest.mark.parametrize("name", SCANNERS)
+def test_count_matches_direct_scanner_run(name, fixture_root, tmp_path):
+    if not shutil.which(name):
+        pytest.skip(f"{name} not on PATH")
+    out = tmp_path / "out"
+    _, report = ai_sec(fixture_root, out)
+    scanner = next(s for s in report["scanners"] if s["name"] == name)
+    assert scanner["status"] == "ok"
+    assert scanner["count"] == direct_count(name, str(fixture_root), str(out)) > 0
+    assert sum(f["scanner"] == name for f in all_findings(report)) == scanner["count"]
+
+
+@needs("checkov")
+def test_every_finding_has_an_existing_file_and_a_line(fixture_root, tmp_path):
+    run, report = ai_sec(fixture_root, tmp_path / "out")
     assert run.returncode == 0
+    for finding in all_findings(report):
+        assert finding["file"] and not finding["file"].startswith("/")
+        assert (fixture_root / finding["file"]).is_file()
+        assert finding["line"] >= 1
 
-    report = json.loads((tmp_path / "reports" / "report.json").read_text())
-    reported = [f for f in report["linters"]["checkov"] if f["Severity"] != "N/A"]
 
-    direct = subprocess.run(["checkov", "-d", str(TERRAFORM), "-o", "json", "--quiet"], capture_output=True, text=True)
-    results = json.loads(direct.stdout)
-    results = results if isinstance(results, list) else [results]
-    assert len(reported) == sum(r["summary"]["failed"] for r in results)
+@needs("checkov")
+def test_mixed_has_terraform_and_cloudformation_findings(tmp_path):
+    _, report = ai_sec(FIXTURES / "mixed", tmp_path / "out")
+    suffixes = {Path(f["file"]).suffix for f in all_findings(report)}
+    assert {".tf", ".yaml"} <= suffixes
+
+
+@needs("checkov")
+def test_checkov_alone_puts_everything_in_unrated(tmp_path):
+    _, report = ai_sec(FIXTURES / "mixed", tmp_path / "out", path_with(tmp_path, ["checkov"]))
+    assert report["findings"] == []
+    assert report["unrated"]
+    keys = [(f["file"], f["line"]) for f in report["unrated"]]
+    assert keys == sorted(keys)
+
+
+@needs("trivy")
+def test_trivy_findings_are_ranked_by_severity(tmp_path):
+    _, report = ai_sec(FIXTURES / "mixed", tmp_path / "out")
+    ranks = [SEVERITIES.index(f["severity"]) for f in report["findings"]]
+    assert ranks and ranks == sorted(ranks)
+    assert all(f["severity"] is None for f in report["unrated"])
+
+
+@needs("trivy", "checkov")
+def test_missing_trivy_is_skipped_and_others_unchanged(tmp_path):
+    others = [n for n in SCANNERS if n != "trivy" and shutil.which(n)]
+    _, full = ai_sec(FIXTURES / "mixed", tmp_path / "full")
+    run, report = ai_sec(FIXTURES / "mixed", tmp_path / "out", path_with(tmp_path, others))
+    assert run.returncode == 0
+    assert "skipped: trivy not found on PATH" in run.stdout
+    by_name = {s["name"]: s for s in report["scanners"]}
+    assert by_name["trivy"]["status"] == "skipped"
+    for name in others:
+        assert by_name[name]["count"] == next(s["count"] for s in full["scanners"] if s["name"] == name)
+
+
+def test_no_scanners_exits_2_and_writes_no_report(tmp_path):
+    out = tmp_path / "out"
+    run, report = ai_sec(FIXTURES / "terraform", out, path_with(tmp_path, []))
+    assert run.returncode == 2
+    for name in SCANNERS:
+        assert f"{name} not found on PATH" in run.stdout
+    assert report is None and not out.exists()
+    assert "Report:" not in run.stdout + run.stderr
+
+
+@needs("checkov")
+def test_second_run_does_not_scan_the_report(tmp_path):
+    root = tmp_path / "repo"
+    shutil.copytree(FIXTURES / "mixed", root)
+    counts = []
+    for _ in range(2):
+        run = subprocess.run([AI_SEC, "run", "."], cwd=root, capture_output=True, text=True, check=False)
+        assert run.returncode == 0
+        report = json.loads((root / "ai_sec_report" / "report.json").read_text())
+        counts.append([(s["name"], s["count"], s["passed"]) for s in report["scanners"]])
+    assert counts[0] == counts[1]
+
+
+@needs("trivy")
+def test_failed_scanner_is_reported_and_others_still_run(tmp_path):
+    # An invalid severity makes trivy exit with an error and no JSON.
+    env = {"PATH": path_with(tmp_path, [n for n in SCANNERS if shutil.which(n)]), "TRIVY_SEVERITY": "BOGUS"}
+    run = subprocess.run([AI_SEC, "run", str(FIXTURES / "terraform"), "--out", str(tmp_path / "out")],
+                         capture_output=True, text=True, env=env, check=False)
+    assert run.returncode == 0
+    report = json.loads((tmp_path / "out" / "report.json").read_text())
+    trivy = next(s for s in report["scanners"] if s["name"] == "trivy")
+    assert trivy["status"] == "failed" and trivy["message"]
+    assert "failed:" in run.stdout
+    assert all(s["status"] == "ok" for s in report["scanners"] if s["name"] != "trivy")
