@@ -47,3 +47,6 @@ and prompt configuration.
 4. Read the 5 explanations for the Terraform fixture. Each must name the actual
    resource and give a concrete fix. If any is generic filler, tighten the prompt
    and repeat.
+
+Dropped: sending Trivy's own fix text with each finding. The explanations met stop condition 4 with
+gpt-5.4-mini using only the rule, title and source snippet.

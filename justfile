@@ -16,6 +16,7 @@ smoke: build
     set -euo pipefail
     venv=$(mktemp -d)/venv
     uv venv -q "$venv"
+    trap 'rm -rf "$(dirname "$venv")"' EXIT
     uv pip install -q -p "$venv/bin/python" dist/*.whl
     PATH="$venv/bin:$PATH" ai_sec run tests/fixtures/terraform --out build/smoke >/dev/null
     "$venv/bin/python" -c 'import json; [print(s["name"], s["status"], s["count"]) for s in json.load(open("build/smoke/report.json"))["scanners"]]'
