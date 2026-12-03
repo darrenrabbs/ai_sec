@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+pytestmark = pytest.mark.deprecated("remove: mocks scanners")
+
 from ai_sec.models.checkov_model import CheckovResult
 
 

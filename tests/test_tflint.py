@@ -1,5 +1,7 @@
 import pytest
 
+pytestmark = pytest.mark.deprecated("remove: mocks scanners")
+
 from ai_sec.models.tflint_model import TFLintResult
 
 

@@ -35,3 +35,14 @@ Version 0.0.9:
 Bug Fixes:
 • Fixed ordering of issues by severity, ensuring critical issues appear first in the table.
 • Addressed display inconsistencies for UNKNOWN and N/A severity rows.
+
+## [0.1.0] - 2026-12-03
+
+Installs and runs again.
+
+- `openai` is imported only when `OPENAI_API_KEY` is set, so `ai_sec` no longer crashes at startup without it.
+- Ported to the `openai>=1` client. Install it with the new `ai` extra: `pip install "ai-sec[ai]"`.
+- Declared `pydantic>=2`, which was imported but undeclared.
+- Removed `pytest-flask`, `ijson` and `aiofiles` from the runtime dependencies.
+- Dependencies use lower bounds only.
+- Added a build backend, so the sdist reports its real version.

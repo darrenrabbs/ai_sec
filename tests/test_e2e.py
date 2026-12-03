@@ -3,6 +3,8 @@ import os
 
 import pytest
 
+pytestmark = pytest.mark.deprecated("remove: mocks scanners")
+
 from ai_sec.linter_runner import run_linters_and_generate_report
 from ai_sec.utils.infra_utils import detect_infra_files
 from ai_sec.utils.linter_checker import check_linter_installed

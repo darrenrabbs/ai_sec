@@ -1,14 +1,15 @@
 import os
 from typing import Dict
 
-from ai_sec.ai_assist.issue_handler import IssueHandler
-
 
 class AIProcessor:
     def __init__(self, framework: str):
         self.framework = framework
         self.ai_handler = None
         if os.getenv("OPENAI_API_KEY"):
+            # Imported here so that openai is only loaded when a key is set.
+            from ai_sec.ai_assist.issue_handler import IssueHandler
+
             self.ai_handler = IssueHandler()
 
     def process_linter_issue(self, issue_data: Dict) -> Dict:

@@ -5,10 +5,9 @@ import os
 import time
 from typing import Dict, Optional
 
-import openai
-from openai.error import (APIConnectionError, AuthenticationError,
-                          InvalidRequestError, OpenAIError, RateLimitError,
-                          ServiceUnavailableError)
+from openai import (APIConnectionError, AuthenticationError,
+                    BadRequestError, InternalServerError, OpenAI, OpenAIError,
+                    RateLimitError)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -35,7 +34,7 @@ class IssueHandler:
         self.timeout = timeout
         self.api_key = os.getenv("OPENAI_API_KEY")
         if self.api_key:
-            openai.api_key = self.api_key
+            self.client = OpenAI(api_key=self.api_key, max_retries=0)
         else:
             raise RuntimeError(
                 "OpenAI API key not set. Please set the API key to use this feature."
@@ -78,7 +77,7 @@ class IssueHandler:
         for attempt in range(max_retries):
             try:
                 # Attempt to fetch a response from OpenAI
-                completion = openai.ChatCompletion.create(
+                completion = self.client.chat.completions.create(
                     model=self.model,
                     messages=[
                         {
@@ -89,7 +88,7 @@ class IssueHandler:
                     ],
                     timeout=self.timeout,
                 )
-                response: str = completion.choices[0].message["content"].strip()
+                response: str = (completion.choices[0].message.content or "").strip()
 
                 if not response:
                     logger.error("Received an invalid or empty response from OpenAI.")
@@ -108,14 +107,14 @@ class IssueHandler:
                 time.sleep(delay)
                 delay *= 2  # Exponential backoff
 
-            except ServiceUnavailableError:
+            except InternalServerError:
                 logger.warning(
                     f"Service unavailable. Retrying in {delay} seconds (attempt {attempt + 1}/{max_retries})."
                 )
                 time.sleep(delay)
                 delay *= 2  # Exponential backoff
 
-            except (AuthenticationError, APIConnectionError, InvalidRequestError, OpenAIError) as e:
+            except (AuthenticationError, APIConnectionError, BadRequestError, OpenAIError) as e:
                 logger.error(f"OpenAI error: {e}")
                 raise RuntimeError(f"OpenAI error: {e}")
 
