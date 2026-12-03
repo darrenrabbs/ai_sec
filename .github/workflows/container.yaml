@@ -30,7 +30,7 @@ jobs:
             echo "|---|---|"
             echo "| ai_sec:test (Trivy + TFLint) | $(mb ai_sec:test) MB |"
             echo "| with Checkov (\`--build-arg CHECKOV=1\`) | $(mb ai_sec:checkov) MB |"
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Action on the Terraform fixture (fail_on none)
         uses: ./.github/actions/ai_sec

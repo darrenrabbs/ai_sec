@@ -61,7 +61,7 @@ runs:
     - name: Write the job summary
       shell: bash
       run: |
-        python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+        python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
         import json, os
         r = json.load(open("ai_sec_report/report.json"))
         sev = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
