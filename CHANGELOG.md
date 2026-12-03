@@ -63,7 +63,8 @@ Added
 
 Changed
 - The CLI is now `ai_sec run [PATH] [--out DIR] [--explain N]`. The default output folder is
-  `./ai_sec_report`, and it is never scanned.
+  `./ai_sec_report`, and it is never scanned. It can't be the scanned folder or a parent of it.
+- A scanner that reports a file it couldn't parse is shown as failed, not as a clean result.
 - Scanners are found on PATH. Checkov is no longer a Python dependency.
 - Mixed repositories are scanned completely; 0.0.9 stopped at the first framework it recognised.
 - Python 3.11 or newer. Built with hatchling, developed with uv and just.

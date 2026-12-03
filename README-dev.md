@@ -15,11 +15,3 @@ latest `report.html`).
 
 The Makefile and its Docker targets are gone. The Dockerfile is kept but not
 updated yet.
-
-## Using Act to test
-
-```bash
-colima start
-export DOCKER_HOST=$(docker context inspect colima | jq -r '.[0].Endpoints.docker.Host')
-act -j run-ai-sec --workflows .github/workflows/run_ai_sec_local.yaml -s GITHUB_TOKEN=<TOKEN>
-```

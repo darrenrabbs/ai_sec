@@ -31,6 +31,8 @@ def cli():
 def run(path, out, explain_count):
     """Scan PATH with checkov, trivy and tflint, whichever are on PATH."""
     root, out_dir = Path(path).resolve(), Path(out).resolve()
+    if out_dir == root or out_dir in root.parents:
+        raise click.UsageError("--out must be a folder inside or beside PATH, not PATH itself or a parent of it.")
     click.echo(f"ai_sec {version('ai_sec')} scanning {shown(path)}")
     results = [scanners.run(scanner, str(root), str(out_dir)) for scanner in scanners.SCANNERS]
     for scanner, result in zip(scanners.SCANNERS, results):
@@ -40,7 +42,7 @@ def run(path, out, explain_count):
         sys.exit(2)
 
     findings, unrated = scanners.rank([f for r in results for f in r.findings])
-    print_summary(findings, unrated)
+    print_summary(findings, unrated, trivy_ran=any(r.name == "trivy" and r.status == "ok" for r in results))
 
     ranked = [asdict(f) for f in findings + unrated]
     explanations, warning = explain(ranked, root, explain_count)
@@ -82,7 +84,7 @@ def scanner_line(result, url):
     return f"  {result.name:<8} {result.version:<8} ok: {len(result.findings)} findings, {result.passed} passed"
 
 
-def print_summary(findings, unrated):
+def print_summary(findings, unrated, trivy_ran):
     counts = [f"{sev} {sum(f.severity == sev for f in findings)}" for sev in scanners.SEVERITIES]
     click.echo("\n" + "  ".join(counts + [f"Unrated {len(unrated)}"]))
     if findings:
@@ -93,7 +95,8 @@ def print_summary(findings, unrated):
         click.echo(f"\n{UNRATED}, first {min(TOP, len(unrated))} of {len(unrated)}:")
         for f in unrated[:TOP]:
             click.echo(f"  {f.file}:{f.line}  {f.rule_id}  {f.title}")
-        click.echo("Hint: Trivy gives every finding a severity (https://trivy.dev).")
+        if not trivy_ran:
+            click.echo("Hint: Trivy gives every finding a severity (https://trivy.dev).")
 
 
 def print_explanations(ranked, shown_count=3):

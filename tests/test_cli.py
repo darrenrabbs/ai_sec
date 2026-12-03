@@ -4,6 +4,8 @@ Tests for a scanner that isn't on PATH are skipped.
 """
 
 import json
+import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,6 +16,13 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
 SCANNERS = ["trivy", "checkov", "tflint"]
 AI_SEC = shutil.which("ai_sec")
+AI_VARS = ("OPENAI_API_KEY", "AI_SEC_MODEL", "OPENAI_BASE_URL")
+TFLINT_SEVERITY = {"error": "MEDIUM", "warning": "LOW", "notice": "INFO"}
+
+
+def clean_env(**extra):
+    """The test environment without the AI variables, so no test here calls a model."""
+    return {k: v for k, v in os.environ.items() if k not in AI_VARS} | extra
 
 
 def needs(*names):
@@ -30,9 +39,10 @@ def path_with(tmp_path, names):
     return f"{Path(AI_SEC).parent}:{bin_dir}:/usr/bin:/bin"
 
 
-def ai_sec(root, out, path=None):
-    env = {"PATH": path} if path else None
-    run = subprocess.run([AI_SEC, "run", str(root), "--out", str(out)], capture_output=True, text=True, env=env, check=False)
+def ai_sec(root, out, path=None, cwd=None, **env):
+    env = clean_env(**({"PATH": path} if path else {}), **env)
+    run = subprocess.run([AI_SEC, "run", str(root), "--out", str(out)], capture_output=True, text=True, env=env,
+                         cwd=cwd, check=False)
     report = out / "report.json"
     return run, json.loads(report.read_text()) if report.exists() else None
 
@@ -40,11 +50,11 @@ def ai_sec(root, out, path=None):
 def direct_count(name, root, out):
     """Count findings from the scanner run directly, with the flags ai_sec uses."""
     commands = {
-        "checkov": ["checkov", "-d", root, "-o", "json", "--quiet", "--skip-path", out],
+        "checkov": ["checkov", "-d", root, "-o", "json", "--quiet", "--skip-path", re.escape(out) + "(/|$)"],
         "trivy": ["trivy", "config", "--format", "json", "--skip-dirs", out, root],
-        "tflint": ["tflint", "--recursive", "--format", "json", "--chdir", root],
+        "tflint": ["tflint", "--recursive", "--format", "json"],
     }
-    data = json.loads(subprocess.run(commands[name], capture_output=True, text=True, check=False).stdout)
+    data = json.loads(subprocess.run(commands[name], cwd=root, capture_output=True, text=True, check=False).stdout)
     if name == "checkov":
         reports = data if isinstance(data, list) else [data]
         return sum(len(r.get("results", {}).get("failed_checks", [])) for r in reports)
@@ -137,17 +147,82 @@ def test_second_run_does_not_scan_the_report(tmp_path):
     shutil.copytree(FIXTURES / "mixed", root)
     counts = []
     for _ in range(2):
-        run = subprocess.run([AI_SEC, "run", "."], cwd=root, capture_output=True, text=True, check=False)
+        run = subprocess.run([AI_SEC, "run", "."], cwd=root, capture_output=True, text=True, env=clean_env(), check=False)
         assert run.returncode == 0
         report = json.loads((root / "ai_sec_report" / "report.json").read_text())
         counts.append([(s["name"], s["count"], s["passed"]) for s in report["scanners"]])
     assert counts[0] == counts[1]
 
 
+def test_nothing_in_the_out_folder_is_scanned_but_a_folder_sharing_its_prefix_is(tmp_path):
+    # Code inside the out folder must be ignored by every scanner; code in infra_prod must not be.
+    installed = [n for n in SCANNERS if shutil.which(n)]
+    if not installed:
+        pytest.skip("no scanner on PATH")
+    for folder in ("infra", "infra_prod"):
+        shutil.copytree(FIXTURES / "terraform", tmp_path / "repo" / folder)
+    _, report = ai_sec(tmp_path / "repo", tmp_path / "repo" / "infra")
+    for name in installed:
+        files = {f["file"] for f in all_findings(report) if f["scanner"] == name}
+        assert files == {"infra_prod/main.tf"}, name
+
+
+def test_out_folder_cannot_be_the_scan_folder(tmp_path):
+    shutil.copytree(FIXTURES / "terraform", tmp_path / "repo")
+    run = subprocess.run([AI_SEC, "run", ".", "--out", "."], cwd=tmp_path / "repo", capture_output=True, text=True,
+                         env=clean_env(), check=False)
+    assert run.returncode == 2 and "--out" in run.stderr
+    assert not (tmp_path / "repo" / "report.json").exists()
+
+
+def test_a_file_a_scanner_cannot_parse_marks_it_failed(tmp_path):
+    installed = [n for n in SCANNERS if shutil.which(n)]
+    if not installed:
+        pytest.skip("no scanner on PATH")
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "main.tf").write_text('resource "aws_s3_bucket" "x" {\n  bucket =\n')
+    run, report = ai_sec(root, tmp_path / "out")
+    assert run.returncode == 0
+    for name in installed:
+        scanner = next(s for s in report["scanners"] if s["name"] == name)
+        assert scanner["status"] == "failed" and scanner["message"], name
+    html = (tmp_path / "out" / "report.html").read_text()
+    assert html.count('class="banner"') == len(installed)
+
+
+@needs("tflint")
+def test_tflint_paths_are_relative_when_the_working_folder_is_a_symlink(tmp_path):
+    # Like `cd /tmp` on macOS: the working folder is a symlink to a folder at a different depth.
+    shutil.copytree(FIXTURES / "terraform", tmp_path / "repo")
+    (tmp_path / "a" / "b").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "a" / "b")
+    _, report = ai_sec(tmp_path / "repo", tmp_path / "out", path_with(tmp_path, ["tflint"]), cwd=tmp_path / "link",
+                       PWD=str(tmp_path / "link"))
+    assert {f["file"] for f in all_findings(report)} == {"main.tf"}
+
+
+@needs("tflint")
+def test_tflint_severities_follow_the_fixed_table(tmp_path):
+    root = FIXTURES / "terraform"
+    _, report = ai_sec(root, tmp_path / "out", path_with(tmp_path, ["tflint"]))
+    direct = json.loads(subprocess.run(["tflint", "--recursive", "--format", "json"], cwd=root,
+                                       capture_output=True, text=True, check=False).stdout)
+    expected = sorted((i["rule"]["name"], TFLINT_SEVERITY[i["rule"]["severity"]]) for i in direct["issues"])
+    assert sorted((f["rule_id"], f["severity"]) for f in all_findings(report)) == expected
+
+
+@needs("trivy", "checkov")
+def test_trivy_hint_only_when_trivy_did_not_run(tmp_path):
+    with_trivy, _ = ai_sec(FIXTURES / "mixed", tmp_path / "a")
+    without, _ = ai_sec(FIXTURES / "mixed", tmp_path / "b", path_with(tmp_path, ["checkov"]))
+    assert "Hint:" not in with_trivy.stdout and "Hint:" in without.stdout
+
+
 @needs("trivy")
 def test_failed_scanner_is_reported_and_others_still_run(tmp_path):
     # An invalid severity makes trivy exit with an error and no JSON.
-    env = {"PATH": path_with(tmp_path, [n for n in SCANNERS if shutil.which(n)]), "TRIVY_SEVERITY": "BOGUS"}
+    env = clean_env(PATH=path_with(tmp_path, [n for n in SCANNERS if shutil.which(n)]), TRIVY_SEVERITY="BOGUS")
     run = subprocess.run([AI_SEC, "run", str(FIXTURES / "terraform"), "--out", str(tmp_path / "out")],
                          capture_output=True, text=True, env=env, check=False)
     assert run.returncode == 0
@@ -163,7 +238,7 @@ def test_failed_scanner_is_reported_and_others_still_run(tmp_path):
 def test_scan_path_is_shown_as_typed_never_as_home_path(typed, tmp_path):
     shutil.copytree(FIXTURES / "terraform", tmp_path / "infra" / "terraform")
     arg = str(tmp_path / "infra" / "terraform") if typed == "absolute" else "infra/terraform"
-    run = subprocess.run([AI_SEC, "run", arg], cwd=tmp_path, capture_output=True, text=True, check=False)
+    run = subprocess.run([AI_SEC, "run", arg], cwd=tmp_path, capture_output=True, text=True, env=clean_env(), check=False)
     out = tmp_path / "ai_sec_report"
     report = json.loads((out / "report.json").read_text())
     assert report["root"] == ("terraform" if typed == "absolute" else "infra/terraform")

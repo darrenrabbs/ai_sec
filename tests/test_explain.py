@@ -1,17 +1,22 @@
 """End-to-end tests of --explain: run the installed CLI with and without an API key.
 
-The test against a real endpoint runs only when OPENAI_API_KEY and AI_SEC_MODEL are set.
+The success path runs against a small local server that speaks the OpenAI chat API (needs the ai
+extra). The test against a real endpoint runs only when OPENAI_API_KEY and AI_SEC_MODEL are set.
 """
 
+import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from test_cli import AI_SEC, FIXTURES, needs
+from test_cli import AI_SEC, AI_VARS, FIXTURES, needs
 
-AI_VARS = ("OPENAI_API_KEY", "AI_SEC_MODEL", "OPENAI_BASE_URL")
+HAS_OPENAI = importlib.util.find_spec("openai") is not None
 
 
 def run(tmp_path, name, *args, **ai_env):
@@ -64,6 +69,68 @@ def test_unreachable_endpoint_warns_once_and_keeps_the_report(tmp_path):
     assert len(proc.stderr.strip().splitlines()) == 1 and "explanations skipped" in proc.stderr
     assert without_explanations(report) == without_explanations(plain)
     assert (tmp_path / "closed" / "report.html").exists()
+
+
+@pytest.fixture
+def fake_endpoint():
+    """A local OpenAI-compatible endpoint that answers every finding it is sent, and records the request."""
+    seen = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            prompt = body["messages"][-1]["content"]
+            seen["prompt"] = prompt
+            answers = {i: f"Risk: finding {i}. Fix: `fixed = true`." for i in re.findall(r"^\[(\d+)\]", prompt, re.MULTILINE)}
+            content = json.dumps(answers)
+            if seen.get("fenced"):
+                content = f"```json\n{content}\n```"
+            reply = {"id": "x", "object": "chat.completion", "created": 0, "model": body["model"],
+                     "choices": [{"index": 0, "finish_reason": "stop",
+                                  "message": {"role": "assistant", "content": content}}]}
+            data = json.dumps(reply).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}/v1", seen
+    server.shutdown()
+
+
+@needs("trivy")
+@pytest.mark.skipif(not HAS_OPENAI, reason="needs the ai extra")
+@pytest.mark.parametrize("fenced", [False, True])
+def test_explanations_are_attached_to_exactly_the_top_n(fenced, fake_endpoint, tmp_path):
+    url, seen = fake_endpoint
+    seen["fenced"] = fenced
+    _, plain = run(tmp_path, "plain")
+    proc, report = run(tmp_path, "ai", "--explain", "3", OPENAI_API_KEY="unused", AI_SEC_MODEL="fake",
+                       OPENAI_BASE_URL=url)
+    assert proc.returncode == 0 and proc.stderr == ""
+    findings = ranked(report)
+    assert [i for i, f in enumerate(findings) if f.get("explanation")] == [0, 1, 2]
+    assert without_explanations(report) == without_explanations(plain)
+    # Only the top 3 are sent, each with its source.
+    assert re.findall(r"^\[\d+\] (\S+)", seen["prompt"], re.MULTILINE) == [f["rule_id"] for f in findings[:3]]
+    assert 'resource "aws_s3_bucket"' in seen["prompt"]
+    assert "Explanations (top 3" in proc.stdout
+    assert (tmp_path / "ai" / "report.html").read_text().count('class="why"') == 3
+
+
+@needs("trivy")
+@pytest.mark.skipif(HAS_OPENAI, reason="the ai extra is installed")
+def test_missing_ai_extra_warns_once(tmp_path):
+    proc, report = run(tmp_path, "noextra", OPENAI_API_KEY="unused", AI_SEC_MODEL="any")
+    assert proc.returncode == 0
+    assert proc.stderr.strip().splitlines() == ["warning: explanations skipped: ModuleNotFoundError: No module named 'openai'"]
+    assert report["findings"]
 
 
 @needs("trivy")

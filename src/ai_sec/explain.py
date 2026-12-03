@@ -36,7 +36,8 @@ def explain(findings, root, count):
                       {"role": "user", "content": "\n\n".join(describe(i, f, root) for i, f in enumerate(top))}],
             response_format={"type": "json_object"},
         )
-        answers = json.loads(reply.choices[0].message.content)
+        text = reply.choices[0].message.content
+        answers = json.loads(text[text.find("{"):text.rfind("}") + 1])  # some local models wrap it in ``` fences
         explanations = {i: answers[str(i)].strip() for i in range(len(top)) if str(answers.get(str(i), "")).strip()}
     except Exception as error:  # noqa: BLE001 - missing extra, auth, timeout or a bad reply all mean "no explanations"
         # API errors can quote the request (OpenAI masks the key but shows its end), so give only the status.

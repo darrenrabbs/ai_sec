@@ -5,6 +5,7 @@ description = "Run the IaC scanners you have and merge their findings into one r
 authors = [{ name = "Darren Rabbitt" }]
 maintainers = [{ name = "Darren Rabbitt", email = "dev@darrenrabbitt.com" }]
 license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["click>=8.1.7"]
@@ -26,4 +27,4 @@ build-backend = "hatchling.build"
 packages = ["src/ai_sec"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/ai_sec", "CHANGELOG.md"]
+include = ["src/ai_sec", "CHANGELOG.md", "LICENSE"]

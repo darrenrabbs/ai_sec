@@ -45,7 +45,13 @@ class Checkov:
     url = "https://www.checkov.io/2.Basics/Installing%20Checkov.html"
 
     def command(self, root, exclude):
-        return ["checkov", "-d", root, "-o", "json", "--quiet", "--skip-path", exclude]
+        # --skip-path is a regex: match exactly that folder, not others that share its prefix.
+        return ["checkov", "-d", root, "-o", "json", "--quiet", "--skip-path", re.escape(exclude) + "(/|$)"]
+
+    def errors(self, data, stderr):
+        reports = data if isinstance(data, list) else [data]
+        count = sum(r.get("summary", {}).get("parsing_errors", 0) for r in reports)
+        return f"{count} file(s) could not be parsed" if count else ""
 
     def parse(self, data, root):
         reports = data if isinstance(data, list) else [data]
@@ -68,6 +74,14 @@ class Trivy:
     def command(self, root, exclude):
         return ["trivy", "config", "--format", "json", "--skip-dirs", exclude, root]
 
+    def errors(self, data, stderr):
+        # Trivy skips a file it can't parse and only logs it, e.g. `ERROR [terraform parser] ... err="..."`.
+        for line in stderr.splitlines():
+            if "\tERROR\t" in line:
+                match = re.search(r'file_path="([^"]*)".*err="([^"]*)', line)
+                return f"could not parse {match[1]}: {match[2]}" if match else line.split("\tERROR\t", 1)[1]
+        return ""
+
     def parse(self, data, root):
         findings, passed = [], 0
         for result in data.get("Results") or []:
@@ -86,14 +100,19 @@ class TFLint:
     url = "https://github.com/terraform-linters/tflint#installation"
 
     def command(self, root, exclude):
-        return ["tflint", "--recursive", "--format", "json", "--chdir", root]
+        # Run inside root (see run()), so file names come back relative to it. tflint has no exclude
+        # option; findings in the report folder are dropped in run().
+        return ["tflint", "--recursive", "--format", "json"]
+
+    def errors(self, data, stderr):
+        lines = [line for e in data.get("errors") or [] for line in e["message"].splitlines() if line.strip()]
+        return next((line for line in lines if ".tf:" in line), lines[0]) if lines else ""
 
     def parse(self, data, root):
-        # With --chdir, tflint reports file names relative to our working directory.
         findings = [
             Finding(
                 self.name, i["rule"]["name"], TFLINT_SEVERITY.get(i["rule"]["severity"]),
-                relative(i["range"]["filename"], root), first_line(i["range"]["start"]["line"]),
+                os.path.normpath(i["range"]["filename"]), first_line(i["range"]["start"]["line"]),
                 i["message"], i["rule"].get("link", ""),
             )
             for i in data.get("issues") or []
@@ -110,20 +129,38 @@ def version(executable):
     return match.group(0) if match else "unknown"
 
 
+TIMEOUT = 900  # seconds per scanner
+
+
 def run(scanner, root, exclude):
-    """Run one scanner. A missing scanner is skipped; output that isn't valid JSON is a failure."""
+    """Run one scanner. A missing scanner is skipped. It has failed when its output isn't valid JSON or
+    when it reports files it could not parse; findings from the files it did read are kept."""
     result = Result(scanner.name)
     if not shutil.which(scanner.name):
         result.status, result.message = "skipped", f"{scanner.name} not found on PATH"
         return result
     result.version = version(scanner.name)
-    proc = subprocess.run(scanner.command(root, exclude), capture_output=True, text=True, check=False)
     try:
-        result.findings, result.passed = scanner.parse(json.loads(proc.stdout), root)
-    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        proc = subprocess.run(scanner.command(root, exclude), cwd=root, capture_output=True, text=True,
+                              timeout=TIMEOUT, check=False)
+        data = json.loads(proc.stdout)
+    except subprocess.TimeoutExpired:
+        result.status, result.message = "failed", f"timed out after {TIMEOUT} seconds"
+        return result
+    except ValueError:
         stderr = proc.stderr.strip().splitlines()
+        result.status, result.message = "failed", stderr[-1] if stderr else "no JSON output"
+        return result
+    try:
+        findings, result.passed = scanner.parse(data, root)
+        result.message = scanner.errors(data, proc.stderr)
+    except (KeyError, TypeError, AttributeError, IndexError) as error:
+        result.status, result.message = "failed", f"unexpected JSON ({error!r})"
+        return result
+    out = os.path.relpath(exclude, root)
+    result.findings = [f for f in findings if f.file != out and not f.file.startswith(out + os.sep)]
+    if result.message:
         result.status = "failed"
-        result.message = stderr[-1] if stderr else f"unreadable output ({error!r})"
     return result
 
 

@@ -79,7 +79,7 @@ def render(report):
     findings, unrated, scanners = report["findings"], report["unrated"], report["scanners"]
     problems = [s for s in scanners if s["status"] != "ok"]
     banner = "".join(f'<p class="banner"><b>{escape(s["name"])} {escape(s["status"])}:</b> {escape(s["message"])}. '
-                     "Its findings are missing from this report.</p>\n" for s in problems)
+                     "Its findings are missing or incomplete in this report.</p>\n" for s in problems)
     return PAGE.substitute(
         name=escape(Path(report["root"]).name),
         root=escape(report["root"]),

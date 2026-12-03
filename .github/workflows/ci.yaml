@@ -41,3 +41,8 @@ jobs:
 
       - name: Run the tests against the installed CLI
         run: python -m pytest -rs
+
+      - name: Run the explanation tests without the ai extra
+        run: |
+          uv pip uninstall -p "$RUNNER_TEMP/venv/bin/python" openai
+          python -m pytest -rs tests/test_explain.py

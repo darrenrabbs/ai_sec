@@ -39,7 +39,8 @@ ai_sec run .
 ```
 
 This scans the current folder and writes `ai_sec_report/report.html` and `report.json`. Use
-`--out DIR` to write somewhere else; that folder is never scanned. Here is a run with Trivy on
+`--out DIR` to write somewhere else (inside or beside the scanned folder); that folder is never
+scanned. Here is a run with Trivy on
 this repo's test fixture (`ai_sec run tests/fixtures/terraform`):
 
 ```
@@ -68,7 +69,8 @@ Report: ai_sec_report/report.html (data: report.json)
 ## What the output means
 
 - **Scanner lines** show each scanner's version and whether it ran (`ok`), was `skipped`
-  (not on PATH), or `failed` (with the last line of its error). The other scanners still run.
+  (not on PATH), or `failed` (with its error). A scanner that couldn't parse a file has failed, and
+  its findings from the other files are kept. The other scanners still run.
 - **Rated findings** are ranked by severity (CRITICAL, HIGH, MEDIUM, LOW, INFO), then file and
   line. Fix from the top. Severities come from the scanners; TFLint's are mapped as error →
   MEDIUM, warning → LOW, notice → INFO.
