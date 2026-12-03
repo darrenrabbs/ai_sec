@@ -18,7 +18,7 @@ jobs:
       AI_SEC_MODEL: ${{ vars.AI_SEC_MODEL || 'gpt-5.4-mini' }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install the scanners
         run: |
