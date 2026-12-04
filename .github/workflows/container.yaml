@@ -76,6 +76,31 @@ jobs:
       - name: fail_on high failed the step
         run: test "${{ steps.gate.outcome }}" = failure
 
+      - name: Action with scanners trivy
+        uses: ./.github/actions/ai_sec
+        with:
+          path: tests/fixtures/terraform
+          image: ai_sec:test
+          scanners: trivy
+      - name: The report contains only Trivy
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          r = json.load(open("ai_sec_report/report.json"))
+          names = [s["name"] for s in r["scanners"]]
+          found = {f["scanner"] for f in r["findings"] + r["unrated"]}
+          print(f"scanners: {names}; findings from: {sorted(found)}")
+          sys.exit(0 if names == ["trivy"] and found == {"trivy"} else 1)
+          EOF
+          ! grep -qiE 'checkov|tflint' ai_sec_report/report.html
+
+      - name: The README's docker run command works
+        # The same command as the README, with the image built above.
+        run: |
+          cp -r tests/fixtures/terraform "$RUNNER_TEMP/repo" && cd "$RUNNER_TEMP/repo"
+          docker run --rm -v "$PWD:/work" ai_sec:test run .
+          test -s ai_sec_report/report.html && test -s ai_sec_report/report.json
+
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: image

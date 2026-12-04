@@ -28,15 +28,17 @@ def cli():
               help="Directory for report.json and report.html. It is never scanned.")
 @click.option("--explain", "explain_count", default=5, show_default=True, type=click.IntRange(min=0),
               help="Explain the top N findings with AI (needs the ai extra, OPENAI_API_KEY and AI_SEC_MODEL). 0 turns it off.")
-def run(path, out, explain_count):
-    """Scan PATH with checkov, trivy and tflint, whichever are on PATH."""
+@click.option("--scanners", "chosen", default=",".join(s.name for s in scanners.SCANNERS), show_default=True,
+              callback=lambda ctx, param, value: choose(value), help="Comma-separated scanners to run.")
+def run(path, out, explain_count, chosen):
+    """Scan PATH with the chosen scanners that are on PATH."""
     root, out_dir = Path(path).resolve(), Path(out).resolve()
     if out_dir == root or out_dir in root.parents:
         raise click.UsageError("--out must be a folder inside or beside PATH, not PATH itself or a parent of it.")
     click.echo(f"ai_sec {version('ai_sec')} scanning {shown(path)}")
-    results = [scanners.run(scanner, str(root), str(out_dir)) for scanner in scanners.SCANNERS]
-    for scanner, result in zip(scanners.SCANNERS, results):
-        click.echo(scanner_line(result, scanner.url))
+    results = [scanners.run(scanner, str(root), str(out_dir)) for scanner in chosen]
+    for result in results:
+        click.echo(scanner_line(result))
     if all(r.status == "skipped" for r in results):
         click.echo("No scanner found on PATH. Install one of the above; Trivy gives severities.", err=True)
         sys.exit(2)
@@ -70,15 +72,25 @@ def run(path, out, explain_count):
     click.echo(f"\nReport: {Path(out) / 'report.html'} (data: report.json)")
 
 
+def choose(value):
+    """The scanners named in --scanners, in the usual order."""
+    names = {n.strip().lower() for n in value.split(",") if n.strip()}
+    valid = [s.name for s in scanners.SCANNERS]
+    if not names or names - set(valid):
+        unknown = ", ".join(sorted(names - set(valid))) or "none given"
+        raise click.BadParameter(f"{unknown}. Valid names: {', '.join(valid)}.")
+    return [s for s in scanners.SCANNERS if s.name in names]
+
+
 def shown(path):
     """The scan path as typed, or only its folder name when it is absolute or '.'."""
     p = Path(path)
     return p.resolve().name if p.is_absolute() or p == Path(".") else str(p)
 
 
-def scanner_line(result, url):
+def scanner_line(result):
     if result.status == "skipped":
-        return f"  {result.name:<8} skipped: {result.message} (install: {url})"
+        return f"  {result.name:<8} skipped: {result.message}"
     if result.status == "failed":
         return f"  {result.name:<8} {result.version:<8} failed: {result.message}"
     return f"  {result.name:<8} {result.version:<8} ok: {len(result.findings)} findings, {result.passed} passed"

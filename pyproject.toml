@@ -18,6 +18,11 @@ classifiers = [
 ]
 dependencies = ["click>=8.1.7"]
 
+[project.urls]
+Homepage = "https://darrenrabbitt.com/writing/ai-sec/"
+Source = "https://github.com/darrenrabbs/ai_sec"
+Issues = "https://github.com/darrenrabbs/ai_sec/issues"
+
 [project.optional-dependencies]
 ai = ["openai>=1.55.3"]
 
