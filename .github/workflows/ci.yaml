@@ -1,99 +1,52 @@
-name: CI/CD Dev
+name: CI
 
 on:
   push:
-    branches-ignore:
-      - main # Ignore pushes to the main branch
   pull_request:
-    branches-ignore:
-      - main
 
 jobs:
-  lint_and_test:
+  test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: [3.10.14, 3.11, 3.12] # Test on multiple Python versions
+        python: ["3.11", "3.15"]
+        resolution: [lowest-direct, highest]
+    env:
+      # The AI test runs only when this secret is set; it is skipped otherwise.
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      AI_SEC_MODEL: ${{ vars.AI_SEC_MODEL || 'gpt-5.4-mini' }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install Poetry
-        run: |
-          curl -sSL https://install.python-poetry.org | python3 -
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Install the scanners
+        # Trivy and TFLint at the versions the container image pins.
         shell: bash
-
-      - name: Cache Poetry dependencies
-        uses: actions/cache@v3
-        with:
-          path: ~/.cache/pypoetry
-          key: ${{ runner.os }}-poetry-${{ hashFiles('**/poetry.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-poetry-
-
-      - name: Install dependencies
         run: |
-          poetry install
-        shell: bash
+          pipx install checkov
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.77.0
+          curl -sfLo "$RUNNER_TEMP/tflint.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip
+          sudo unzip -o -d /usr/local/bin "$RUNNER_TEMP/tflint.zip" tflint
+          checkov --version && trivy --version && tflint --version
 
-      - name: Run flake8
+      - run: uv run ruff check
+      - run: uv build
+
+      - name: Install the wheel in a fresh venv
+        # Resolve the package's own dependencies at their lower bounds (or newest), then add the wheel.
         run: |
-          poetry run flake8 src
-        shell: bash
+          uv venv -p ${{ matrix.python }} "$RUNNER_TEMP/venv"
+          uv pip compile pyproject.toml --extra ai --resolution ${{ matrix.resolution }} \
+            -p ${{ matrix.python }} -o "$RUNNER_TEMP/requirements.txt"
+          uv pip install -p "$RUNNER_TEMP/venv/bin/python" -r "$RUNNER_TEMP/requirements.txt" pytest
+          uv pip install -p "$RUNNER_TEMP/venv/bin/python" --no-deps dist/*.whl
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
-      - name: Run bandit
+      - name: Run the tests against the installed CLI
+        run: python -m pytest -rs
+
+      - name: Run the explanation tests without the ai extra
         run: |
-          poetry run bandit -r src --exclude tests
-        shell: bash
-
-      - name: Run mypy
-        run: |
-          poetry run mypy src
-        shell: bash
-
-      - name: Run tests
-        run: |
-          poetry run pytest -v
-        shell: bash
-
-  release:
-    runs-on: ubuntu-latest
-    needs: lint_and_test
-    if: success() # Only proceed if the previous job succeeds
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3 # Updated to v3
-        with:
-          token: ${{ secrets.PAT_TOKEN }} # Ensure the PAT token is provided here
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: 3.10.14 # Use the specified version for publishing
-
-      - name: Install Poetry
-        run: |
-          curl -sSL https://install.python-poetry.org | python3 -
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-        shell: bash
-
-      - name: Install dependencies
-        run: |
-          poetry install
-        shell: bash
-
-      - name: Publish to PyPI
-        run: |
-          poetry config repositories.pypi https://upload.pypi.org/legacy/
-          poetry config pypi-token.pypi ${{ secrets.PYPI_TOKEN }}
-          poetry publish --build --repository pypi
-        env:
-          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
-        shell: bash
+          uv pip uninstall -p "$RUNNER_TEMP/venv/bin/python" openai
+          python -m pytest -rs tests/test_explain.py

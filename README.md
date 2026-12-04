@@ -1,203 +1,118 @@
-# AI_Sec
+# ai_sec
 
-AI_Sec is a powerful command-line tool for linting, security scanning, and reporting on infrastructure-as-code (IaC) such as Terraform and CloudFormation. It supports a variety of linters and security checkers, making it an essential tool for maintaining high-quality infrastructure code, with a focus on best practices and security.
+Run the infrastructure-as-code scanners you already have, and get one ranked list of what
+they found: file, line, rule and severity. Optionally, AI explains the worst few in plain English.
 
-## Table of Contents
+ai_sec doesn't scan anything itself. It runs [Trivy](https://trivy.dev),
+[Checkov](https://www.checkov.io) and [TFLint](https://github.com/terraform-linters/tflint)
+(whichever are on your PATH) and merges their results.
 
-- [Motivation](#motivation)
-- [Python Versions](#python-versions)
-- [Features](#features)
-- [Installation](#installation)
-  - [Option 1: Using a Virtual Environment and Symbolic Links](#option-1-using-a-virtual-environment-and-symbolic-links)
-  - [Option 2: Installing Directly to System Python](#option-2-installing-directly-to-system-python)
-- [Setting Up](#setting-up)
-- [Commands](#commands)
-- [Sample Configuration](#sample-configuration)
-- [Contact](#contact)
+## Install
 
-## Motivation
-
-Managing infrastructure code in a secure and scalable way is essential, especially with the rise of cloud-native technologies. AI_Sec was developed to automate the process of ensuring that your infrastructure code adheres to best practices by utilizing various linters and security scanners, generating detailed reports to highlight issues.
-
-AI_Sec ensures that your infrastructure is both secure and follows the necessary guidelines by default using **Checkov**, while also supporting other popular linters such as **TFLint** and **TFSec**. The tool is designed to work with IaC frameworks like **Terraform** and **CloudFormation**, giving you comprehensive coverage.
-
-## Python Versions
-
-This project supports Python versions specified in the `pyproject.toml` file:
-
-```toml
-[tool.poetry.dependencies]
-python = ">=3.10,<4.0"
-```
-
-## Features
-
-- **Lint Terraform and CloudFormation Code**: Support for Checkov by default, with optional support for TFLint (v0.53.0) and TFSec (v1.28.0).
-- **Security Scanning**: Detect vulnerabilities in your infrastructure code using popular security tools.
-- **Customizable Reports**: Generate detailed reports in JSON or HTML format.
-- **Dashboard for Issue Navigation**: Navigate and explore identified issues through an interactive dashboard. The dashboard categorizes and presents issues by severity, linter type, and more, providing an easy way to investigate and resolve problems.
-
-- **Configurable Color Scheme**: Customize the color scheme for different severity levels (CRITICAL, HIGH, MEDIUM, LOW, INFO).
-- **AI-Generated Insights**: Automatically infer severity and context for high-severity issues using OpenAI.
-- **Caching for AI Responses**: To reduce repeated calls to OpenAI, Ai_sec caches AI-generated insights for faster subsequent runs.
-- **Modular Linter Support**: Easily enable or disable linters through the configuration file.
-
-## Installation
-
-Ensure you are using Python 3.10 or above.
-
-### Option 1: Using a Virtual Environment and Symbolic Links
-
-1. **Ensure Python Version**
-
-   - Verify you have Python 3.10 or later:
-     ```bash
-     python --version
-     ```
-
-2. **Create and Activate Virtual Environment**
-
-   - **Create**:
-
-     ```bash
-     python -m venv myenv
-     ```
-
-   - **Activate**:
-     - **Windows**:
-       ```bash
-       myenv\\Scripts\\activate
-       ```
-     - **macOS/Linux**:
-       ```bash
-       source myenv/bin/activate
-       ```
-
-3. **Install Ai_sec**
-   ```bash
-   pip install ai_sec
-   ```
-
-### Option 2: Installing Directly to System Python
-
-1. **Ensure Python Version**
-
-   - Verify you have Python 3.10 or later:
-     ```bash
-     python --version
-     ```
-
-2. **Install AI_Sec**
-   ```bash
-   python -m pip install ai_sec
-   ```
-
-### Setting Up
-
-To configure AI_Sec, follow these steps:
-
-1. You can export the default config by running `ai_sec export-config`.
-
-2. The default configuration file will be exported to `~/.ai_sec/config.yaml`.
-
-3. By default, Checkov is the main linter used, but you can enable TFLint and TFSec as needed if you have them installed.
-
-4. Edit the `config.yaml` file to enable/disable linters and set the report output format.
-
-## Sample Configuration
-
-Here’s the default `config.yaml`
-Before running AI_Sec, you need to set up the default configuration file. You can automatically export the default configuration to the `~/.ai_sec/config.yaml` directory by running the following command:
+Python 3.11 or newer.
 
 ```bash
-ai_sec export-config
+pipx install ai-sec        # or: uv tool install ai-sec
 ```
+
+Then install at least one scanner. Start with Trivy, because it gives every finding a severity:
+
+```bash
+brew install trivy         # other platforms: https://trivy.dev/docs/latest/getting-started/installation/
+```
+
+Checkov and TFLint are optional extras:
+
+```bash
+pipx install checkov       # https://www.checkov.io/2.Basics/Installing%20Checkov.html
+```
+
+For TFLint, follow https://github.com/terraform-linters/tflint#installation.
+
+Without its AWS plugin (`tflint --init` with a `.tflint.hcl` that enables it), TFLint mostly
+reports style issues.
+
+## Run
+
+```bash
+ai_sec run .
+```
+
+This scans the current folder and writes `ai_sec_report/report.html` and `report.json`. Use
+`--out DIR` to write somewhere else (inside or beside the scanned folder); that folder is never
+scanned. Here is a run with Trivy on
+this repo's test fixture (`ai_sec run tests/fixtures/terraform`):
+
+```
+ai_sec 0.2.0 scanning tests/fixtures/terraform
+  trivy    0.76.2   ok: 12 findings, 69 passed
+  checkov  skipped: checkov not found on PATH (install: https://www.checkov.io/2.Basics/Installing%20Checkov.html)
+  tflint   skipped: tflint not found on PATH (install: https://github.com/terraform-linters/tflint#installation)
+
+CRITICAL 0  HIGH 8  MEDIUM 1  LOW 3  INFO 0  Unrated 0
+
+Top 10 of 12 rated findings:
+  HIGH      main.tf:9  AWS-0086  S3 Access block should block public ACL
+  HIGH      main.tf:9  AWS-0087  S3 Access block should block public policy
+  HIGH      main.tf:9  AWS-0091  S3 Access Block should Ignore Public ACL
+  HIGH      main.tf:9  AWS-0093  S3 Access block should restrict public bucket to limit access
+  HIGH      main.tf:9  AWS-0132  S3 encryption should use Customer Managed Keys
+  HIGH      main.tf:21  AWS-0107  Security groups should not allow unrestricted ingress to SSH or RDP from any IP address.
+  HIGH      main.tf:25  AWS-0028  aws_instance should activate session tokens for Instance Metadata Service.
+  HIGH      main.tf:25  AWS-0131  Instance with unencrypted block device.
+  MEDIUM    main.tf:9  AWS-0090  S3 Data should be versioned
+  LOW       main.tf:9  AWS-0089  S3 Bucket Logging
+
+Report: ai_sec_report/report.html (data: report.json)
+```
+
+## What the output means
+
+- **Scanner lines** show each scanner's version and whether it ran (`ok`), was `skipped`
+  (not on PATH), or `failed` (with its error). A scanner that couldn't parse a file has failed, and
+  its findings from the other files are kept. The other scanners still run.
+- **Rated findings** are ranked by severity (CRITICAL, HIGH, MEDIUM, LOW, INFO), then file and
+  line. Fix from the top. Severities come from the scanners; TFLint's are mapped as error →
+  MEDIUM, warning → LOW, notice → INFO.
+- **Unrated (Checkov has no open-source severities)** is a separate list, sorted by file and
+  line. Open-source Checkov doesn't rate its findings, so they are never mixed into the ranking.
+  Run Trivy alongside Checkov to get severities.
+- Findings from different scanners on the same line are listed next to each other, not merged.
+- `report.html` is one self-contained file: open it offline, attach it to a PR or email it.
+  Click a severity to filter, or a column heading to sort.
+- The exit code is 0 when at least one scanner is on PATH (even if it failed), and 2 when none is.
+
+## In GitHub Actions
 
 ```yaml
-linters:
-  tflint:
-    enabled: false
-  tfsec:
-    enabled: false
-  checkov:
-    enabled: true
-    framework: terraform # Default framework can also be Cloudformation
-output:
-  format: json
-  save_to: ./reports/report.json
-color_scheme:
-  CRITICAL: "#FF6F61"
-  HIGH: "#FFA07A"
-  MEDIUM: "#FFD700"
-  LOW: "#90EE90"
-  INFO: "#B0C4DE"
+- uses: actions/checkout@v7
+- uses: darrenrabbs/ai_sec/.github/actions/ai_sec@v0.2.0
+  with:
+    path: infra            # default: the whole repository
+    fail_on: high          # none (default), critical, high, medium or low
 ```
 
-## Open AI Insights
+This runs the `ghcr.io/darrenrabbs/ai_sec` image (ai_sec with Trivy and TFLint), uploads
+`report.html` and `report.json` as an artifact, and writes the scanner lines, counts and top 10 to
+the job summary. With `fail_on`, the job fails when there is a finding at that severity or above.
+For explanations, also pass `explain`, `openai_api_key` and `ai_sec_model`.
 
-AI_Sec integrates with OpenAI to provide enhanced insights on infrastructure issues. This includes determining the severity of issues and providing additional context and resolution suggestions for critical and high-severity issues. These insights can be particularly useful in understanding the nature of the problems and how to resolve them.
+## Optional: AI explanations
 
-### How to Enable OpenAI Insights
+```bash
+pipx install 'ai-sec[ai]'                 # or: uv tool install 'ai-sec[ai]'
+export OPENAI_API_KEY=...                 # your key
+export AI_SEC_MODEL=gpt-5.4-mini          # any chat model your endpoint offers; there is no default
+export OPENAI_BASE_URL=http://localhost:11434/v1   # optional: any OpenAI-compatible endpoint, e.g. Ollama
+ai_sec run .
+```
 
-To enable OpenAI insights, you will need an API key from OpenAI
+ai_sec makes one request for the top 5 findings (`--explain N` to change it, `--explain 0` to turn
+it off) and adds a short "risk, then fix" explanation to each. The top 3 are printed; all of them
+are in the report. Explanations never change severity, order or counts. If anything goes wrong
+(no extra, bad key, timeout after 60 seconds, unreadable reply) you get one warning line and the
+report is written as usual.
 
-1. Set the OpenAI API Key: You must set an environment variable OPENAI_API_KEY with your OpenAI API key.
-   You can export it in your terminal before running the tool:
-   bash`   export OPENAI_API_KEY="your-openai-api-key"`
-2. Enable OpenAI Insights in the Configuration: Ensure that the OpenAI integration is enabled in the configuration file. By default, if the API key is set, the insights will automatically be enabled when issues are found.
-
-### How OpenAI Insights Work
-
-When a linter detects an issue, AI_Sec sends a request to OpenAI to analyze the issue and provide:
-
-**Severity**: The issue’s severity level (CRITICAL, HIGH, MEDIUM, or LOW).
-**Context and Resolution**: For critical and high-severity issues, additional context and resolution suggestions will be provided.
-
-These insights are added to the linting report and can be viewed in the AI_Sec Dashboard.
-
-### Caching of OpenAI Responses
-
-To avoid repeated API calls and improve performance, OpenAI responses are cached locally. The cache is created in the user’s home directory under ~/.ai_sec/openai_cache.json. This means if the same issue is analyzed multiple times, the tool will retrieve the result from the cache instead of querying OpenAI again.
-
-Note: The cache key is generated based on the issue description and the framework used, so identical issues will have the same result retrieved from the cache.
-
-### Important Considerations
-
-**API Limits**: Depending on your OpenAI subscription, you may have limits on the number of requests. Using the cache can help minimize the number of API calls.
-**Performance**: Querying OpenAI can add some additional time to the analysis, especially for large codebases or complex issues. The caching system helps mitigate this for repeated runs.
-**Error Handling**: If an error occurs while querying OpenAI (e.g., invalid API key, connection issues), the tool will log the error and continue running without OpenAI insights.
-
-## Commands
-
-Here are some useful commands to interact with AI_Sec:
-
-- `ai_sec run <path>`: Run the linters on the specified path and generate a report.
-- `ai_sec export-config` - exports default config
-
-### Cost Estimation
-
-This tool uses the OpenAI API to derive insights. Below is an estimate of the cost per issue scanned:
-
-- **Model**: gpt-4
-- **Average tokens per issue**: ~300 tokens (200 input + 100 output)
-- **Estimated cost per issue**: $0.012 (1.2 cents)
-- **Example cost**:
-  - 100 issues: ~$1.20
-  - 1,000 issues: ~$12.00
-
-If using **gpt-3.5-turbo**, the cost per issue is significantly lower:
-
-- **Estimated cost per issue**: $0.0005 (0.05 cents)
-- **Example cost**:
-  - 100 issues: ~$0.05
-  - 1,000 issues: ~$0.50
-
-Costs may vary slightly depending on the length of the issue descriptions and the responses generated. For the latest pricing details, visit the [OpenAI pricing page](https://openai.com/pricing).
-
-## Changelog
-
-For detailed information about changes in each version, see the [Changelog](CHANGELOG.md).
-
-## Contact
-
-If you encounter any issues or have any suggestions, please feel free to send them to dev@darrenrabbitt.com. Thank you for your support!
+**What is sent to the model:** for each of those findings, its rule ID, title, severity,
+`file:line`, and up to 20 lines of the source file around that line. Nothing else is sent, and
+nothing is sent unless both `OPENAI_API_KEY` and `AI_SEC_MODEL` are set.

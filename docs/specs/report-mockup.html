@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-sec report · tests/terraform</title>
+<style>
+:root{--bg:#fff;--fg:#1d1f23;--mute:#6a707a;--line:#e6e8eb;--soft:#f6f7f9;
+--critical:#b42318;--high:#c4320a;--medium:#b54708;--low:#3b6fb6;--info:#6a707a;--unrated:#6a707a}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--fg:#e8eaed;--mute:#9aa0a8;--line:#2b2f36;--soft:#1e2126;
+--critical:#f97066;--high:#fb8a5a;--medium:#fdb022;--low:#84adff;--info:#9aa0a8;--unrated:#9aa0a8}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1100px;padding:32px 24px;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:32px 0 4px}
+.meta{color:var(--mute);margin:4px 0 16px}
+ul.scanners{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}
+ul.scanners li{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--mute)}
+ul.scanners b{color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:inherit;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.chip.off{opacity:.35}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th:nth-child(1){width:96px}th:nth-child(2){width:120px}th:nth-child(4){width:84px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line);padding:8px;cursor:pointer;user-select:none}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td a{color:var(--mute);font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.loc{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+.sc{color:var(--mute)}
+.sev{font-weight:600;font-size:12px;letter-spacing:.02em}
+.sev.critical{color:var(--critical)}.sev.high{color:var(--high)}.sev.medium{color:var(--medium)}
+.sev.low{color:var(--low)}.sev.info,.sev.unrated{color:var(--info)}
+.note{color:var(--mute);margin:0 0 8px}
+</style>
+</head>
+<body>
+<h1>ai-sec report</h1>
+<p class="meta"><code>tests/terraform</code> · 3 Dec 2026, 14:06 · 14 ranked findings, 13 unrated</p>
+<ul class="scanners"><li><b>trivy</b> 0.xx · ran · 12 findings</li><li><b>checkov</b> 3.4.14 · ran · 13 findings (unrated), 6 passed</li><li><b>tflint</b> 0.xx · ran · 2 findings</li></ul>
+
+<div class="chips"><button class="chip sev critical" data-f="CRITICAL">CRITICAL 0</button> <button class="chip sev high" data-f="HIGH">HIGH 9</button> <button class="chip sev medium" data-f="MEDIUM">MEDIUM 2</button> <button class="chip sev low" data-f="LOW">LOW 3</button> <button class="chip sev info" data-f="INFO">INFO 0</button></div>
+<table id="ranked">
+<thead><tr><th>Severity</th><th>Location</th><th>Finding</th><th>Scanner</th></tr></thead>
+<tbody>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:5</td><td>Instance with unencrypted block device.<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/ec2/enable-at-rest-encryption/">aws-ec2-enable-at-rest-encryption</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:5</td><td>aws_instance should activate session tokens for Instance Metadata Service.<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/ec2/enforce-http-token-imds/">aws-ec2-enforce-http-token-imds</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:10</td><td>S3 Access block should block public ACL<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/block-public-acls/">aws-s3-block-public-acls</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:10</td><td>S3 Access block should block public policy<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/block-public-policy/">aws-s3-block-public-policy</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:10</td><td>Unencrypted S3 bucket.<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/enable-bucket-encryption/">aws-s3-enable-bucket-encryption</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:10</td><td>S3 encryption should use Customer Managed Keys<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/encryption-customer-key/">aws-s3-encryption-customer-key</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:10</td><td>S3 Access Block should Ignore Public Acl<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/ignore-public-acls/">aws-s3-ignore-public-acls</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:10</td><td>S3 Access block should restrict public bucket to limit access<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/no-public-buckets/">aws-s3-no-public-buckets</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="HIGH"><td><span class="sev high">HIGH</span></td><td class="loc">main.tf:12</td><td>S3 Buckets not publicly accessible through ACL.<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/no-public-access-with-acl/">aws-s3-no-public-access-with-acl</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="MEDIUM"><td><span class="sev medium">MEDIUM</span></td><td class="loc">main.tf:10</td><td>S3 Bucket does not have logging enabled.<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/enable-bucket-logging/">aws-s3-enable-bucket-logging</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="MEDIUM"><td><span class="sev medium">MEDIUM</span></td><td class="loc">main.tf:10</td><td>S3 Data should be versioned<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/enable-versioning/">aws-s3-enable-versioning</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="LOW"><td><span class="sev low">LOW</span></td><td class="loc">main.tf:1</td><td>terraform &quot;required_version&quot; attribute is required<br><a href="https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.9.1/docs/rules/terraform_required_version.md">terraform_required_version</a></td><td class="sc">tflint</td></tr>
+<tr data-sev="LOW"><td><span class="sev low">LOW</span></td><td class="loc">main.tf:10</td><td>S3 buckets should each define an aws_s3_bucket_public_access_block<br><a href="https://aquasecurity.github.io/tfsec/v1.28.10/checks/aws/s3/specify-public-access-block/">aws-s3-specify-public-access-block</a></td><td class="sc">trivy</td></tr>
+<tr data-sev="LOW"><td><span class="sev low">LOW</span></td><td class="loc">main.tf:10</td><td>Missing version constraint for provider &quot;aws&quot; in `required_providers`<br><a href="https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.9.1/docs/rules/terraform_required_providers.md">terraform_required_providers</a></td><td class="sc">tflint</td></tr>
+</tbody>
+</table>
+
+<h2>Unrated (Checkov has no open-source severities)</h2>
+<p class="note">13 findings, sorted by file and line. Run Trivy alongside Checkov to get severities.</p>
+<table>
+<thead><tr><th>Severity</th><th>Location</th><th>Finding</th><th>Scanner</th></tr></thead>
+<tbody>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:5</td><td>Ensure Instance Metadata Service Version 1 is not enabled (aws_instance.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-31">bc-aws-general-31</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:5</td><td>Ensure that detailed monitoring is enabled for EC2 instances (aws_instance.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/ensure-that-detailed-monitoring-is-enabled-for-ec2-instances">ensure-that-detailed-monitoring-is-enabled-for-ec2-instances</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:5</td><td>Ensure that EC2 is EBS optimized (aws_instance.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-ec2-is-ebs-optimized">ensure-that-ec2-is-ebs-optimized</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:5</td><td>Ensure all data stored in the Launch configuration or instance Elastic Blocks Store is securely encrypted (aws_instance.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/general-13">general-13</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:5</td><td>Ensure an IAM role is attached to EC2 instance (aws_instance.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/ensure-an-iam-role-is-attached-to-ec2-instance">ensure-an-iam-role-is-attached-to-ec2-instance</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure S3 buckets should have event notifications enabled (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-62">bc-aws-2-62</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure that S3 bucket has a Public Access block (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/s3-bucket-should-have-public-access-blocks-defaults-to-false-if-the-public-access-block-is-not-attached">s3-bucket-should-have-public-access-blocks-defaults-to-false-if-the-public-access-block-is-not-attached</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>S3 Bucket has an ACL defined which allows public READ access. (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-1-acl-read-permissions-everyone">s3-1-acl-read-permissions-everyone</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure that an S3 bucket has a lifecycle configuration (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-61">bc-aws-2-61</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure the S3 bucket has access logging enabled (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-13-enable-logging">s3-13-enable-logging</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure that S3 buckets are encrypted with KMS by default (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-buckets-are-encrypted-with-kms-by-default">ensure-that-s3-buckets-are-encrypted-with-kms-by-default</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure that S3 bucket has cross-region replication enabled (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-bucket-has-cross-region-replication-enabled">ensure-that-s3-bucket-has-cross-region-replication-enabled</a></td><td class="sc">checkov</td></tr>
+<tr data-sev="UNRATED"><td><span class="sev unrated">UNRATED</span></td><td class="loc">main.tf:10</td><td>Ensure all data stored in the S3 bucket have versioning enabled (aws_s3_bucket.example)<br><a href="https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-16-enable-versioning">s3-16-enable-versioning</a></td><td class="sc">checkov</td></tr>
+</tbody>
+</table>
+
+<script>
+const off = new Set(), ord = {CRITICAL:0, HIGH:1, MEDIUM:2, LOW:3, INFO:4, UNRATED:5};
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  off.has(c.dataset.f) ? off.delete(c.dataset.f) : off.add(c.dataset.f);
+  c.classList.toggle('off');
+  document.querySelectorAll('#ranked tbody tr').forEach(r => r.hidden = off.has(r.dataset.sev));
+});
+document.querySelectorAll('th').forEach((th, i) => th.onclick = () => {
+  const body = th.closest('table').tBodies[0], dir = th.dataset.dir = th.dataset.dir === '1' ? '-1' : '1';
+  const key = r => i === 0 ? ord[r.dataset.sev] : r.cells[i].textContent;
+  [...body.rows].sort((a, b) => String(key(a)).localeCompare(String(key(b)), undefined, {numeric: true}) * dir)
+    .forEach(r => body.append(r));
+});
+</script>
+</body>
+</html>
+

@@ -1,149 +1,103 @@
-name: "AI Sec Linter"
-description: "Run the AI Sec linter for Terraform and Kubernetes configurations to identify security issues."
+name: "ai_sec"
+description: "Run Trivy and TFLint on your infrastructure code and get one ranked report, with an optional severity gate."
 author: "Darren Rabbitt"
 
 inputs:
-  infra_dir:
-    description: "Path to the infrastructure directory to lint."
-    required: true
-  config_path:
-    description: "Path to the config.yaml file. Defaults to './config/config.yaml'."
+  path:
+    description: "Folder to scan, relative to the workspace."
     required: false
-    default: "./config/config.yaml"
-  openai_api_token:
-    description: "OpenAI API token for optional insights."
+    default: "."
+  image:
+    description: "ai_sec container image to run."
+    required: false
+    default: "ghcr.io/darrenrabbs/ai_sec:0.2.0"
+  fail_on:
+    description: "Fail the job if there is a finding at this severity or above: none, critical, high, medium or low."
+    required: false
+    default: "none"
+  explain:
+    description: "Explain the top N findings with AI (needs openai_api_key and ai_sec_model). 0 turns it off."
+    required: false
+    default: "0"
+  openai_api_key:
+    description: "Optional key for an OpenAI-compatible API, for explanations."
     required: false
     default: ""
-  fail_on_critical:
-    description: "Whether to fail the job on critical issues."
-    required: false
-    default: "true"
-  fail_on_high:
-    description: "Whether to fail the job on high issues."
-    required: false
-    default: "false"
-  fail_on_medium:
-    description: "Whether to fail the job on medium issues."
-    required: false
-    default: "false"
-  github_token:
-    description: "Optional GitHub token for deploying static reports to GitHub Pages."
+  ai_sec_model:
+    description: "Optional model name for explanations, e.g. gpt-5.4-mini."
     required: false
     default: ""
 
 runs:
   using: "composite"
   steps:
-    - name: Restore AI Response Cache
-      uses: actions/cache@v3
-      with:
-        path: ~/.ai_sec/openai_cache.json
-        key: ${{ runner.os }}-ai-sec-cache-${{ hashFiles('~/.ai_sec/openai_cache.json') }}
-        restore-keys: |
-          ${{ runner.os }}-ai-sec-cache-
-
-    - name: Run AI Sec Linter
-      uses: docker://darrendev80/ai_sec:latest
+    - name: Run ai_sec
+      shell: bash
       env:
-        INFRA_DIR: "${{ inputs.infra_dir }}"
-        CONFIG_FILE: "${{ inputs.config_path }}"
-        OPENAI_API_KEY: "${{ inputs.openai_api_token }}"
-        AI_SEC_NO_DASH: "true"
-      with:
-        args: |
-          --infra-dir=${{ inputs.infra_dir }}
-          --config-path=${{ inputs.config_path }}
-          --no-dash
+        IMAGE: ${{ inputs.image }}
+        SCAN_PATH: ${{ inputs.path }}
+        EXPLAIN: ${{ inputs.explain }}
+        OPENAI_API_KEY: ${{ inputs.openai_api_key }}
+        AI_SEC_MODEL: ${{ inputs.ai_sec_model }}
+      run: |
+        set -euo pipefail
+        rm -rf ai_sec_report
+        docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e OPENAI_API_KEY -e AI_SEC_MODEL \
+          -v "$GITHUB_WORKSPACE:/work" -w /work \
+          "$IMAGE" run "$SCAN_PATH" --out ai_sec_report --explain "$EXPLAIN"
+        slug=$(printf '%s' "$SCAN_PATH" | tr -c 'A-Za-z0-9_.\n-' '-' | sed 's/^[-.]*//; s/-*$//')
+        echo "ARTIFACT=ai_sec_report${slug:+-$slug}" >> "$GITHUB_ENV"
 
-    - name: Upload AI Sec Report
-      if: ${{ !env.ACT }}
-      uses: actions/upload-artifact@v3
+    - name: Upload the report
+      uses: actions/upload-artifact@v4
       with:
-        name: ai-sec-report
+        name: ${{ env.ARTIFACT }}
         path: |
-          reports/report.json
-          reports/summary_report.json
-          reports/report.html
+          ai_sec_report/report.html
+          ai_sec_report/report.json
+        if-no-files-found: error
+        overwrite: true
 
-    - name: Deploy Static Report to GitHub Pages
-      if: ${{ inputs.github_token != '' }}
+    - name: Write the job summary
+      shell: bash
       run: |
-        # Determine branch-specific directory
-        BRANCH_DIR="${{ github.head_ref }}"
-        if [ -z "$BRANCH_DIR" ]; then
-          BRANCH_DIR="${{ github.ref_name }}"
-        fi
+        python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+        import json, os
+        r = json.load(open("ai_sec_report/report.json"))
+        sev = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
+        cell = lambda s: str(s).replace("|", "\\|").replace("\n", " ")
+        print(f"## ai_sec: {cell(r['root'])}\n\n| Scanner | Version | Status | Findings |\n|---|---|---|---|")
+        for s in r["scanners"]:
+            result = s["count"] if s["status"] == "ok" else f"{s['status']}: {s['message']}"
+            print(f"| {s['name']} | {s['version'] or '-'} | {s['status']} | {cell(result)} |")
+        counts = [f"{x} {sum(f['severity'] == x for f in r['findings'])}" for x in sev]
+        print("\n**" + " · ".join(counts + [f"Unrated {len(r['unrated'])}"]) + "**\n")
+        if r["findings"]:
+            print(f"Top {min(10, len(r['findings']))} of {len(r['findings'])} rated findings:\n")
+            print("| Severity | Location | Rule | Finding |\n|---|---|---|---|")
+            for f in r["findings"][:10]:
+                print(f"| {f['severity']} | `{cell(f['file'])}:{f['line']}` | {cell(f['rule_id'])} | {cell(f['title'])} |")
+        print(f"\nThe full report is in the artifact `{os.environ['ARTIFACT']}`.")
+        EOF
 
-        BUILD_DIR="reports"
-        BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-
-        # Configure Git
-        git config --global user.name "GitHub Action"
-        git config --global user.email "action@github.com"
-
-        # Check if gh-pages branch exists
-        git ls-remote --exit-code --heads https://github.com/${{ github.repository }} gh-pages || {
-          echo "gh-pages branch does not exist. Skipping report publishing."
-          exit 0
-        }
-
-        # Clone the gh-pages branch
-        git clone --depth 1 --branch gh-pages https://github.com/${{ github.repository }} gh-pages || git init gh-pages
-        cd gh-pages
-
-        # Create branch-specific subdirectory and copy reports
-        mkdir -p "$BRANCH_DIR"
-        cp -r "../$BUILD_DIR/"* "$BRANCH_DIR"
-
-        # Commit and push changes
-        git add "$BRANCH_DIR"
-        git commit -m "Deploy reports for branch $BRANCH_DIR"
-        git push --force https://${{ inputs.github_token }}@github.com/${{ github.repository }} gh-pages
-
-        # Output the report URL
-        echo "REPORT_URL=$BASE_URL/$BRANCH_DIR/report.html" >> $GITHUB_ENV
+    - name: Apply the fail_on gate
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.github_token }}
-
-    - name: Save AI Response Cache
-      if: success()
-      uses: actions/cache@v3
-      with:
-        path: ~/.ai_sec/openai_cache.json
-        key: ${{ runner.os }}-ai-sec-cache-${{ hashFiles('~/.ai_sec/openai_cache.json') }}
-
-    - name: Analyze Report (Generate Job Summary)
+        FAIL_ON: ${{ inputs.fail_on }}
       run: |
-        SUMMARY_PATH="reports/summary_report.json"
-        BRANCH_DIR="${{ github.head_ref }}"
-        if [ -z "$BRANCH_DIR" ]; then
-          BRANCH_DIR="${{ github.ref_name }}"
-        fi
-        REPORT_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/$BRANCH_DIR/report.html"
-
-        echo "## AI Sec Linter Results 🚀" >> $GITHUB_STEP_SUMMARY
-
-        if [ -f "$SUMMARY_PATH" ]; then
-          TOTAL_ISSUES=$(jq '.total_issues // 0' $SUMMARY_PATH)
-          CRITICAL_COUNT=$(jq '.by_severity.critical // 0' $SUMMARY_PATH)
-          HIGH_COUNT=$(jq '.by_severity.high // 0' $SUMMARY_PATH)
-          MEDIUM_COUNT=$(jq '.by_severity.medium // 0' $SUMMARY_PATH)
-          LOW_COUNT=$(jq '.by_severity.low // 0' $SUMMARY_PATH)
-          WARNING_COUNT=$(jq '.by_severity.warning // 0' $SUMMARY_PATH)
-
-          echo "| Severity      | Count |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------------|-------|" >> $GITHUB_STEP_SUMMARY
-          echo "| 🛑 **Critical** | $CRITICAL_COUNT |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🟠 **High**     | $HIGH_COUNT |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🟡 **Medium**   | $MEDIUM_COUNT |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🔵 **Low**      | $LOW_COUNT |" >> $GITHUB_STEP_SUMMARY
-          echo "| ⚪ **Warning**  | $WARNING_COUNT |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Total Issues:** $TOTAL_ISSUES" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "[⬇️ View Full Report]($REPORT_URL)" >> $GITHUB_STEP_SUMMARY
-        else
-          echo "No report found. Skipping job summary." >> $GITHUB_STEP_SUMMARY
-        fi
-      shell: bash
+        python3 - <<'EOF'
+        import json, os, sys
+        levels = ["critical", "high", "medium", "low"]
+        fail_on = os.environ["FAIL_ON"].strip().lower()
+        if fail_on == "none":
+            sys.exit(0)
+        if fail_on not in levels:
+            print(f"::error::fail_on must be none, {', '.join(levels)}; got {fail_on!r}")
+            sys.exit(1)
+        blocking = {s.upper() for s in levels[:levels.index(fail_on) + 1]}
+        hits = [f for f in json.load(open("ai_sec_report/report.json"))["findings"] if f["severity"] in blocking]
+        if hits:
+            print(f"::error::{len(hits)} finding(s) at {fail_on.upper()} or above (fail_on: {fail_on})")
+            sys.exit(1)
+        print(f"No findings at {fail_on.upper()} or above.")
+        EOF

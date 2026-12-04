@@ -103,3 +103,8 @@ config/
 
 .history/
 .lh/
+
+# Local history and ai_sec output
+.history/
+.lh/
+ai_sec_report/

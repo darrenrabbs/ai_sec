@@ -35,3 +35,65 @@ Version 0.0.9:
 Bug Fixes:
 • Fixed ordering of issues by severity, ensuring critical issues appear first in the table.
 • Addressed display inconsistencies for UNKNOWN and N/A severity rows.
+
+## [0.1.0] - 2026-12-03
+
+Installs and runs again.
+
+- `openai` is imported only when `OPENAI_API_KEY` is set, so `ai_sec` no longer crashes at startup without it.
+- Ported to the `openai>=1` client. Install it with the new `ai` extra: `pip install "ai-sec[ai]"`.
+- Declared `pydantic>=2`, which was imported but undeclared.
+- Removed `pytest-flask`, `ijson` and `aiofiles` from the runtime dependencies.
+- Dependencies use lower bounds only.
+- Added a build backend, so the sdist reports its real version.
+
+## [0.2.0] - 2026-12-03
+
+A rewrite down to one job: run the IaC scanners you have, merge their findings into one ranked
+list, and optionally explain the worst few. About 450 lines of Python instead of 3,334.
+
+Added
+- Trivy support. Trivy gives severities, so it is the scanner to start with.
+- One ranked list across Trivy, Checkov and TFLint, with Checkov's unrated findings in their own
+  section instead of an AI-guessed severity.
+- `report.html`: one self-contained file with no server, no CDN and no build step.
+- `--explain N`: optional explanations for the top N findings from one call to any
+  OpenAI-compatible endpoint (`pip install 'ai-sec[ai]'`, `OPENAI_API_KEY`, `AI_SEC_MODEL`).
+- End-to-end tests that run the installed CLI against real scanners, and one CI workflow.
+
+Changed
+- The CLI is now `ai_sec run [PATH] [--out DIR] [--explain N]`. The default output folder is
+  `./ai_sec_report`, and it is never scanned. It can't be the scanned folder or a parent of it.
+- A scanner that reports a file it couldn't parse is shown as failed, not as a clean result.
+- Scanners are found on PATH. Checkov is no longer a Python dependency.
+- Mixed repositories are scanned completely; 0.0.9 stopped at the first framework it recognised.
+- Python 3.11 or newer. Built with hatchling, developed with uv and just.
+- The only runtime dependency is click. The `ai` extra adds `openai>=1.55.3` (older versions
+  break with current httpx).
+
+Removed, and why
+- The Dash dashboard, its Flask API and the `--no-dash`, `--host`, `--port`, `--debug` and
+  `--use-reloader` options: a server is too heavy for what is a static report.
+- tfsec: deprecated upstream and folded into Trivy.
+- AI-inferred severity: severity must come from the scanners.
+- The OpenAI response cache in `~/.ai_sec`: one request per run doesn't need one.
+- The YAML config file, `--config`, `export-config` and the colour settings: the scanners on PATH
+  decide what runs, and `--out` is the only setting left.
+- `--output json:path` and `summary_report.json`: replaced by `--out DIR` and one `report.json`.
+- Passed checks listed as findings: the report lists problems only, with a passed count per scanner.
+- Framework detection, the per-scanner models and processors, and the linter factory: each scanner
+  is now one small adapter.
+- Dependencies dash, dash-bootstrap-components, pandas, Jinja2, PyYAML, pydantic, checkov, ijson,
+  aiofiles and pytest-flask.
+- The dev container (`Dockerfile.dev`, `docker-compose.yml`, `entrypoint_dev.sh`), the Makefile and
+  the old CI workflow's PyPI release job.
+
+Container image and GitHub Action
+- `Dockerfile`: `python:3.12-slim` with the ai_sec wheel, Trivy 0.77.0 and TFLint 0.66.0 copied
+  from their official images, and `ENTRYPOINT ["ai_sec"]`. Checkov is optional
+  (`--build-arg CHECKOV=1`). The old entrypoint script, config file and port are gone.
+- `.github/actions/ai_sec`: runs the image on the workspace, uploads `report.html` and
+  `report.json`, writes a job summary, and fails the job with `fail_on: critical|high|medium|low`.
+  The cache, GitHub Pages deploy and `config_path` inputs are gone.
+- `.github/workflows/container.yaml` builds and tests the image on every push, and pushes it to
+  `ghcr.io/darrenrabbs/ai_sec` as `:<version>` and `:latest` on a `v*` tag.

@@ -1,6 +1,0 @@
-[flake8]
-max-line-length = 120
-extend-ignore =
-    W293,
-    W292,
-    E501
