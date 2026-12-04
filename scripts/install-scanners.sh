@@ -22,6 +22,6 @@ curl -sfLo "$tmp/tflint.zip" "https://github.com/terraform-linters/tflint/releas
 $sudo unzip -oq -d "$bin" "$tmp/tflint.zip" tflint
 pipx install checkov
 
-"$bin/trivy" --version | head -1
-"$bin/tflint" --version | head -1
+"$bin/trivy" --version
+"$bin/tflint" --version
 checkov --version
