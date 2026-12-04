@@ -2,6 +2,7 @@
 
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -42,6 +43,7 @@ def first_line(line):
 
 class Checkov:
     name = "checkov"
+    brew = "checkov"
     url = "https://www.checkov.io/2.Basics/Installing%20Checkov.html"
 
     def command(self, root, exclude):
@@ -69,6 +71,7 @@ class Checkov:
 
 class Trivy:
     name = "trivy"
+    brew = "trivy"
     url = "https://trivy.dev/docs/latest/getting-started/installation/"
 
     def command(self, root, exclude):
@@ -97,6 +100,7 @@ class Trivy:
 
 class TFLint:
     name = "tflint"
+    brew = "--cask terraform-linters/tap/tflint"
     url = "https://github.com/terraform-linters/tflint#installation"
 
     def command(self, root, exclude):
@@ -123,6 +127,10 @@ class TFLint:
 SCANNERS = (Trivy(), Checkov(), TFLint())
 
 
+def install_hint(scanner):
+    return f"brew install {scanner.brew}" if platform.system() == "Darwin" else scanner.url
+
+
 def version(executable):
     out = subprocess.run([executable, "--version"], capture_output=True, text=True, check=False).stdout
     match = re.search(r"\d+\.\d+\.\d+", out)
@@ -137,7 +145,7 @@ def run(scanner, root, exclude):
     when it reports files it could not parse; findings from the files it did read are kept."""
     result = Result(scanner.name)
     if not shutil.which(scanner.name):
-        result.status, result.message = "skipped", f"{scanner.name} not found on PATH"
+        result.status, result.message = "skipped", f"{scanner.name} not found on PATH (install: {install_hint(scanner)})"
         return result
     result.version = version(scanner.name)
     try:

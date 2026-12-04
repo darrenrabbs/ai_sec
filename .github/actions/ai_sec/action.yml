@@ -11,6 +11,10 @@ inputs:
     description: "ai_sec container image to run."
     required: false
     default: "ghcr.io/darrenrabbs/ai_sec:0.2.0"
+  scanners:
+    description: "Comma-separated scanners to run: trivy, checkov, tflint. The default image has Trivy and TFLint."
+    required: false
+    default: "trivy,checkov,tflint"
   fail_on:
     description: "Fail the job if there is a finding at this severity or above: none, critical, high, medium or low."
     required: false
@@ -36,6 +40,7 @@ runs:
       env:
         IMAGE: ${{ inputs.image }}
         SCAN_PATH: ${{ inputs.path }}
+        SCANNERS: ${{ inputs.scanners }}
         EXPLAIN: ${{ inputs.explain }}
         OPENAI_API_KEY: ${{ inputs.openai_api_key }}
         AI_SEC_MODEL: ${{ inputs.ai_sec_model }}
@@ -44,7 +49,7 @@ runs:
         rm -rf ai_sec_report
         docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e OPENAI_API_KEY -e AI_SEC_MODEL \
           -v "$GITHUB_WORKSPACE:/work" -w /work \
-          "$IMAGE" run "$SCAN_PATH" --out ai_sec_report --explain "$EXPLAIN"
+          "$IMAGE" run "$SCAN_PATH" --out ai_sec_report --explain "$EXPLAIN" --scanners "$SCANNERS"
         slug=$(printf '%s' "$SCAN_PATH" | tr -c 'A-Za-z0-9_.\n-' '-' | sed 's/^[-.]*//; s/-*$//')
         echo "ARTIFACT=ai_sec_report${slug:+-$slug}" >> "$GITHUB_ENV"
 

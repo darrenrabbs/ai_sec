@@ -5,6 +5,7 @@ Tests for a scanner that isn't on PATH are skipped.
 
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -39,10 +40,10 @@ def path_with(tmp_path, names):
     return f"{Path(AI_SEC).parent}:{bin_dir}:/usr/bin:/bin"
 
 
-def ai_sec(root, out, path=None, cwd=None, **env):
+def ai_sec(root, out, path=None, cwd=None, args=(), **env):
     env = clean_env(**({"PATH": path} if path else {}), **env)
-    run = subprocess.run([AI_SEC, "run", str(root), "--out", str(out)], capture_output=True, text=True, env=env,
-                         cwd=cwd, check=False)
+    run = subprocess.run([AI_SEC, "run", str(root), "--out", str(out), *args], capture_output=True, text=True,
+                         env=env, cwd=cwd, check=False)
     report = out / "report.json"
     return run, json.loads(report.read_text()) if report.exists() else None
 
@@ -244,3 +245,38 @@ def test_scan_path_is_shown_as_typed_never_as_home_path(typed, tmp_path):
     assert report["root"] == ("terraform" if typed == "absolute" else "infra/terraform")
     for text in (run.stdout, (out / "report.json").read_text(), (out / "report.html").read_text()):
         assert str(tmp_path) not in text and str(Path.home()) not in text
+
+
+@needs("trivy", "checkov", "tflint")
+def test_scanners_left_out_appear_nowhere(tmp_path):
+    root = FIXTURES / "terraform"
+    _, full = ai_sec(root, tmp_path / "full")
+    run, report = ai_sec(root, tmp_path / "out", args=["--scanners", "trivy"])
+    assert run.returncode == 0
+    lines = [line.split()[0] for line in run.stdout.splitlines() if line.startswith("  ") and line.split()[0] in SCANNERS]
+    assert lines == ["trivy"]
+    assert [s["name"] for s in report["scanners"]] == ["trivy"]
+    assert {f["scanner"] for f in all_findings(report)} == {"trivy"}
+    full_trivy = next(s for s in full["scanners"] if s["name"] == "trivy")
+    assert report["scanners"][0]["count"] == full_trivy["count"] > 0
+    html = (tmp_path / "out" / "report.html").read_text()
+    assert "<b>trivy</b>" in html and "checkov" not in html.lower() and "tflint" not in html.lower()
+
+
+def test_unknown_scanner_exits_2_and_lists_the_valid_names(tmp_path):
+    run, report = ai_sec(FIXTURES / "terraform", tmp_path / "out", args=["--scanners", "trivy,nope"])
+    assert run.returncode == 2 and report is None
+    assert "nope" in run.stderr and "trivy, checkov, tflint" in run.stderr
+
+
+@needs("checkov")
+def test_a_chosen_scanner_that_is_missing_shows_skipped_with_an_install_hint(tmp_path):
+    run, report = ai_sec(FIXTURES / "terraform", tmp_path / "out", path_with(tmp_path, ["checkov"]),
+                         args=["--scanners", "trivy,checkov"])
+    assert run.returncode == 0
+    hint = "brew install trivy" if platform.system() == "Darwin" else "https://trivy.dev/docs/latest/getting-started/installation/"
+    trivy_line = next(line for line in run.stdout.splitlines() if line.strip().startswith("trivy"))
+    assert trivy_line.endswith(f"skipped: trivy not found on PATH (install: {hint})")
+    assert [s["name"] for s in report["scanners"]] == ["trivy", "checkov"]
+    assert report["scanners"][1]["status"] == "ok" and report["unrated"]
+    assert hint in (tmp_path / "out" / "report.html").read_text()
