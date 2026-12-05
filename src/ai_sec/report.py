@@ -38,7 +38,7 @@ th:nth-child(1){width:96px}th:nth-child(2){width:190px}th:nth-child(4){width:84p
 th{text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:8px;cursor:pointer;user-select:none}
 td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}
 td a,.rule{color:var(--mute);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;text-underline-offset:3px}
-.loc{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:normal}
+.loc{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
 .sev{font-weight:600;font-size:12px;letter-spacing:.02em}
 .critical{color:var(--critical)}.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}
 .info,.unrated{color:var(--info)}
@@ -129,11 +129,16 @@ def rows(findings):
     return "".join(row(f) for f in findings)
 
 
+def location(f):
+    """file:line with break points after each "/" and "." and before ":line", so long names wrap in the cell."""
+    return escape(f["file"]).replace("/", "/<wbr>").replace(".", ".<wbr>") + f"<wbr>:{f['line']}"
+
+
 def row(f):
     sev = f["severity"] or "UNRATED"
     why = f'<p class="why">{escape(f["explanation"])}</p>' if f.get("explanation") else ""
     rule = escape(f["rule_id"])
     rule = f'<a href="{escape(f["link"])}">{rule}</a>' if f["link"].startswith("http") else f'<span class="rule">{rule}</span>'
     return (f'<tr data-sev="{sev}"><td><span class="sev {sev.lower()}">{sev}</span></td>'
-            f'<td class="loc">{escape(f["file"]).replace("/", "/<wbr>")}:{f["line"]}</td><td>{escape(f["title"])}<br>{rule}{why}</td>'
+            f'<td class="loc">{location(f)}</td><td>{escape(f["title"])}<br>{rule}{why}</td>'
             f'<td class="sc">{escape(f["scanner"])}</td></tr>\n')
