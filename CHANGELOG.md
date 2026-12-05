@@ -60,9 +60,18 @@ Added
 - `--explain N`: optional explanations for the top N findings from one call to any
   OpenAI-compatible endpoint (`pip install 'ai-sec[ai]'`, `OPENAI_API_KEY`, `AI_SEC_MODEL`).
 - End-to-end tests that run the installed CLI against real scanners, and one CI workflow.
+- `--scanners trivy,checkov,tflint` chooses which scanners run. Scanners you leave out don't
+  appear in the report. A chosen scanner that isn't installed shows as skipped, and an unknown
+  name exits 2.
+- Each skipped scanner gets a one-line install hint: the Homebrew command on macOS, the official
+  install page elsewhere. The hint appears in the terminal, the HTML banner and the Action summary.
+- `scripts/install-scanners.sh` installs all three scanners: with Homebrew on macOS, and on Linux
+  with Trivy's and TFLint's official installers at the versions CI pins, plus pipx for Checkov.
+  CI uses it.
+- Project URLs on PyPI: Homepage, Source and Issues.
 
 Changed
-- The CLI is now `ai_sec run [PATH] [--out DIR] [--explain N]`. The default output folder is
+- The CLI is now `ai_sec run [PATH] [--out DIR] [--explain N] [--scanners LIST]`. The default output folder is
   `./ai_sec_report`, and it is never scanned. It can't be the scanned folder or a parent of it.
 - A scanner that reports a file it couldn't parse is shown as failed, not as a clean result.
 - Scanners are found on PATH. Checkov is no longer a Python dependency.
@@ -94,6 +103,7 @@ Container image and GitHub Action
   (`--build-arg CHECKOV=1`). The old entrypoint script, config file and port are gone.
 - `.github/actions/ai_sec`: runs the image on the workspace, uploads `report.html` and
   `report.json`, writes a job summary, and fails the job with `fail_on: critical|high|medium|low`.
+  The `scanners` input is passed to `--scanners`.
   The cache, GitHub Pages deploy and `config_path` inputs are gone.
 - `.github/workflows/container.yaml` builds and tests the image on every push, and pushes it to
   `ghcr.io/darrenrabbs/ai_sec` as `:<version>` and `:latest` on a `v*` tag.

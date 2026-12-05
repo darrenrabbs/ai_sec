@@ -50,26 +50,13 @@ coverage.xml
 .dmypy.json
 .dmypy.json.???
 
-# pylint
-pylint.log
-
-# Poetry specific
-poetry.lock
-.poetry/
-
 # Virtual environments
 venv/
 ENV/
 env/
 venv.bak/
 .env
-.venv
-
-# Build artifacts and output
-output/
-dist/
-build/
-reports/
+.venv/
 
 # PyCharm
 .idea/
@@ -88,21 +75,10 @@ reports/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# Dash / Plotly specific cache
-dash.log
-__plots__/
-dash_cache/
-
 # Ignore test output files
 tests/__pycache__/
 tests/*.py[cod]
 tests/*.log
-
-# Ignore config files, as these might be environment-specific
-config/
-
-.history/
-.lh/
 
 # Local history and ai_sec output
 .history/
