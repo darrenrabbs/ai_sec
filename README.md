@@ -1,5 +1,9 @@
 # ai_sec
 
+[![PyPI](https://img.shields.io/pypi/v/ai-sec)](https://pypi.org/project/ai-sec/)
+[![CI](https://img.shields.io/github/actions/workflow/status/darrenrabbs/ai_sec/ci.yaml?branch=main&label=CI)](https://github.com/darrenrabbs/ai_sec/actions/workflows/ci.yaml?query=branch%3Amain)
+[![Licence: MIT](https://img.shields.io/pypi/l/ai-sec)](https://github.com/darrenrabbs/ai_sec/blob/main/LICENSE)
+
 For people already running Trivy, Checkov or TFLint who want one ranked, shareable report.
 
 Run the infrastructure-as-code scanners you already have, and get one ranked list of what
@@ -8,6 +12,8 @@ they found: file, line, rule and severity. Optionally, AI explains the worst few
 ai_sec doesn't scan anything itself. It runs [Trivy](https://trivy.dev),
 [Checkov](https://www.checkov.io) and [TFLint](https://github.com/terraform-linters/tflint)
 (whichever are on your PATH) and merges their results.
+
+![How ai_sec works: three scanners feed ai_sec, which writes report.html, report.json and the fail_on gate; AI explanations are optional](https://raw.githubusercontent.com/darrenrabbs/ai_sec/main/docs/how-it-works.svg)
 
 ![report.html for this repo's Terraform test fixture](https://raw.githubusercontent.com/darrenrabbs/ai_sec/main/docs/report.png)
 
@@ -157,6 +163,14 @@ nothing is sent unless both `OPENAI_API_KEY` and `AI_SEC_MODEL` are set.
   get big. The Docker image and the install script cover this.
 - **Scanning with AI only.** Findings and severities come from the scanners. AI only explains
   them, and never changes what's found or how it's ranked.
+
+## How this was built
+
+0.2.0 is a specs-first, agent-assisted rebuild of 0.0.9: from 3,334 lines of Python to about 420,
+with one runtime dependency (click). Each step was written as a spec with stop conditions, built,
+and checked against real scanner runs, followed by an independent review. The specs are in
+[docs/specs/](https://github.com/darrenrabbs/ai_sec/tree/main/docs/specs), and the write-up is at
+https://darrenrabbitt.com/writing/ai-sec/.
 
 ## Third-party tools
 
