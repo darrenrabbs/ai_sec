@@ -157,3 +157,13 @@ nothing is sent unless both `OPENAI_API_KEY` and `AI_SEC_MODEL` are set.
   get big. The Docker image and the install script cover this.
 - **Scanning with AI only.** Findings and severities come from the scanners. AI only explains
   them, and never changes what's found or how it's ranked.
+
+## Third-party tools
+
+ai_sec is [MIT](LICENSE). The container image also bundles two scanners, and each keeps its own
+licence:
+
+- Trivy: [Apache-2.0](https://github.com/aquasecurity/trivy/blob/v0.77.0/LICENSE).
+- TFLint: [MPL-2.0](https://github.com/terraform-linters/tflint/blob/v0.66.0/LICENSE), with some
+  files under [BUSL-1.1](https://github.com/terraform-linters/tflint/blob/v0.66.0/LICENSE-BUSL).
+  TFLint says its release binaries are covered by both.
