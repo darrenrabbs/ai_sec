@@ -107,3 +107,16 @@ Container image and GitHub Action
   The cache, GitHub Pages deploy and `config_path` inputs are gone.
 - `.github/workflows/container.yaml` builds and tests the image on every push, and pushes it to
   `ghcr.io/darrenrabbs/ai_sec` as `:<version>` and `:latest` on a `v*` tag.
+
+## [0.2.1] - 2026-12-05
+
+Report filters you can see.
+
+- Severity chips now select: an "All" chip plus one per severity. Clicking a chip shows only that
+  severity, and clicking it again, or "All", shows everything. Previously a click hid that severity.
+- Scanner chips ("All scanners" plus one per scanner that ran) filter both the ranked and the
+  unrated tables, and combine with the severity filter.
+- A "Showing N of M findings" line updates on every click.
+- The selected chip is filled and marked `aria-pressed="true"`. Chips have a hover state and a
+  focus ring, and work from the keyboard.
+- With JavaScript off, the chips are hidden and every row shows.
