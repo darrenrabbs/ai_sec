@@ -280,3 +280,17 @@ def test_a_chosen_scanner_that_is_missing_shows_skipped_with_an_install_hint(tmp
     assert [s["name"] for s in report["scanners"]] == ["trivy", "checkov"]
     assert report["scanners"][1]["status"] == "ok" and report["unrated"]
     assert hint in (tmp_path / "out" / "report.html").read_text()
+
+
+def test_long_cdk_file_names_can_wrap_in_the_location_cell(tmp_path):
+    # CDK template names have no slashes; the cell needs break points after "." and before ":line".
+    if not (shutil.which("trivy") or shutil.which("checkov")):
+        pytest.skip("needs trivy or checkov, which scan CloudFormation")
+    _, report = ai_sec(FIXTURES / "cdk", tmp_path / "out")
+    findings = [f for f in all_findings(report) if f["file"] == "OffloadAppleStack.template.json"]
+    assert findings
+    cells = re.findall(r'<td class="loc">(.*?)</td>', (tmp_path / "out" / "report.html").read_text())
+    assert len(cells) == len(all_findings(report))
+    for f in findings:
+        cell = f"OffloadAppleStack.<wbr>template.<wbr>json<wbr>:{f['line']}"
+        assert cell in cells

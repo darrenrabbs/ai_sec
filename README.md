@@ -9,7 +9,7 @@ ai_sec doesn't scan anything itself. It runs [Trivy](https://trivy.dev),
 [Checkov](https://www.checkov.io) and [TFLint](https://github.com/terraform-linters/tflint)
 (whichever are on your PATH) and merges their results.
 
-![report.html for this repo's Terraform test fixture](docs/report.png)
+![report.html for this repo's Terraform test fixture](https://raw.githubusercontent.com/darrenrabbs/ai_sec/main/docs/report.png)
 
 ## Install
 
@@ -60,7 +60,7 @@ pipx install checkov                               # https://www.checkov.io/2.Ba
 brew install --cask terraform-linters/tap/tflint   # https://github.com/terraform-linters/tflint#installation
 ```
 
-Or install all three with [`scripts/install-scanners.sh`](scripts/install-scanners.sh). It uses
+Or install all three with [`scripts/install-scanners.sh`](https://github.com/darrenrabbs/ai_sec/blob/main/scripts/install-scanners.sh). It uses
 Homebrew on macOS. On Linux it uses Trivy's and TFLint's official installers at the versions CI
 uses, plus `pipx` for Checkov.
 
