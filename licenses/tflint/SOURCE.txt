@@ -1,0 +1,7 @@
+TFLint 0.66.0
+Source: https://github.com/terraform-linters/tflint/tree/v0.66.0
+Licence: MPL-2.0 (LICENSE), with some files in its terraform package under BUSL-1.1 (LICENSE-BUSL).
+TFLint states that its release binaries are bound by both licences.
+Texts from https://github.com/terraform-linters/tflint/blob/v0.66.0/LICENSE
+and https://github.com/terraform-linters/tflint/blob/v0.66.0/LICENSE-BUSL
+Binary copied from the official image ghcr.io/terraform-linters/tflint:v0.66.0.

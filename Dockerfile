@@ -9,7 +9,11 @@ ARG CHECKOV=""
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PIP_ROOT_USER_ACTION=ignore
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 COPY --from=tflint /usr/local/bin/tflint /usr/local/bin/tflint
+COPY licenses/ /usr/share/licenses/
 COPY dist/*.whl /tmp/
 RUN pip install /tmp/*.whl ${CHECKOV:+checkov} && rm /tmp/*.whl
+# Run as an unprivileged user. HOME is /tmp so the scanners can keep their caches with any --user.
+ENV HOME=/tmp
+USER 65532:65532
 WORKDIR /work
 ENTRYPOINT ["ai_sec"]

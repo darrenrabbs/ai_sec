@@ -1,0 +1,4 @@
+Trivy 0.77.0
+Source: https://github.com/aquasecurity/trivy/tree/v0.77.0
+Licence: Apache-2.0 (LICENSE, from https://github.com/aquasecurity/trivy/blob/v0.77.0/LICENSE)
+Binary copied from the official image aquasec/trivy:0.77.0.

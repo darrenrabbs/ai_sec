@@ -13,8 +13,8 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv build
 
       - name: Build the image from the wheel
@@ -25,6 +25,11 @@ jobs:
           docker run --rm --entrypoint trivy ai_sec:test --version
           docker run --rm --entrypoint tflint ai_sec:test --version
           docker run --rm --entrypoint checkov ai_sec:checkov --version
+          docker run --rm --entrypoint ls ai_sec:test -lR /usr/share/licenses
+          for f in trivy/LICENSE trivy/SOURCE.txt tflint/LICENSE tflint/LICENSE-BUSL tflint/SOURCE.txt; do
+            docker run --rm --entrypoint test ai_sec:test -s "/usr/share/licenses/$f"
+          done
+          test "$(docker image inspect -f '{{.Config.User}}' ai_sec:test)" = 65532:65532
           mb() { echo $(( $(docker image inspect -f '{{.Size}}' "$1") / 1000000 )); }
           {
             echo "## Image size"
@@ -53,7 +58,7 @@ jobs:
           EOF
 
       - name: The artifact holds report.html and report.json
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ai_sec_report-tests-fixtures-terraform
           path: ${{ runner.temp }}/artifact
@@ -95,10 +100,13 @@ jobs:
           ! grep -qiE 'checkov|tflint' ai_sec_report/report.html
 
       - name: The README's docker run command works
-        # The same command as the README, with the image built above.
+        # The same command as the README, with the image built above. The image runs as uid 65532,
+        # so without --user it can't write the report into a folder owned by the runner.
         run: |
           cp -r tests/fixtures/terraform "$RUNNER_TEMP/repo" && cd "$RUNNER_TEMP/repo"
-          docker run --rm -v "$PWD:/work" ai_sec:test run .
+          if docker run --rm -v "$PWD:/work" ai_sec:test run . ; then echo "::error::expected a write failure without --user"; exit 1; fi
+          test ! -e ai_sec_report/report.json
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ai_sec:test run .
           test -s ai_sec_report/report.html && test -s ai_sec_report/report.json
 
   publish:
@@ -109,10 +117,10 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv build
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
