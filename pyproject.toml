@@ -41,3 +41,6 @@ packages = ["src/ai_sec"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/ai_sec", "CHANGELOG.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 120

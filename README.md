@@ -16,11 +16,11 @@ ai_sec doesn't scan anything itself. It runs [Trivy](https://trivy.dev),
 ### 1. No installs: Docker
 
 ```bash
-docker run --rm -v "$PWD:/work" ghcr.io/darrenrabbs/ai_sec run .
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/darrenrabbs/ai_sec run .
 ```
 
-The image has ai_sec, Trivy and TFLint. The report is written to `ai_sec_report/` in the
-current folder.
+The image has ai_sec, Trivy and TFLint, and runs as an unprivileged user; `--user` lets it write
+the report to `ai_sec_report/` in the current folder.
 
 ### 2. GitHub Action
 
