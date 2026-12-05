@@ -160,7 +160,7 @@ nothing is sent unless both `OPENAI_API_KEY` and `AI_SEC_MODEL` are set.
 
 ## Third-party tools
 
-ai_sec is [MIT](LICENSE). The container image also bundles two scanners, and each keeps its own
+ai_sec is [MIT](https://github.com/darrenrabbs/ai_sec/blob/main/LICENSE). The container image also bundles two scanners, and each keeps its own
 licence:
 
 - Trivy: [Apache-2.0](https://github.com/aquasecurity/trivy/blob/v0.77.0/LICENSE).
