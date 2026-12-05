@@ -22,6 +22,7 @@ open the HTML report (from spec 3 on), and check the spec's stop condition.
 | 5 | [End-to-end tests, CI, README](005-tests-ci-readme.md) | 0.2.0 |
 | 6 | [Container image and GitHub Action](006-container-and-action.md) | image 0.2.0 |
 | 7 | [Final polish](007-final-polish.md) | 0.2.0 |
+| 8 | [Report filters you can see](008-report-filters.md) | 0.2.1 |
 
 ## Baseline: 0.0.9 from PyPI, fresh venv, 3 Dec 2026
 

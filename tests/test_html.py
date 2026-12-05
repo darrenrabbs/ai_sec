@@ -13,11 +13,19 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.rows, self.assets, self.scripts, self.text, self.table, self.classes = {}, [], 0, [], None, []
+        self.chip_rows, self.hidden_rows, self.ranked_attrs = [], 0, []
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.classes.append(attrs.get("class", ""))
+        if tag == "div" and attrs.get("class") == "chips":
+            self.chip_rows.append([])
+            self.hidden_rows += "hidden" in attrs
+        elif tag == "button" and "chip" in attrs.get("class", "").split():
+            self.chip_rows[-1].append((attrs["data-key"], attrs["data-value"]))
+        if tag == "tr" and self.table == "ranked" and attrs.get("data-sev"):
+            self.ranked_attrs.append(attrs)
         if tag == "table":
             self.table = attrs.get("id")
             self.rows[self.table] = []
@@ -89,3 +97,14 @@ def test_empty_state_names_the_scanners_that_ran(tmp_path):
     assert run.returncode == 0 and report["findings"] == report["unrated"] == []
     page = Page((out / "report.html").read_text(encoding="utf-8"))
     assert any(text.startswith("No findings from: tflint ") for text in page.text)
+
+
+@needs("trivy", "checkov", "tflint")
+def test_filter_chips_and_row_attributes(tmp_path):
+    report, page = scan(tmp_path, "mixed")
+    assert page.ranked_attrs and all(a["data-sev"] and a["data-scanner"] for a in page.ranked_attrs)
+    assert [a["data-scanner"] for a in page.ranked_attrs] == [f["scanner"] for f in report["findings"]]
+    ran = [s["name"] for s in report["scanners"] if s["status"] != "skipped"]
+    assert page.chip_rows == [[("sev", "")] + [("sev", sev) for sev in SEVERITIES],
+                              [("scanner", "")] + [("scanner", name) for name in ran]]
+    assert page.hidden_rows == len(page.chip_rows) == 2  # hidden until the script runs, so no JS means no chips
