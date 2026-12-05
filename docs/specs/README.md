@@ -1,5 +1,9 @@
 # ai-sec specs
 
+This is the record of how ai_sec 0.2.0 was built from 0.0.9, one spec at a time.
+Specs 1–7 are done. The baseline and the delete list below describe 0.0.9 as it
+was then, not the current code.
+
 The tool does one job: run the IaC scanners you already have, merge what they
 find into one ranked list (file, line, rule, severity), and optionally explain
 the worst few in plain English.
