@@ -120,3 +120,22 @@ Report filters you can see.
 - The selected chip is filled and marked `aria-pressed="true"`. Chips have a hover state and a
   focus ring, and work from the keyboard.
 - With JavaScript off, the chips are hidden and every row shows.
+
+## [0.2.2] - 2026-12-08
+
+Report restyle ([spec 9](docs/specs/009-report-style.md)).
+
+- The report follows the new design: a header with a status badge per scanner, count tiles, and
+  findings as cards (severity pill, title, `file:line` and folder, scanner tag and rule link), in
+  light and dark themes.
+- The count tiles are the severity filter: All, one per severity, and Unrated. The severity
+  filter now applies to both sections, so HIGH hides unrated findings and Unrated hides ranked
+  ones.
+- The scanner filter is a segmented control in the "Ranked findings" header, and still applies to
+  both sections. "Showing N of M findings", keyboard use and the no-JavaScript view are unchanged.
+- When a filter hides every finding in a section, the section says "No findings match this
+  filter" instead of showing an empty table.
+- Scanner badges have a status dot: green ran, grey skipped, red failed. The banner for a scanner
+  that didn't run stays.
+- The Scanner column and click-to-sort are gone; each finding has a scanner tag instead.
+- The page is called "ai_sec report" everywhere (it said "ai-sec report").

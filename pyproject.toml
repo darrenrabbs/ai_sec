@@ -1,6 +1,6 @@
 [project]
 name = "ai_sec"
-version = "0.2.1"
+version = "0.2.2"
 description = "Run the IaC scanners you have and merge their findings into one ranked report"
 authors = [{ name = "Darren Rabbitt" }]
 maintainers = [{ name = "Darren Rabbitt", email = "dev@darrenrabbitt.com" }]

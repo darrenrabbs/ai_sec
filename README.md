@@ -131,7 +131,7 @@ generated template (for example `DemoStack.template.json`), not at your CDK code
   Run Trivy alongside Checkov to get severities.
 - Findings from different scanners on the same line are listed next to each other, not merged.
 - `report.html` is one self-contained file: open it offline, attach it to a PR or email it.
-  Click a severity to filter, or a column heading to sort.
+  Click a count tile to filter by severity, or a scanner in the findings header to filter by scanner.
 - The exit code is 0 when at least one of the chosen scanners is on PATH (even if it failed), and
   2 when none is or when `--scanners` names an unknown scanner.
 
