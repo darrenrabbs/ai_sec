@@ -20,15 +20,16 @@ PAGE = Template("""<!DOCTYPE html>
 --critical:#b42318;--high:#c4320a;--medium:#b54708;--low:#2e5fa8;--info:#6b717b;--unrated:#6b717b;
 --critical-bg:#fef3f2;--high-bg:#fff4ed;--medium-bg:#fffaeb;--low-bg:#eff4fb;--info-bg:#f2f4f7;--unrated-bg:#f2f4f7;
 --ok:#12b76a;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root{--page:#111316;--card:#191c20;--ink:#e8eaed;--mute:#9aa0a8;--faint:#6b717b;--line:#2a2e34;--soft:#20242a;
---critical:#f97066;--high:#fb8a5a;--medium:#fdb022;--low:#84adff;--info:#9aa0a8;--unrated:#9aa0a8;
---critical-bg:#3a1714;--high-bg:#3a1f12;--medium-bg:#33280e;--low-bg:#172238;--info-bg:#22262c;--unrated-bg:#22262c}}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;$dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){$dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--sans)}
 main{max-width:1060px;margin:32px auto;padding:0 20px}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
 header>div:first-child{flex:0 0 auto;max-width:100%}
 h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.titlebar{display:flex;align-items:center;gap:12px}
 .meta{color:var(--mute);margin-top:2px}
 .scanners{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .scanner{font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
@@ -78,7 +79,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin:8px 0 32px}
 <body>
 <main>
 <header>
-<div><h1>ai_sec report</h1><div class="meta"><code>$root</code> · $time · $totals</div></div>
+<div><div class="titlebar"><h1>ai_sec report</h1>$theme</div><div class="meta"><code>$root</code> · $time · $totals</div></div>
 <div class="scanners">$scanners</div>
 </header>
 $banner$tiles$body<footer>ai_sec $version · severities come from the scanners; nothing here was rated by AI</footer>
@@ -103,10 +104,31 @@ buttons.forEach(button => button.onclick = () => {
 });
 document.querySelectorAll(".tiles, .seg, #showing").forEach(el => el.hidden = false);
 if (rows.length) apply();
+// Theme: Auto follows the system; Light and Dark set data-theme on <html> and are remembered when storage works.
+const themes = document.querySelectorAll("[data-theme-choice]");
+function setTheme(choice, save) {
+  if (choice === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.dataset.theme = choice;
+  themes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === choice)));
+  if (save) try { localStorage.setItem("ai_sec-theme", choice); } catch {}
+}
+let saved = "auto";
+try { saved = localStorage.getItem("ai_sec-theme") || "auto"; } catch {}
+setTheme(["light", "dark"].includes(saved) ? saved : "auto");
+themes.forEach(button => button.onclick = () => setTheme(button.dataset.themeChoice, true));
+document.querySelector(".theme").hidden = false;
 </script>
 </body>
 </html>
 """)
+
+DARK = """--page:#111316;--card:#191c20;--ink:#e8eaed;--mute:#9aa0a8;--faint:#6b717b;--line:#2a2e34;--soft:#20242a;
+--critical:#f97066;--high:#fb8a5a;--medium:#fdb022;--low:#84adff;--info:#9aa0a8;--unrated:#9aa0a8;
+--critical-bg:#3a1714;--high-bg:#3a1f12;--medium-bg:#33280e;--low-bg:#172238;--info-bg:#22262c;--unrated-bg:#22262c"""
+
+THEME = ('<div class="seg theme" role="group" aria-label="Theme" hidden>' + "".join(
+    f'<button type="button" data-theme-choice="{c.lower()}" aria-pressed="false">{c}</button>' for c in ("Auto", "Light", "Dark"))
+    + "</div>")  # hidden until the script runs: with JS off the page follows the system theme
 
 UNRATED_NOTE = "Checkov has no open-source severities · run Trivy to rate them"
 NONE = '<p class="empty none" hidden>No findings match this filter</p>\n'
@@ -132,6 +154,8 @@ def render(report):
         tiles=tiles(findings, unrated) if total else "",
         body=sections(findings, unrated, scanners),
         version=escape(report["version"]),
+        dark=DARK,
+        theme=THEME,
     )
 
 

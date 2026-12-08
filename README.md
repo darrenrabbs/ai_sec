@@ -15,7 +15,7 @@ ai_sec doesn't scan anything itself. It runs [Trivy](https://trivy.dev),
 
 ![How ai_sec works: three scanners feed ai_sec, which writes report.html, report.json and the fail_on gate; AI explanations are optional](https://raw.githubusercontent.com/darrenrabbs/ai_sec/main/docs/how-it-works.svg)
 
-![report.html for this repo's Terraform test fixture](https://raw.githubusercontent.com/darrenrabbs/ai_sec/main/docs/report.png)
+![report.html for this repo's Terraform test fixture, in the dark theme: scanner badges, count tiles by severity, and the ranked findings with the scanner filter](https://raw.githubusercontent.com/darrenrabbs/ai_sec/main/docs/report.png)
 
 ## Install
 
@@ -131,7 +131,14 @@ generated template (for example `DemoStack.template.json`), not at your CDK code
   Run Trivy alongside Checkov to get severities.
 - Findings from different scanners on the same line are listed next to each other, not merged.
 - `report.html` is one self-contained file: open it offline, attach it to a PR or email it.
-  Click a count tile to filter by severity, or a scanner in the findings header to filter by scanner.
+  - The scanner badges at the top show a green dot when a scanner ran, grey when it was skipped
+    and red when it failed.
+  - The count tiles (All, each severity, Unrated) filter by severity.
+  - The scanner segments in the "Ranked findings" header filter by scanner, in both sections.
+  - Findings stay in ranked order; there are no sortable columns.
+  - The Auto, Light and Dark switch next to the title sets the theme. Auto follows your system,
+    and the choice is remembered in the browser.
+  - With JavaScript off, every finding shows, without the filters or the theme switch.
 - The exit code is 0 when at least one of the chosen scanners is on PATH (even if it failed), and
   2 when none is or when `--scanners` names an unknown scanner.
 
