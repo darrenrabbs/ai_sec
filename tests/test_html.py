@@ -8,29 +8,28 @@ from test_cli import FIXTURES, SCANNERS, SEVERITIES, ai_sec, needs, path_with
 
 
 class Page(HTMLParser):
-    """Collects table rows (by table id), elements that load assets, script tags and visible text."""
+    """Collects finding rows (by section id), filter buttons, elements that load assets, script tags and visible text."""
 
     def __init__(self, html):
         super().__init__()
-        self.rows, self.assets, self.scripts, self.text, self.table, self.classes = {}, [], 0, [], None, []
-        self.chip_rows, self.hidden_rows, self.ranked_attrs = [], 0, []
+        self.rows, self.assets, self.scripts, self.text, self.section, self.classes = {}, [], 0, [], None, []
+        self.filters, self.hidden_filters, self.ranked_attrs, self.title = {}, [], [], ""
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.classes.append(attrs.get("class", ""))
-        if tag == "div" and attrs.get("class") == "chips":
-            self.chip_rows.append([])
-            self.hidden_rows += "hidden" in attrs
-        elif tag == "button" and "chip" in attrs.get("class", "").split():
-            self.chip_rows[-1].append((attrs["data-key"], attrs["data-value"]))
-        if tag == "tr" and self.table == "ranked" and attrs.get("data-sev"):
-            self.ranked_attrs.append(attrs)
-        if tag == "table":
-            self.table = attrs.get("id")
-            self.rows[self.table] = []
-        elif tag == "tr" and attrs.get("data-sev"):
-            self.rows[self.table].append(attrs["data-sev"])
+        if tag == "div" and attrs.get("class") in ("tiles", "seg"):
+            self.hidden_filters.append((attrs["class"], "hidden" in attrs))
+        if tag == "button" and "data-key" in attrs:
+            self.filters.setdefault(attrs["data-key"], []).append(attrs["data-value"])
+        if tag == "section":
+            self.section = attrs.get("id")
+            self.rows[self.section] = []
+        elif tag == "div" and attrs.get("class") == "row":
+            self.rows[self.section].append(attrs["data-sev"])
+            if self.section == "ranked":
+                self.ranked_attrs.append(attrs)
         elif tag == "script":
             self.scripts += 1
             if "src" in attrs:
@@ -70,7 +69,7 @@ def test_first_row_is_highest_severity_and_ranked_has_no_unrated(tmp_path):
 def test_finding_text_is_escaped(tmp_path):
     report, page = scan(tmp_path, "escape")
     assert any("<script>" in f["title"] for f in report["findings"] + report["unrated"])
-    assert page.scripts == 1  # only the page's own filter/sort script
+    assert page.scripts == 1  # only the page's own filter script
     assert any("<script>alert(1)</script>" in text for text in page.text)
 
 
@@ -100,11 +99,13 @@ def test_empty_state_names_the_scanners_that_ran(tmp_path):
 
 
 @needs("trivy", "checkov", "tflint")
-def test_filter_chips_and_row_attributes(tmp_path):
+def test_filter_tiles_segments_and_row_attributes(tmp_path):
     report, page = scan(tmp_path, "mixed")
     assert page.ranked_attrs and all(a["data-sev"] and a["data-scanner"] for a in page.ranked_attrs)
     assert [a["data-scanner"] for a in page.ranked_attrs] == [f["scanner"] for f in report["findings"]]
+    assert len(page.rows["unrated"]) == len(report["unrated"]) > 0
     ran = [s["name"] for s in report["scanners"] if s["status"] != "skipped"]
-    assert page.chip_rows == [[("sev", "")] + [("sev", sev) for sev in SEVERITIES],
-                              [("scanner", "")] + [("scanner", name) for name in ran]]
-    assert page.hidden_rows == len(page.chip_rows) == 2  # hidden until the script runs, so no JS means no chips
+    assert page.filters == {"sev": ["", *SEVERITIES, "UNRATED"], "scanner": ["", *ran]}
+    assert page.hidden_filters == [("tiles", True), ("seg", True)]  # hidden until the script runs: no JS, no filters
+    assert page.classes.count("empty none") == 2  # one "No findings match this filter" per section, for the script
+    assert "ai_sec report" in page.text and "ai-sec" not in "".join(page.text)  # one name everywhere

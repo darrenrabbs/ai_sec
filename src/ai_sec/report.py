@@ -7,84 +7,109 @@ from string import Template
 
 from ai_sec.scanners import SEVERITIES
 
-UNRATED = "Unrated (Checkov has no open-source severities)"
+UNRATED = "Unrated (Checkov has no open-source severities)"  # the terminal's heading; cli.py imports it
 
 PAGE = Template("""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ai-sec report · $name</title>
+<title>ai_sec report · $name</title>
 <style>
-:root{--bg:#fff;--fg:#1d1f23;--mute:#6a707a;--line:#e6e8eb;--soft:#f6f7f9;--warn:#fef3f2;
---critical:#b42318;--high:#c4320a;--medium:#b54708;--low:#3b6fb6;--info:#6a707a}
-@media (prefers-color-scheme:dark){:root{--bg:#16181c;--fg:#e8eaed;--mute:#9aa0a8;--line:#2b2f36;--soft:#1e2126;
---warn:#3a1d1a;--critical:#f97066;--high:#fb8a5a;--medium:#fdb022;--low:#84adff;--info:#9aa0a8}}
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:1100px;padding:32px 24px;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;
-background:var(--bg);color:var(--fg)}
-h1{font-size:20px;margin:0}h2{font-size:15px;margin:32px 0 4px}
-.meta,.note,.sc,th{color:var(--mute)}.meta{margin:4px 0 16px}.note{margin:0 0 8px}
-.banner{background:var(--warn);border:1px solid var(--critical);border-radius:6px;padding:8px 12px;margin:0 0 16px}
+:root{--page:#f4f5f7;--card:#fff;--ink:#1b1d21;--mute:#6b717b;--faint:#9aa0a8;--line:#e7e9ec;--soft:#f6f7f9;
+--critical:#b42318;--high:#c4320a;--medium:#b54708;--low:#2e5fa8;--info:#6b717b;--unrated:#6b717b;
+--critical-bg:#fef3f2;--high-bg:#fff4ed;--medium-bg:#fffaeb;--low-bg:#eff4fb;--info-bg:#f2f4f7;--unrated-bg:#f2f4f7;
+--ok:#12b76a;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--page:#111316;--card:#191c20;--ink:#e8eaed;--mute:#9aa0a8;--faint:#6b717b;--line:#2a2e34;--soft:#20242a;
+--critical:#f97066;--high:#fb8a5a;--medium:#fdb022;--low:#84adff;--info:#9aa0a8;--unrated:#9aa0a8;
+--critical-bg:#3a1714;--high-bg:#3a1f12;--medium-bg:#33280e;--low-bg:#172238;--info-bg:#22262c;--unrated-bg:#22262c}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--sans)}
+main{max-width:1060px;margin:32px auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
+header>div:first-child{flex:0 0 auto;max-width:100%}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.meta{color:var(--mute);margin-top:2px}
+.scanners{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.scanner{font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.scanner b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
+.dot.skipped{background:var(--faint)}.dot.failed{background:var(--critical)}
+.banner{background:var(--critical-bg);border:1px solid var(--critical);border-radius:10px;padding:8px 12px;margin:0 0 16px}
 .banner b{color:var(--critical)}
-ul.scanners{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}
-ul.scanners li{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--mute)}
-ul.scanners li.problem{border-color:var(--critical);color:var(--critical)}ul.scanners b{color:var(--fg)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.chip{font:600 12px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.02em;cursor:pointer;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
-.chip:hover{background:var(--soft);border-color:var(--mute)}
-.chip:focus-visible{outline:2px solid var(--low);outline-offset:2px}
-.chip[aria-pressed="true"]{background:color-mix(in srgb,currentColor 16%,var(--bg));border-color:currentColor;font-weight:600}
-#showing{margin:0 0 12px}[hidden]{display:none!important}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-th:nth-child(1){width:96px}th:nth-child(2){width:190px}th:nth-child(4){width:84px}
-th{text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:8px;cursor:pointer;user-select:none}
-td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}
-td a,.rule{color:var(--mute);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;text-underline-offset:3px}
-.loc{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
-.sev{font-weight:600;font-size:12px;letter-spacing:.02em}
-.critical{color:var(--critical)}.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}
-.info,.unrated{color:var(--info)}
-.why{margin:6px 0 0;padding:6px 10px;background:var(--soft);border-left:3px solid var(--line);border-radius:4px}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:8px}
+.tile{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile:hover{border-color:var(--faint)}
+.tile .n{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.tile.zero .n{color:var(--faint)}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile:focus-visible{outline:2px solid var(--low);outline-offset:2px}
+.c-critical .n{color:var(--critical)}.c-high .n{color:var(--high)}.c-medium .n{color:var(--medium)}.c-low .n{color:var(--low)}
+.showing{color:var(--mute);font-size:12px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px}
+.bar h2{font-size:14px;margin:0}
+.bar .note{color:var(--mute);font-size:12px;font-weight:400}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;color:var(--mute);border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button:hover{color:var(--ink);background:var(--soft)}
+.seg button:focus-visible{outline:2px solid var(--low);outline-offset:-2px}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:12px 14px;border-top:1px solid var(--line)}
+.pill{justify-self:start;align-self:start;margin-top:2px;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px}
+.p-critical{color:var(--critical);background:var(--critical-bg)}.p-high{color:var(--high);background:var(--high-bg)}
+.p-medium{color:var(--medium);background:var(--medium-bg)}.p-low{color:var(--low);background:var(--low-bg)}
+.p-info{color:var(--info);background:var(--info-bg)}.p-unrated{color:var(--unrated);background:var(--unrated-bg)}
+.title{font-weight:550;overflow-wrap:anywhere}
+.where{margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.where b{color:var(--ink);font-weight:600}
+.tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.tag{font-family:var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.tags a,.rule{font-family:var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.why{margin:8px 0 0;padding:6px 10px;background:var(--soft);border-left:3px solid var(--line);border-radius:4px}
+.empty{padding:14px;color:var(--mute);font-size:13px;margin:0;border-top:1px solid var(--line)}
+footer{color:var(--faint);font-size:12px;text-align:center;margin:8px 0 32px}
+@media (max-width:700px){header{flex-direction:column;align-items:flex-start}.scanners{justify-content:flex-start}
+.tiles{grid-template-columns:repeat(4,1fr)}.row{grid-template-columns:1fr;gap:6px}}
 </style>
 </head>
 <body>
-<h1>ai-sec report</h1>
-<p class="meta"><code>$root</code> · $time · $totals</p>
-$banner<ul class="scanners">$scanners</ul>
-$filters$body
+<main>
+<header>
+<div><h1>ai_sec report</h1><div class="meta"><code>$root</code> · $time · $totals</div></div>
+<div class="scanners">$scanners</div>
+</header>
+$banner$tiles$body<footer>ai_sec $version · severities come from the scanners; nothing here was rated by AI</footer>
+</main>
 <script>
-// Filters: one severity (ranked table only) and one scanner (both tables); "" means all.
-const order = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO", "UNRATED"], state = {sev: "", scanner: ""};
+// Filters: one severity (tiles) and one scanner (segments), across both sections; "" means all.
+const state = {sev: "", scanner: ""}, rows = [...document.querySelectorAll(".row")];
+const buttons = document.querySelectorAll("button[data-key]");
 function apply() {
-  const rows = [...document.querySelectorAll("tbody tr")];
   for (const row of rows) {
-    const sevOut = state.sev && row.closest("table").id === "ranked" && row.dataset.sev !== state.sev;
-    row.hidden = Boolean(sevOut || (state.scanner && row.dataset.scanner !== state.scanner));
+    row.hidden = Boolean((state.sev && row.dataset.sev !== state.sev) || (state.scanner && row.dataset.scanner !== state.scanner));
   }
-  document.querySelectorAll(".chip").forEach(chip =>
-    chip.setAttribute("aria-pressed", String(state[chip.dataset.key] === chip.dataset.value)));
-  const showing = document.getElementById("showing");
-  if (showing) showing.textContent = `Showing $${rows.filter(row => !row.hidden).length} of $${rows.length} findings`;
+  document.querySelectorAll(".none").forEach(note =>
+    note.hidden = [...note.parentNode.querySelectorAll(".row")].some(row => !row.hidden));
+  buttons.forEach(button => button.setAttribute("aria-pressed", String(state[button.dataset.key] === button.dataset.value)));
+  document.getElementById("showing").textContent = `Showing $${rows.filter(row => !row.hidden).length} of $${rows.length} findings`;
 }
-document.querySelectorAll(".chip").forEach(chip => chip.onclick = () => {
-  state[chip.dataset.key] = state[chip.dataset.key] === chip.dataset.value ? "" : chip.dataset.value;
+buttons.forEach(button => button.onclick = () => {
+  const key = button.dataset.key;
+  state[key] = state[key] === button.dataset.value ? "" : button.dataset.value;
   apply();
 });
-document.querySelectorAll(".chips, #showing").forEach(el => el.hidden = false);
-apply();
-document.querySelectorAll("th").forEach((th, i) => th.onclick = () => {
-  const body = th.closest("table").tBodies[0], dir = th.dataset.dir = th.dataset.dir === "1" ? "-1" : "1";
-  const key = row => i === 0 ? order.indexOf(row.dataset.sev) : row.cells[i].textContent;
-  [...body.rows].sort((a, b) => String(key(a)).localeCompare(String(key(b)), undefined, {numeric: true}) * dir)
-    .forEach(row => body.append(row));
-});
+document.querySelectorAll(".tiles, .seg, #showing").forEach(el => el.hidden = false);
+if (rows.length) apply();
 </script>
 </body>
 </html>
 """)
 
-HEAD = "<thead><tr><th>Severity</th><th>Location</th><th>Finding</th><th>Scanner</th></tr></thead>"
+UNRATED_NOTE = "Checkov has no open-source severities · run Trivy to rate them"
+NONE = '<p class="empty none" hidden>No findings match this filter</p>\n'
 
 
 def write_html(report, path):
@@ -96,15 +121,17 @@ def render(report):
     problems = [s for s in scanners if s["status"] != "ok"]
     banner = "".join(f'<p class="banner"><b>{escape(s["name"])} {escape(s["status"])}:</b> {escape(s["message"])}. '
                      "Its findings are missing or incomplete in this report.</p>\n" for s in problems)
+    total = len(findings) + len(unrated)
     return PAGE.substitute(
         name=escape(Path(report["root"]).name),
         root=escape(report["root"]),
         time=escape(local_time(report["timestamp"])),
-        totals=f"{len(findings)} ranked findings, {len(unrated)} unrated",
+        totals=f"{total} finding{'' if total == 1 else 's'}",
+        scanners="".join(badge(s) for s in scanners),
         banner=banner,
-        filters=filters(findings, unrated, scanners),
-        scanners="".join(scanner_item(s, unrated) for s in scanners),
+        tiles=tiles(findings, unrated) if total else "",
         body=sections(findings, unrated, scanners),
+        version=escape(report["version"]),
     )
 
 
@@ -113,66 +140,70 @@ def local_time(timestamp):
     return f"{t.day} {t:%b %Y, %H:%M}"
 
 
-def scanner_item(s, unrated):
-    name = f"<b>{escape(s['name'])}</b>"
-    if s["status"] != "ok":
-        return f'<li class="problem">{name} · {escape(s["status"])}: {escape(s["message"])}</li>'
-    count = f"{s['count']} findings"
-    if s["count"] and sum(f["scanner"] == s["name"] for f in unrated) == s["count"]:
-        count += " (unrated)"
-    passed = f", {s['passed']} passed" if s["passed"] else ""
-    return f"<li>{name} {escape(s['version'])} · ran · {count}{passed}</li>"
+def badge(s):
+    """A scanner's status: a green dot if it ran, grey if it was skipped, red if it failed."""
+    version = f" {escape(s['version'])}" if s["version"] else ""
+    if s["status"] == "ok":
+        dot, text = '<span class="dot" title="ran"></span>', f" · {s['count']} found"
+        text += f" · {s['passed']} passed" if s["passed"] else ""
+    else:
+        dot, text = f'<span class="dot {escape(s["status"])}"></span>', f" · {escape(s['status'])}"
+    title = f' title="{escape(s["message"])}"' if s["message"] else ""
+    return f'<span class="scanner"{title}>{dot}<b>{escape(s["name"])}</b>{version}{text}</span>\n'
+
+
+def tiles(findings, unrated):
+    """Count tiles, hidden until the script reveals them, so the page works without JS."""
+    counts = [("", "All", len(findings) + len(unrated), "")]
+    counts += [(sev, sev.title(), sum(f["severity"] == sev for f in findings), f"c-{sev.lower()}") for sev in SEVERITIES]
+    counts += [("UNRATED", "Unrated", len(unrated), "")]
+    html = "".join(button("sev", value, f'<div class="n">{n}</div><div class="l">{label}</div>',
+                          " ".join(c for c in ("tile", cls, "" if n or not value else "zero") if c))
+                   for value, label, n, cls in counts)
+    return f'<div class="tiles" hidden>{html}</div>\n<p class="showing" id="showing" hidden></p>\n'
+
+
+def segments(findings, unrated, scanners):
+    ran = [s["name"] for s in scanners if s["status"] != "skipped"]
+    html = button("scanner", "", "All scanners") + "".join(
+        button("scanner", name, escape(f'{name} {sum(f["scanner"] == name for f in findings + unrated)}')) for name in ran)
+    return f'<div class="seg" hidden>{html}</div>'
+
+
+def button(key, value, label, cls=""):
+    cls = f' class="{cls}"' if cls else ""
+    return f'<button type="button"{cls} data-key="{key}" data-value="{escape(value)}" aria-pressed="false">{label}</button>'
 
 
 def sections(findings, unrated, scanners):
     if not findings and not unrated:
         ran = ", ".join(f"{s['name']} {s['version']}" for s in scanners if s["status"] == "ok")
-        return f'<p class="note">No findings from: {escape(ran)}</p>'
-    html = ""
-    if findings:
-        html += f'<table id="ranked">{HEAD}<tbody>\n{rows(findings)}</tbody></table>\n'
-    else:
-        html += '<p class="note">No rated findings. Run Trivy to get severities.</p>\n'
+        return f'<section class="card"><p class="empty">No findings from: {escape(ran)}</p></section>\n'
+    ranked = rows(findings) + NONE if findings else '<p class="empty">No rated findings. Run Trivy to get severities.</p>\n'
+    html = (f'<section class="card" id="ranked"><div class="bar"><h2>Ranked findings <span class="note">· {len(findings)}'
+            f"</span></h2>{segments(findings, unrated, scanners)}</div>\n{ranked}</section>\n")
     if unrated:
-        html += (f"<h2>{UNRATED}</h2>\n<p class=\"note\">{len(unrated)} findings, sorted by file and line. "
-                 f'Run Trivy alongside Checkov to get severities.</p>\n<table id="unrated">{HEAD}<tbody>\n{rows(unrated)}</tbody></table>\n')
+        html += (f'<section class="card" id="unrated"><div class="bar"><h2>Unrated <span class="note">· {UNRATED_NOTE}'
+                 f"</span></h2></div>\n{rows(unrated)}{NONE}</section>\n")
     return html
-
-
-def filters(findings, unrated, scanners):
-    """Chip rows and the "Showing" line, hidden until the script reveals them, so the page works without JS."""
-    if not findings and not unrated:
-        return ""
-    html = ""
-    if findings:
-        html += '<div class="chips" hidden>' + chip("sev", "", "All") + "".join(
-            chip("sev", sev, f'{sev} {sum(f["severity"] == sev for f in findings)}', f"sev {sev.lower()}")
-            for sev in SEVERITIES) + "</div>\n"
-    ran = [s["name"] for s in scanners if s["status"] != "skipped"]
-    html += '<div class="chips" hidden>' + chip("scanner", "", "All scanners") + "".join(
-        chip("scanner", name, f'{name} {sum(f["scanner"] == name for f in findings + unrated)}') for name in ran) + "</div>\n"
-    return html + '<p class="note" id="showing" hidden></p>\n'
-
-
-def chip(key, value, label, cls=""):
-    return (f'<button type="button" class="{f"chip {cls}".strip()}" data-key="{key}" data-value="{escape(value)}" '
-            f'aria-pressed="false">{escape(label)}</button>')
 
 
 def rows(findings):
     return "".join(row(f) for f in findings)
 
 
-def location(f):
-    """file:line with break points after each "/" and "." and before ":line", so long names wrap in the cell."""
-    return escape(f["file"]).replace("/", "/<wbr>").replace(".", ".<wbr>") + f"<wbr>:{f['line']}"
+def breakable(text):
+    """Break points after each "/" and ".", so long file names (CDK templates) can wrap."""
+    return escape(text).replace("/", "/<wbr>").replace(".", ".<wbr>")
 
 
 def row(f):
     sev = f["severity"] or "UNRATED"
-    why = f'<p class="why">{escape(f["explanation"])}</p>' if f.get("explanation") else ""
+    folder, _, name = f["file"].rpartition("/")
+    where = f"<b>{breakable(name)}<wbr>:{f['line']}</b>" + (f" · {breakable(folder)}/" if folder else "")
     rule = escape(f["rule_id"])
     rule = f'<a href="{escape(f["link"])}">{rule}</a>' if f["link"].startswith("http") else f'<span class="rule">{rule}</span>'
-    return (f'<tr data-sev="{sev}" data-scanner="{escape(f["scanner"])}"><td><span class="sev {sev.lower()}">{sev}</span></td>'
-            f'<td class="loc">{location(f)}</td><td>{escape(f["title"])}<br>{rule}{why}</td>'
-            f'<td class="sc">{escape(f["scanner"])}</td></tr>\n')
+    why = f'<p class="why">{escape(f["explanation"])}</p>' if f.get("explanation") else ""
+    return (f'<div class="row" data-sev="{sev}" data-scanner="{escape(f["scanner"])}"><span class="pill p-{sev.lower()}">'
+            f'{sev}</span><div><div class="title">{escape(f["title"])}</div><div class="where">{where}</div>'
+            f'<div class="tags"><span class="tag">{escape(f["scanner"])}</span>{rule}</div>{why}</div></div>\n')

@@ -1,7 +1,7 @@
 # ai-sec specs
 
 This is the record of how ai_sec 0.2.0 was built from 0.0.9, one spec at a time.
-Specs 1–7 are done. The baseline and the delete list below describe 0.0.9 as it
+Specs 1–8 are done. The baseline and the delete list below describe 0.0.9 as it
 was then, not the current code.
 
 The tool does one job: run the IaC scanners you already have, merge what they
@@ -23,6 +23,7 @@ open the HTML report (from spec 3 on), and check the spec's stop condition.
 | 6 | [Container image and GitHub Action](006-container-and-action.md) | image 0.2.0 |
 | 7 | [Final polish](007-final-polish.md) | 0.2.0 |
 | 8 | [Report filters you can see](008-report-filters.md) | 0.2.1 |
+| 9 | [Report restyle](009-report-style.md) | 0.2.2 |
 
 ## Baseline: 0.0.9 from PyPI, fresh venv, 3 Dec 2026
 
