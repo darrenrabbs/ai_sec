@@ -84,3 +84,6 @@ tests/*.log
 .history/
 .lh/
 ai_sec_report/
+
+# Working specs stay local
+docs/specs/

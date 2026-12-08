@@ -175,8 +175,7 @@ nothing is sent unless both `OPENAI_API_KEY` and `AI_SEC_MODEL` are set.
 
 0.2 is a specs-first, agent-assisted rebuild of 0.0.9: from 3,334 lines of Python to about 600,
 with one runtime dependency (click). Each step was written as a spec with stop conditions, built,
-and checked against real scanner runs, followed by an independent review. The specs are in
-[docs/specs/](https://github.com/darrenrabbs/ai_sec/tree/main/docs/specs), and the write-up is at
+and checked against real scanner runs, followed by an independent review. The write-up is at
 https://darrenrabbitt.com/writing/ai-sec/.
 
 ## Third-party tools
