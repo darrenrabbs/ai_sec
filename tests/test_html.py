@@ -13,7 +13,7 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.rows, self.assets, self.scripts, self.text, self.section, self.classes = {}, [], 0, [], None, []
-        self.filters, self.hidden_filters, self.ranked_attrs, self.title = {}, [], [], ""
+        self.filters, self.hidden_filters, self.ranked_attrs, self.themes, self.theme_hidden = {}, [], [], [], None
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -21,6 +21,10 @@ class Page(HTMLParser):
         self.classes.append(attrs.get("class", ""))
         if tag == "div" and attrs.get("class") in ("tiles", "seg"):
             self.hidden_filters.append((attrs["class"], "hidden" in attrs))
+        if tag == "div" and attrs.get("class") == "seg theme":
+            self.theme_hidden = "hidden" in attrs
+        if tag == "button" and "data-theme-choice" in attrs:
+            self.themes.append(attrs["data-theme-choice"])
         if tag == "button" and "data-key" in attrs:
             self.filters.setdefault(attrs["data-key"], []).append(attrs["data-value"])
         if tag == "section":
@@ -109,3 +113,10 @@ def test_filter_tiles_segments_and_row_attributes(tmp_path):
     assert page.hidden_filters == [("tiles", True), ("seg", True)]  # hidden until the script runs: no JS, no filters
     assert page.classes.count("empty none") == 2  # one "No findings match this filter" per section, for the script
     assert "ai_sec report" in page.text and "ai-sec" not in "".join(page.text)  # one name everywhere
+
+
+@needs("checkov")
+def test_theme_switch_is_generated_and_hidden_until_the_script_runs(tmp_path):
+    _, page = scan(tmp_path, "mixed")
+    assert page.themes == ["auto", "light", "dark"]
+    assert page.theme_hidden is True  # with JS off: no switch, and the system theme

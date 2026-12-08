@@ -110,6 +110,8 @@ Container image and GitHub Action
 
 ## [0.2.1] - 2026-12-05
 
+Not published separately; released as part of 0.2.2.
+
 Report filters you can see.
 
 - Severity chips now select: an "All" chip plus one per severity. Clicking a chip shows only that
@@ -139,3 +141,7 @@ Report restyle ([spec 9](docs/specs/009-report-style.md)).
   that didn't run stays.
 - The Scanner column and click-to-sort are gone; each finding has a scanner tag instead.
 - The page is called "ai_sec report" everywhere (it said "ai-sec report").
+- A theme switch next to the title: Auto (the default, following the system), Light and Dark.
+  The choice is remembered in the browser's local storage when it's available; otherwise the page
+  stays on Auto. With JavaScript off there's no switch, and the page follows the system theme.
+- `docs/report.png` is retaken from 0.2.2, in the dark theme.
