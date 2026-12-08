@@ -22,9 +22,8 @@ The image (`Dockerfile`) installs the wheel from `dist/`, so run `uv build` firs
 
 ## How changes are made
 
-Each change starts as a spec in [docs/specs/](docs/specs/): write a new one, or
-extend an existing one, in the same shape (Problem, Decision, Cut, Bad output,
-Stop condition). The stop conditions are checked against real runs before the
+Each change starts as a short written spec: Problem, Decision, Cut, Bad output,
+Stop condition. The stop conditions are checked against real runs before the
 change is merged, and anything skipped is written down.
 
 ## Tests against a real model

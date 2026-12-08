@@ -125,7 +125,7 @@ Report filters you can see.
 
 ## [0.2.2] - 2026-12-08
 
-Report restyle ([spec 9](docs/specs/009-report-style.md)).
+Report restyle.
 
 - The report follows the new design: a header with a status badge per scanner, count tiles, and
   findings as cards (severity pill, title, `file:line` and folder, scanner tag and rule link), in
