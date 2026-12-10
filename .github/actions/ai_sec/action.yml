@@ -10,7 +10,7 @@ inputs:
   image:
     description: "ai_sec container image to run."
     required: false
-    default: "ghcr.io/darrenrabbs/ai_sec:0.2.0"
+    default: "ghcr.io/darrenrabbs/ai_sec:0.2.2"
   scanners:
     description: "Comma-separated scanners to run: trivy, checkov, tflint. The default image has Trivy and TFLint."
     required: false

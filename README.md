@@ -32,7 +32,7 @@ the report to `ai_sec_report/` in the current folder.
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: darrenrabbs/ai_sec/.github/actions/ai_sec@v0.2.0
+- uses: darrenrabbs/ai_sec/.github/actions/ai_sec@v0.2.2
   with:
     path: infra              # default: the whole repository
     fail_on: high            # none (default), critical, high, medium or low
@@ -86,7 +86,7 @@ scanned. Use `--scanners` to choose which scanners run, for example `--scanners 
 only Trivy installed, on this repo's test fixture (`ai_sec run tests/fixtures/terraform`):
 
 ```
-ai_sec 0.2.0 scanning tests/fixtures/terraform
+ai_sec 0.2.2 scanning tests/fixtures/terraform
   trivy    0.76.2   ok: 12 findings, 69 passed
   checkov  skipped: checkov not found on PATH (install: brew install checkov)
   tflint   skipped: tflint not found on PATH (install: brew install --cask terraform-linters/tap/tflint)
